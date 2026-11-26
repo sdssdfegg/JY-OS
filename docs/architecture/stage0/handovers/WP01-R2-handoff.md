@@ -52,6 +52,8 @@ git log -5 --oneline:
   bf46efc docs(wp01): 更新报告中的 Git 提交状态
 ```
 
+注：上述 `git log -5` 记录截至提交 `045c6c7`（R2 主体）。其后 `f60036e` 为 handoff/证据包同步提交，最终 HEAD 以 `git log -1 --oneline` 为准；分支 main、无 remote、工作区干净。
+
 ## 4. 变更文件清单（主要）
 
 - 源码：`src/main/main.ts`（preload 路径、CSP、sender 校验、navigate 拦截、竞态修复、exit 监听、safeStorage）、`src/preload/preload.ts`、`src/contracts.ts`、`src/renderer/main.tsx`、`src/renderer/App.tsx`、`src/contracts.test.ts`（新增）
