@@ -10,13 +10,17 @@ import { IPC_CHANNELS, UI_READY_CHANNEL, SAFE_STORAGE_TEST_CHANNEL, type TaskPro
  */
 
 // R2-01 CDP automation hook (dev only): enable remote debugging before app ready.
+// R3-02/R3-04: CDP debugging is DEV-ONLY. Never enabled in packaged production build,
+// regardless of any flag file present (prevents remote-debugging-port in shipped app).
 try {
   const _fs0 = require('node:fs');
   const cdpFlag = path.join(process.cwd(), 'CDP.flag');
-  if (_fs0.existsSync(cdpFlag)) {
+  if (!app.isPackaged && _fs0.existsSync(cdpFlag)) {
     const port = _fs0.readFileSync(cdpFlag, 'utf8').trim() || '9333';
     app.commandLine.appendSwitch('remote-debugging-port', port);
     console.log(`[WP01] cdp-enabled port=${port}`);
+  } else if (app.isPackaged && _fs0.existsSync(cdpFlag)) {
+    console.warn('[WP01] CDP.flag present but ignored: remote debugging disabled in packaged build');
   }
 } catch { /* ignore */ }
 

@@ -8,22 +8,29 @@ import { VitePlugin } from '@electron-forge/plugin-vite';
  * Forge 8 emits main/preload as .cjs (official breaking change).
  */
 const config: ForgeConfig = {
-  outDir: 'out-r2verify',
+  outDir: 'out-r3ship',
   packagerConfig: {
     asar: true,
     name: 'JYOS-Desktop-Spike',
-    // QA-F10: exclude debug .vite-* copies and test artifacts from the packaged asar.
+    // R3-04: package allowlist via ignore denylist — only runtime essentials ship.
+    // Verified against final ASAR listing (see evidence-r3/r3-04-package-cleanliness.md).
     ignore: [
-      /^\/out(-.*)?$/,
-      /^\/out(-.*)?\//,
-      /^\/\.vite-/,
-      /^\/\.tools\//,
-      /^\/evidence-r2(\/|$)/,
-      /^\/evidence-r1(\/|$)/,
-      /^\/README\.md$/,
-      /(^|\/)SELFTEST\.flag$/,
-      /(^|\/)CDP\.flag$/,
-      /(^|\/)UICHECK\.flag$/
+      /^\/out(-.*)?$/, /^\/out(-.*)?\//,
+      /^\/\.vite-/, /^\/\.tools(\/|$)/,
+      /^\/evidence-r[0-9](\/|$)/,
+      /^\/node_modules\.broken/,
+      /^\/node_modules\/\.vite-temp(\/|$)/,
+      /^\/scripts(\/|$)/,
+      /^\/src(\/|$)/,
+      /^\/\.npmrc$/, /^\/README\.md$/, /^\/forge\.config\.ts$/,
+      /^\/tsconfig\.json$/, /^\/vite\..*\.config\.ts$/,
+      /^\/pnpm-lock\.yaml/, /^\/pnpm-workspace\.yaml/,
+      /^\/perf-raw\.jsonl$/, /^\/selftest-evidence\.jsonl$/,
+      /^\/wp01-selftest-evidence\.jsonl$/, /^\/main-boot-diagnostic\.jsonl$/,
+      /^\/.*\.flag$/,
+      /^\/index\.html$/,
+      /^\/[^/]+\.(png|csv|log|md|jsonl)$/,
+      /^\/\.vitest-cache(\/|$)/
     ]
   },
   rebuildConfig: {},
