@@ -11,6 +11,12 @@ export const IPC_CHANNELS = {
   CANCEL_MOCK_TASK: 'spike:cancel-mock-task'
 } as const;
 
+/** R2-01 readiness handshake channel (renderer confirms React mounted + API present). */
+export const UI_READY_CHANNEL = 'spike:ui-ready';
+
+/** R2-06 safeStorage fake-value capability test channel. */
+export const SAFE_STORAGE_TEST_CHANNEL = 'spike:safe-storage-test';
+
 export type TaskState = 'queued' | 'running' | 'succeeded' | 'failed' | 'cancelled' | 'interrupted';
 
 export interface TaskProgress {
@@ -22,7 +28,9 @@ export interface TaskProgress {
 
 /** The typed API injected into window.spike by preload. */
 export interface SpikeApi {
-  ping: () => Promise<{ ok: true; echo: string; platform: string }>;
+  notifyUiReady: () => Promise<{ accepted: boolean; elapsed_ms?: number }>;
+  safeStorageTest: () => Promise<{ available: boolean; roundtrip?: boolean; error?: string }>;
+  ping: () => Promise<{ ok: true; echo: string; platform: string } | { ok: false; echo: string; platform: string }>;
   openTextFile: () => Promise<{ cancelled: boolean; path?: string; content?: string; error?: string }>;
   runMockTask: (durationMs: number) => Promise<TaskProgress>;
   cancelMockTask: () => Promise<{ accepted: boolean }>;

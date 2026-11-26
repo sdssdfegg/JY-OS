@@ -15,6 +15,10 @@ export function App() {
   const [log, setLog] = useState<string[]>([]);
 
   useEffect(() => {
+    if (!window.spike?.onTaskProgress) {
+      setLog((prev) => [...prev, '[warn] window.spike unavailable (preload failed)']);
+      return;
+    }
     const off = window.spike.onTaskProgress((p) => {
       setTask(p);
       setLog((prev) => [...prev.slice(-8), `[${p.state}] ${p.progress}% ${p.message ?? ''}`]);
@@ -23,27 +27,31 @@ export function App() {
   }, []);
 
   const doPing = async () => {
+    if (!window.spike?.ping) { setPing('error: API unavailable'); return; }
     const r = await window.spike.ping();
     setPing(`${r.echo} / ${r.platform}`);
   };
 
   const doOpen = async () => {
+    if (!window.spike?.openTextFile) { setFile('error: API unavailable'); return; }
     const r = await window.spike.openTextFile();
     setFile(r.cancelled ? 'cancelled' : r.error ?? `${r.path} (${r.content?.length ?? 0} chars)`);
   };
 
   const doRun = async () => {
+    if (!window.spike?.runMockTask) return;
     const r = await window.spike.runMockTask(3000);
     setTask(r);
   };
 
   const doCancel = async () => {
+    if (!window.spike?.cancelMockTask) return;
     const r = await window.spike.cancelMockTask();
     setLog((prev) => [...prev, `cancel accepted=${r.accepted}`]);
   };
 
   return (
-    <main style={{ fontFamily: 'Segoe UI, sans-serif', padding: 24, color: '#222' }}>
+    <main data-ui-ready="mounted" style={{ fontFamily: 'Segoe UI, sans-serif', padding: 24, color: '#222' }}>
       <h1>JY-OS WP-01 Desktop Shell Spike</h1>
       <p style={{ color: '#666' }}>Electron 45 + Forge 8 + Vite 8 + React 19 + TS 7 + Oxlint · 技术验证原型，非产品代码</p>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>

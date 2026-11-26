@@ -1,0 +1,7 @@
+{"tag":"react_mounted","mounted":true,"iso":"2026-11-26T05:06:39.196Z"}
+{"tag":"T8_dialog_cancel","pass":true,"ui":"File: cancelled","iso":"2026-11-26T05:06:42.106Z"}
+{"tag":"T8_valid_small","pass":true,"ui":"File: C:\\Temp\\wp01-r2-test\\small.txt (110 chars)","iso":"2026-11-26T05:06:45.656Z"}
+{"tag":"T8_exact_256KiB","pass":true,"ui":"File: C:\\Temp\\wp01-r2-test\\exact.txt (4096 chars)","iso":"2026-11-26T05:06:49.172Z"}
+{"tag":"T8_over_256KiB","pass":true,"ui":"File: 文件过大或非普通文件，已拒绝读取（>256KB）","iso":"2026-11-26T05:06:52.688Z"}
+{"tag":"T8_invalid_utf8","pass":true,"ui":"File: C:\\Temp\\wp01-r2-test\\invalid.txt (5 chars)","iso":"2026-11-26T05:06:56.204Z"}
+{"tag":"screenshot","path":"D:\\源码开发\\JY-OS\\prototypes\\desktop-shell-spike\\evidence-r2\\r2-03-file-dialog.png","iso":"2026-11-26T05:06:56.244Z"}

@@ -8,10 +8,23 @@ import { VitePlugin } from '@electron-forge/plugin-vite';
  * Forge 8 emits main/preload as .cjs (official breaking change).
  */
 const config: ForgeConfig = {
-  outDir: 'out-cdp3',
+  outDir: 'out-r2verify',
   packagerConfig: {
     asar: true,
-    name: 'JYOS-Desktop-Spike'
+    name: 'JYOS-Desktop-Spike',
+    // QA-F10: exclude debug .vite-* copies and test artifacts from the packaged asar.
+    ignore: [
+      /^\/out(-.*)?$/,
+      /^\/out(-.*)?\//,
+      /^\/\.vite-/,
+      /^\/\.tools\//,
+      /^\/evidence-r2(\/|$)/,
+      /^\/evidence-r1(\/|$)/,
+      /^\/README\.md$/,
+      /(^|\/)SELFTEST\.flag$/,
+      /(^|\/)CDP\.flag$/,
+      /(^|\/)UICHECK\.flag$/
+    ]
   },
   rebuildConfig: {},
   makers: [new MakerZIP({}, ['win32'])],

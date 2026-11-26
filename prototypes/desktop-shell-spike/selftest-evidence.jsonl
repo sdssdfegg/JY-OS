@@ -4,3 +4,71 @@
 {"test":"T10_cancel_releases","ok":true,"detail":{"killAccepted":true,"pid":25776},"iso":"2026-11-26T02:28:16.766Z"}
 {"test":"T8_file_dialog","ok":false,"detail":"需人工交互验证（自动化 selftest 不触发系统对话框）","iso":"2026-11-26T02:28:16.768Z"}
 {"test":"SELFTEST_DONE","ok":true,"detail":"all automated main-process cases emitted","iso":"2026-11-26T02:28:16.770Z"}
+{"test":"CSP_INSTALLED","ok":true,"detail":{"mode":"dev","policy":"default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline' http://127.0.0.1:* http://localhost:*; style-src 'self' 'unsafe-inline'; connect-src 'self' ws://127.0.0.1:* ws://localhost:* http://127.0.0.1:* http://localhost:*; img-src 'self' data:; font-src 'self' data:; object-src 'none'; base-uri 'none'"}}
+{"test":"DID_FAIL_LOAD","ok":false,"detail":{"errorCode":-3,"errorDescription":"","validatedURL":"http://127.0.0.1:5188/"}}
+{"test":"APP_UI_READY","ok":true,"detail":{"elapsed_ms":989}}
+{"test":"DID_FINISH_LOAD","ok":true,"detail":{"elapsed_ms":991}}
+{"test":"UI_READY_ACK","detail":{"accepted":true,"elapsed_ms":989}}
+{"test":"CSP_INSTALLED","ok":true,"detail":{"mode":"dev","policy":"default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline' http://127.0.0.1:* http://localhost:*; style-src 'self' 'unsafe-inline'; connect-src 'self' ws://127.0.0.1:* ws://localhost:* http://127.0.0.1:* http://localhost:*; img-src 'self' data:; font-src 'self' data:; object-src 'none'; base-uri 'none'"}}
+{"test":"APP_UI_READY","ok":true,"detail":{"elapsed_ms":869}}
+{"test":"DID_FINISH_LOAD","ok":true,"detail":{"elapsed_ms":871}}
+{"test":"UI_READY_ACK","detail":{"accepted":true,"elapsed_ms":869}}
+{"test":"CSP_INSTALLED","ok":true,"detail":{"mode":"dev","policy":"default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline' http://127.0.0.1:* http://localhost:*; style-src 'self' 'unsafe-inline'; connect-src 'self' ws://127.0.0.1:* ws://localhost:* http://127.0.0.1:* http://localhost:*; img-src 'self' data:; font-src 'self' data:; object-src 'none'; base-uri 'none'"}}
+{"test":"APP_UI_READY","ok":true,"detail":{"elapsed_ms":992}}
+{"test":"DID_FINISH_LOAD","ok":true,"detail":{"elapsed_ms":994}}
+{"test":"UI_READY_ACK","detail":{"accepted":true,"elapsed_ms":992}}
+{"test":"CSP_INSTALLED","ok":true,"detail":{"mode":"dev","policy":"default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline' http://127.0.0.1:* http://localhost:*; style-src 'self' 'unsafe-inline'; connect-src 'self' ws://127.0.0.1:* ws://localhost:* http://127.0.0.1:* http://localhost:*; img-src 'self' data:; font-src 'self' data:; object-src 'none'; base-uri 'none'"}}
+{"test":"APP_UI_READY","ok":true,"detail":{"elapsed_ms":959}}
+{"test":"DID_FINISH_LOAD","ok":true,"detail":{"elapsed_ms":962}}
+{"test":"UI_READY_ACK","detail":{"accepted":true,"elapsed_ms":959}}
+{"test":"CSP_INSTALLED","ok":true,"detail":{"mode":"dev","policy":"default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline' http://127.0.0.1:5188; style-src 'self' 'unsafe-inline'; connect-src 'self' http://127.0.0.1:5188 ws://127.0.0.1:5188; img-src 'self' data:; font-src 'self' data:; object-src 'none'; base-uri 'none'"}}
+{"test":"DID_FAIL_LOAD","ok":false,"detail":{"errorCode":-3,"errorDescription":"","validatedURL":"http://127.0.0.1:5188/"}}
+{"test":"APP_UI_READY","ok":true,"detail":{"elapsed_ms":958}}
+{"test":"DID_FINISH_LOAD","ok":true,"detail":{"elapsed_ms":960}}
+{"test":"UI_READY_ACK","detail":{"accepted":true,"elapsed_ms":958}}
+{"test":"UI_READY_ACK","ok":false,"detail":"window.spike.notifyUiReady missing"}
+{"test":"CSP_INSTALLED","ok":true,"detail":{"mode":"dev","policy":"default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline' http://127.0.0.1:5188; style-src 'self' 'unsafe-inline'; connect-src 'self' http://127.0.0.1:5188 ws://127.0.0.1:5188; img-src 'self' data:; font-src 'self' data:; object-src 'none'; base-uri 'none'"}}
+{"test":"APP_UI_READY","ok":true,"detail":{"elapsed_ms":811}}
+{"test":"DID_FINISH_LOAD","ok":true,"detail":{"elapsed_ms":814}}
+{"test":"UI_READY_ACK","detail":{"accepted":true,"elapsed_ms":811}}
+{"test":"CSP_INSTALLED","ok":true,"detail":{"mode":"dev","policy":"default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline' http://127.0.0.1:5188; style-src 'self' 'unsafe-inline'; connect-src 'self' http://127.0.0.1:5188 ws://127.0.0.1:5188; img-src 'self' data:; font-src 'self' data:; object-src 'none'; base-uri 'none'"}}
+{"test":"APP_UI_READY","ok":true,"detail":{"elapsed_ms":820}}
+{"test":"DID_FINISH_LOAD","ok":true,"detail":{"elapsed_ms":822}}
+{"test":"UI_READY_ACK","detail":{"accepted":true,"elapsed_ms":820}}
+{"test":"CSP_INSTALLED","ok":true,"detail":{"mode":"dev","policy":"default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline' http://127.0.0.1:5188; style-src 'self' 'unsafe-inline'; connect-src 'self' http://127.0.0.1:5188 ws://127.0.0.1:5188; img-src 'self' data:; font-src 'self' data:; object-src 'none'; base-uri 'none'"}}
+{"test":"APP_UI_READY","ok":true,"detail":{"elapsed_ms":879}}
+{"test":"DID_FINISH_LOAD","ok":true,"detail":{"elapsed_ms":881}}
+{"test":"UI_READY_ACK","detail":{"accepted":true,"elapsed_ms":879}}
+{"test":"CSP_INSTALLED","ok":true,"detail":{"mode":"dev","policy":"default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline' http://127.0.0.1:5188; style-src 'self' 'unsafe-inline'; connect-src 'self' http://127.0.0.1:5188 ws://127.0.0.1:5188; img-src 'self' data:; font-src 'self' data:; object-src 'none'; base-uri 'none'"}}
+{"test":"APP_UI_READY","ok":true,"detail":{"elapsed_ms":818}}
+{"test":"DID_FINISH_LOAD","ok":true,"detail":{"elapsed_ms":820}}
+{"test":"UI_READY_ACK","detail":{"accepted":true,"elapsed_ms":818}}
+{"test":"CSP_INSTALLED","ok":true,"detail":{"mode":"dev","policy":"default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline' http://127.0.0.1:5188; style-src 'self' 'unsafe-inline'; connect-src 'self' http://127.0.0.1:5188 ws://127.0.0.1:5188; img-src 'self' data:; font-src 'self' data:; object-src 'none'; base-uri 'none'"}}
+{"test":"APP_UI_READY","ok":true,"detail":{"elapsed_ms":988}}
+{"test":"DID_FINISH_LOAD","ok":true,"detail":{"elapsed_ms":990}}
+{"test":"UI_READY_ACK","detail":{"accepted":true,"elapsed_ms":988}}
+{"test":"CSP_INSTALLED","ok":true,"detail":{"mode":"dev","policy":"default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline' http://127.0.0.1:5188; style-src 'self' 'unsafe-inline'; connect-src 'self' http://127.0.0.1:5188 ws://127.0.0.1:5188; img-src 'self' data:; font-src 'self' data:; object-src 'none'; base-uri 'none'"}}
+{"test":"APP_UI_READY","ok":true,"detail":{"elapsed_ms":848}}
+{"test":"DID_FINISH_LOAD","ok":true,"detail":{"elapsed_ms":851}}
+{"test":"UI_READY_ACK","detail":{"accepted":true,"elapsed_ms":848}}
+{"test":"CSP_INSTALLED","ok":true,"detail":{"mode":"dev","policy":"default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline' http://127.0.0.1:5188; style-src 'self' 'unsafe-inline'; connect-src 'self' http://127.0.0.1:5188 ws://127.0.0.1:5188; img-src 'self' data:; font-src 'self' data:; object-src 'none'; base-uri 'none'"}}
+{"test":"APP_UI_READY","ok":true,"detail":{"elapsed_ms":838}}
+{"test":"DID_FINISH_LOAD","ok":true,"detail":{"elapsed_ms":841}}
+{"test":"UI_READY_ACK","detail":{"accepted":true,"elapsed_ms":838}}
+{"test":"CSP_INSTALLED","ok":true,"detail":{"mode":"dev","policy":"default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline' http://127.0.0.1:5188; style-src 'self' 'unsafe-inline'; connect-src 'self' http://127.0.0.1:5188 ws://127.0.0.1:5188; img-src 'self' data:; font-src 'self' data:; object-src 'none'; base-uri 'none'"}}
+{"test":"APP_UI_READY","ok":true,"detail":{"elapsed_ms":857}}
+{"test":"DID_FINISH_LOAD","ok":true,"detail":{"elapsed_ms":859}}
+{"test":"UI_READY_ACK","detail":{"accepted":true,"elapsed_ms":857}}
+{"test":"CSP_INSTALLED","ok":true,"detail":{"mode":"dev","policy":"default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline' http://127.0.0.1:5188; style-src 'self' 'unsafe-inline'; connect-src 'self' http://127.0.0.1:5188 ws://127.0.0.1:5188; img-src 'self' data:; font-src 'self' data:; object-src 'none'; base-uri 'none'"}}
+{"test":"APP_UI_READY","ok":true,"detail":{"elapsed_ms":1060}}
+{"test":"DID_FINISH_LOAD","ok":true,"detail":{"elapsed_ms":1062}}
+{"test":"UI_READY_ACK","detail":{"accepted":true,"elapsed_ms":1060}}
+{"test":"CSP_INSTALLED","ok":true,"detail":{"mode":"dev","policy":"default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline' http://127.0.0.1:5188; style-src 'self' 'unsafe-inline'; connect-src 'self' http://127.0.0.1:5188 ws://127.0.0.1:5188; img-src 'self' data:; font-src 'self' data:; object-src 'none'; base-uri 'none'"}}
+{"test":"APP_UI_READY","ok":true,"detail":{"elapsed_ms":924}}
+{"test":"DID_FINISH_LOAD","ok":true,"detail":{"elapsed_ms":926}}
+{"test":"UI_READY_ACK","detail":{"accepted":true,"elapsed_ms":924}}
+{"test":"CSP_INSTALLED","ok":true,"detail":{"mode":"dev","policy":"default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline' http://127.0.0.1:5188; style-src 'self' 'unsafe-inline'; connect-src 'self' http://127.0.0.1:5188 ws://127.0.0.1:5188; img-src 'self' data:; font-src 'self' data:; object-src 'none'; base-uri 'none'"}}
+{"test":"APP_UI_READY","ok":true,"detail":{"elapsed_ms":917}}
+{"test":"DID_FINISH_LOAD","ok":true,"detail":{"elapsed_ms":919}}
+{"test":"UI_READY_ACK","detail":{"accepted":true,"elapsed_ms":917}}
+{"test":"CSP_INSTALLED","ok":true,"detail":{"mode":"dev","policy":"default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline' http://127.0.0.1:5188; style-src 'self' 'unsafe-inline'; connect-src 'self' http://127.0.0.1:5188 ws://127.0.0.1:5188; img-src 'self' data:; font-src 'self' data:; object-src 'none'; base-uri 'none'"}}

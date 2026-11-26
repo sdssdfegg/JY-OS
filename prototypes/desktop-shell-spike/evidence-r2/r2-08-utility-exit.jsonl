@@ -1,0 +1,5 @@
+{"test":"APP_READY","ok":true,"detail":"app.whenReady fired","iso":"2026-11-26T05:19:38.685Z"}
+{"test":"T9_isolated_task_completes","ok":true,"detail":{"final":"succeeded","progress":100,"states":["running","running","running","running","running","running","running","running","running","running","running","succeeded"],"pid":35012},"iso":"2026-11-26T05:19:40.259Z"}
+{"test":"T10_worker_exit_observed","ok":true,"detail":{"exitCode":0},"iso":"2026-11-26T05:19:40.906Z"}
+{"test":"T10_cancel_releases","ok":true,"detail":{"killAccepted":true,"exitObserved":true},"iso":"2026-11-26T05:19:41.161Z"}
+{"test":"SELFTEST_DONE","ok":true,"detail":"all automated main-process cases emitted","iso":"2026-11-26T05:19:41.162Z"}

@@ -1,0 +1,7 @@
+{"tag":"react_mounted","mounted":true,"iso":"2026-11-26T04:35:05.833Z"}
+{"tag":"legal_ping","response":{"ok":true,"echo":"pong","platform":"win32"},"pass":true,"iso":"2026-11-26T04:35:05.838Z"}
+{"tag":"negative_duration","response":{"id":"mock-0","state":"failed","progress":0,"message":"参数校验失败"},"pass":true,"iso":"2026-11-26T04:35:05.842Z"}
+{"tag":"negative_type","response":{"id":"mock-0","state":"failed","progress":0,"message":"参数校验失败"},"pass":true,"iso":"2026-11-26T04:35:05.845Z"}
+{"tag":"negative_too_large","response":{"id":"mock-0","state":"failed","progress":0,"message":"参数校验失败"},"pass":true,"iso":"2026-11-26T04:35:05.848Z"}
+{"tag":"safestorage_fake_roundtrip","response":{"available":true,"roundtrip":true},"pass":true,"iso":"2026-11-26T04:35:05.852Z"}
+{"tag":"preload_api_surface","keys":"[\"notifyUiReady\",\"safeStorageTest\",\"ping\",\"openTextFile\",\"runMockTask\",\"cancelMockTask\",\"onTaskProgress\"]","pass":true,"iso":"2026-11-26T04:35:05.854Z"}

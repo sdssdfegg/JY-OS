@@ -1,0 +1,4 @@
+{"tag":"clean_dir_ready","path":"D:\\源码开发\\JY-OS\\prototypes\\desktop-shell-spike\\.tools\\clean-launch-r2b\\JYOS-Desktop-Spike-win32-x64","freshDir":true,"iso":"2026-11-26T04:32:34.570Z"}
+{"tag":"packaged_startup","mainReady":false,"aliveAt3s":false,"aliveAt6s":false,"elapsed_ms":25381,"iso":"2026-11-26T04:32:59.964Z"}
+{"tag":"packaged_ui_ipc","result":null,"iso":"2026-11-26T04:32:59.966Z"}
+{"tag":"T_packaged_clean_launch","pass":false,"note":"main did not reach whenReady in this session","iso":"2026-11-26T04:32:59.967Z"}

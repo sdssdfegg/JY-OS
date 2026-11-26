@@ -1,0 +1,95 @@
+{
+  "processes": {
+    "6724": {
+      "name": "electron",
+      "workingSetBytes": {
+        "n": 44,
+        "min": 102268928,
+        "max": 102899712,
+        "median": 102281216,
+        "p95": 102899712
+      },
+      "privateBytes": {
+        "n": 44,
+        "min": 43343872,
+        "max": 44101632,
+        "median": 43343872,
+        "p95": 44101632
+      }
+    },
+    "17612": {
+      "name": "electron",
+      "workingSetBytes": {
+        "n": 44,
+        "min": 215023616,
+        "max": 215592960,
+        "median": 215048192,
+        "p95": 215478272
+      },
+      "privateBytes": {
+        "n": 44,
+        "min": 54030336,
+        "max": 54534144,
+        "median": 54030336,
+        "p95": 54407168
+      }
+    },
+    "32064": {
+      "name": "electron",
+      "workingSetBytes": {
+        "n": 44,
+        "min": 63344640,
+        "max": 63348736,
+        "median": 63344640,
+        "p95": 63348736
+      },
+      "privateBytes": {
+        "n": 44,
+        "min": 14737408,
+        "max": 14741504,
+        "median": 14737408,
+        "p95": 14741504
+      }
+    },
+    "32248": {
+      "name": "electron",
+      "workingSetBytes": {
+        "n": 44,
+        "min": 92135424,
+        "max": 92348416,
+        "median": 92213248,
+        "p95": 92332032
+      },
+      "privateBytes": {
+        "n": 44,
+        "min": 80994304,
+        "max": 81408000,
+        "median": 81080320,
+        "p95": 81403904
+      }
+    },
+    "39548": {
+      "name": "electron",
+      "workingSetBytes": {
+        "n": 1,
+        "min": 104165376,
+        "max": 104165376,
+        "median": 104165376,
+        "p95": 104165376
+      },
+      "privateBytes": {
+        "n": 1,
+        "min": 35737600,
+        "max": 35737600,
+        "median": 35737600,
+        "p95": 35737600
+      }
+    }
+  },
+  "treeTotal": {
+    "note": "per-process median summed; Working Set may double-count shared pages",
+    "wsMedianSumMB": 550.3,
+    "pmMedianSumMB": 218.3,
+    "processCount": 5
+  }
+}

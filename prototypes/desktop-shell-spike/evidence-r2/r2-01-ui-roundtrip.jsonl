@@ -1,0 +1,7 @@
+{"tag":"app_ui_ready_log","line":"[WP01] {\"test\":\"APP_UI_READY\",\"ok\":true,\"detail\":{\"elapsed_ms\":857}}","iso":"2026-11-26T05:02:31.796Z"}
+{"tag":"react_mounted","mounted":true,"rootLen":673,"iso":"2026-11-26T05:02:31.950Z"}
+{"tag":"ipc_ping_click","clicked":true,"label":"IPC Ping","iso":"2026-11-26T05:02:31.954Z"}
+{"tag":"ui_text_after_ping","text":"JY-OS WP-01 Desktop Shell Spike\n\nElectron 45 + Forge 8 + Vite 8 + React 19 + TS 7 + Oxlint · 技术验证原型，非产品代码\n\nIPC Ping\nOpen Text File (restricted)\nRun Mock Task (isolated)\nCancel Task\n\nIPC Ping: pong / win32\n\nFile: —\n\nTask: —","iso":"2026-11-26T05:02:33.158Z"}
+{"tag":"T7_ui_ipc_roundtrip","pass":true,"evidence":"IPC Ping: pong / win32","iso":"2026-11-26T05:02:33.160Z"}
+{"tag":"screenshot","path":"D:\\源码开发\\JY-OS\\prototypes\\desktop-shell-spike\\evidence-r2\\r2-01-ui-ping.png","iso":"2026-11-26T05:02:33.209Z"}
+{"tag":"app_log_has_ui_ready","present":true,"iso":"2026-11-26T05:02:33.210Z"}

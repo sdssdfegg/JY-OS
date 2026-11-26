@@ -1,0 +1,12 @@
+{"tag":"vite_ready","url":"http://127.0.0.1:5188/","iso":"2026-11-26T04:28:19.689Z"}
+{"tag":"page_found","url":"http://127.0.0.1:5188/","iso":"2026-11-26T04:28:25.755Z"}
+{"tag":"domains_enabled","iso":"2026-11-26T04:28:26.104Z"}
+{"tag":"probe_before_reload","result":"{\"ready\":\"interactive\",\"rootLen\":0,\"spikeType\":\"object\",\"scripts\":[\"inline\",\"http://127.0.0.1:5188/@vite/client\",\"http://127.0.0.1:5188/src/renderer/main.tsx\"],\"url\":\"http://127.0.0.1:5188/\"}","iso":"2026-11-26T04:28:26.110Z"}
+{"tag":"reload_start","iso":"2026-11-26T04:28:26.112Z"}
+{"tag":"CONSOLE","type":"debug","args":["[vite] connecting..."],"iso":"2026-11-26T04:28:26.286Z"}
+{"tag":"CONSOLE","type":"debug","args":["[vite] connected."],"iso":"2026-11-26T04:28:26.299Z"}
+{"tag":"CONSOLE","type":"info","args":["%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools","font-weight:bold"],"iso":"2026-11-26T04:28:26.365Z"}
+{"tag":"LOG","level":"warning","source":"other","text":"Electron Security Warning (Insecure Content-Security-Policy) This renderer process has either no Content Security\n  Policy set or a policy with \"unsafe-eval\" enabled. This exposes users of\n  this app to unnecessary security risks.\n\nFor more information and help, consult\nhttps://electronjs.org/docs/tutorial/security.\nThis warning will not show up\nonce the app is packaged.","url":"http://127.0.0.1:5188/","iso":"2026-11-26T04:28:26.370Z"}
+{"tag":"CONSOLE","type":"log","args":["[WP01]{\"test\":\"UI_READY_ACK\",\"detail\":{\"accepted\":true,\"elapsed_ms\":989}}"],"iso":"2026-11-26T04:28:26.420Z"}
+{"tag":"probe_after_reload","result":"{\"ready\":\"complete\",\"rootLen\":673,\"bodyText\":\"JY-OS WP-01 Desktop Shell Spike\\n\\nElectron 45 + Forge 8 + Vite 8 + React 19 + TS 7 + Oxlint · 技术验证原型，非产品代码\\n\\nIPC Ping\\nOpen Text File (restricted)\\nRun Mock Task (isolated)\\nCancel Task\\n\\nIPC Ping: —\\n\\nFile: —\\n\\nTask: —\",\"spikeType\":\"object\",\"hasPing\":true,\"scripts\":[\"inline\",\"http://127.0.0.1:5188/@vite/client\",\"http://127.0.0.1:5188/src/renderer/main.tsx\"]}","iso":"2026-11-26T04:28:36.123Z"}
+{"tag":"screenshot","path":"D:\\源码开发\\JY-OS\\prototypes\\desktop-shell-spike\\evidence-r2\\r2-01-white-screen-diagnosis.png","iso":"2026-11-26T04:28:36.157Z"}

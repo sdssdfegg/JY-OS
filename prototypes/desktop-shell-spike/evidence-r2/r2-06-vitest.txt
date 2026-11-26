@@ -1,0 +1,20 @@
+# R2-06.2 Vitest smoke test — actual output (Node 24.22.3)
+
+Command: `pnpm test` (vitest run), captured 2026-11-26, exit code 0.
+
+```text
+> vitest run
+
+ RUN  v5.1.2 D:/源码开发/JY-OS/prototypes/desktop-shell-spike
+
+ ✓ src/contracts.test.ts (2 tests) 3ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  12:34:48
+   Duration  356ms (transform 50%, import 39%, worker 7%, tests 4%)
+```
+
+VITEST_EXIT=0
+Node: v24.22.3 (host baseline)
+Vitest: 5.1.2 (Node engines ^22.12 || ^24 || >=26)

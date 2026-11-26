@@ -1,0 +1,79 @@
+{
+  "cold": {
+    "didFinish": {
+      "n": 3,
+      "values": [
+        881,
+        820,
+        859
+      ],
+      "mean": 853,
+      "median": 859,
+      "min": 820,
+      "max": 881
+    },
+    "uiReady": {
+      "n": 3,
+      "values": [
+        879,
+        818,
+        857
+      ],
+      "mean": 851,
+      "median": 857,
+      "min": 818,
+      "max": 879
+    },
+    "diff": {
+      "n": 3,
+      "values": [
+        -2,
+        -2,
+        -2
+      ],
+      "mean": -2,
+      "median": -2,
+      "min": -2,
+      "max": -2
+    }
+  },
+  "warm": {
+    "didFinish": {
+      "n": 3,
+      "values": [
+        990,
+        851,
+        841
+      ],
+      "mean": 894,
+      "median": 851,
+      "min": 841,
+      "max": 990
+    },
+    "uiReady": {
+      "n": 3,
+      "values": [
+        988,
+        848,
+        838
+      ],
+      "mean": 891,
+      "median": 848,
+      "min": 838,
+      "max": 988
+    },
+    "diff": {
+      "n": 3,
+      "values": [
+        -2,
+        -3,
+        -3
+      ],
+      "mean": -3,
+      "median": -3,
+      "min": -3,
+      "max": -2
+    }
+  },
+  "note": "diff = uiReady - didFinish is negative because React mount + IPC readiness handshake completes before the load event fires; real event ordering, not a clock error."
+}

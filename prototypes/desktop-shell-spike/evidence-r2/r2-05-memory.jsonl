@@ -1,0 +1,4 @@
+{"tag":"ui_state","mounted":true,"rootLen":673,"iso":"2026-11-26T05:03:02.643Z"}
+{"tag":"stabilize_start","seconds":60,"iso":"2026-11-26T05:03:02.647Z"}
+{"tag":"stabilize_done","iso":"2026-11-26T05:04:02.650Z"}
+{"tag":"T13_memory_ui_state","pass":true,"samples":177,"duration_s":60.866,"csv":"D:\\源码开发\\JY-OS\\prototypes\\desktop-shell-spike\\evidence-r2\\r2-05-memory.csv","iso":"2026-11-26T05:05:03.522Z"}

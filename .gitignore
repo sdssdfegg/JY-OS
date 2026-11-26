@@ -19,10 +19,14 @@ prototypes/**/*.zip
 prototypes/**/SELFTEST.flag
 CDP.flag
 SELFTEST.flag
+UICHECK.flag
 prototypes/**/CDP.flag
+prototypes/**/UICHECK.flag
+prototypes/**/.vite-*/
 prototypes/main-boot-diagnostic.jsonl
 prototypes/**/.vite*/
 prototypes/.tools/
+prototypes/**/.tools/
 prototypes/**/out*/
 build/
 *.tsbuildinfo
