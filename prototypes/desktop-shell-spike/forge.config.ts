@@ -31,7 +31,10 @@ const config: ForgeConfig = {
       /^\/index\.html$/,
       /^\/[^/]+\.(png|csv|log|md|jsonl)$/,
       /^\/\.vitest-cache(\/|$)/,
-      /^\/node_modules\/@vitest(\/|$)/
+      /^\/node_modules\/@vitest(\/|$)/,
+      // R3A QA-F13: Vitest runtime caches leaked into production ASAR; exclude all of them.
+      /^\/node_modules\/\.vitest-cache(\/|$)/,
+      /^\/node_modules\/\.vite\/vitest(\/|$)/
     ]
   },
   rebuildConfig: {},

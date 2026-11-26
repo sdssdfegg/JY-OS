@@ -1,0 +1,35 @@
+# R3A 正式包启动原始输出（[运行时]，非人工桌面）
+
+- 日期：2026-11-26 16:09:32 (+08:00)
+- 包：out-r3a-final ZIP → 解压到 `C:\Temp\jyos-r3a-prod-final\`（全新目录，73 文件，无 flag）
+- EXE SHA-256：`03c28b74a0c5bb1143969b132fbde0a23ef8d5ce9eef223f57a3c800c570a7f9`
+- 环境：宿主 env 清理 `ELECTRON_RUN_AS_NODE` 与 `NODE_OPTIONS` 后启动（PowerShell Start-Process）
+- 启动方式：GUI 会话 Session 2，非 CDP、非管道
+
+## 控制台原始输出（逐字转录）
+
+```text
+[WP01] startup-process-start ms=1795680572252 iso=2026-11-26T08:09:32.252Z
+(electron) 'console-message' arguments are deprecated and will be removed. Please use Event<WebContentsConsoleMessageEventParams> object instead.
+libpng warning: iCCP: cHRM chunk does not match sRGB
+[WP01] {"test":"APP_UI_READY","ok":true,"detail":{"elapsed_ms":747}}
+[WP01] startup-did-finish-load elapsed_ms=750
+[WP01]{"test":"UI_READY_ACK","detail":{"accepted":true,"elapsed_ms":747}}
+```
+
+## 观察结果
+
+```text
+HasExited=False
+Title=JY-OS WP-01 Desktop Shell Spike
+=== netstat 9333 ===
+NONE
+```
+
+- GUI 窗口标题：`JY-OS WP-01 Desktop Shell Spike`（真实窗口，HasWindow=True，4 进程）
+- `APP_UI_READY ok=true elapsed_ms=747` — sender 校验通过（isOwnFileUrl 修复生效）
+- `did-finish-load 750ms`
+- `UI_READY_ACK accepted:true` — IPC 往返在正式包成功
+- `netstat -ano | Select-String ":9333"` → NONE（正式包无 CDP 远程调试端口）
+
+说明：Start-Process 的 `-RedirectStandardOutput` 因宿主 env 中 HTTPS_PROXY/https_proxy 重复键报错，改用无重定向启动，控制台输出由 PowerShell 会话直接捕获并逐字转录于此。此证据为 [运行时]（自动化 GUI 会话观察），非 [人工桌面]。

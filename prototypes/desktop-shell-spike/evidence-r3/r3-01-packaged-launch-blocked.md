@@ -1,4 +1,6 @@
-# R3-01 Packaged ZIP 真实交互桌面启动验证 — BLOCKED / FAIL
+> **Superseded**（HEAD 550e469，R3A）：本文 BLOCKED 结论的根因已定位为宿主自动化环境变量污染（`ELECTRON_RUN_AS_NODE=1` + `NODE_OPTIONS`），清理后 packaged 已真实启动并完成 UI/IPC/CSP/sender/safeStorage 全套验证。请以 `evidence-r3/r3a-f01-rootcause-and-verification.md` 为当前结论；本文保留作为 R3 阶段历史记录。
+
+# R3-01 Packaged ZIP 真实交互桌面启动验证 — BLOCKED / FAIL（历史，已 superseded）
 
 - 日期：2026-11-26
 - 结论：**BLOCKED-ENV / FAIL** — 未验证成功，不解释为通过。按裁决 v0.4 §R3-01.2/7 停止自动化尝试，提供人工验证步骤。

@@ -1,4 +1,6 @@
-# R3-04 最终包内容清洁审查 — PASS
+> **历史快照**：本文针对 R3 交付 ZIP `c3d726ae…`（out-r3ship，含 frame-ancestors meta）。R3A 最终 ZIP 为 `6c39072d…`（out-r3a-final，meta 无 frame-ancestors、无测试 IPC），清洁审查见 `evidence-r3/r3a-f01-rootcause-and-verification.md` §4.1；另 R3A QA 发现旧包审查未覆盖 node_modules 内 Vitest 缓存，已在 forge.config ignore 修复并重建。
+
+# R3-04 最终包内容清洁审查 — PASS（R3 历史快照）
 
 - 日期：2026-11-26
 - 最终 ZIP：`out-r3deliver/make/zip/win32/x64/JYOS-Desktop-Spike-win32-x64-0.0.1.zip`（QA 复审后清理 @vitest 空目录的最终交付包）

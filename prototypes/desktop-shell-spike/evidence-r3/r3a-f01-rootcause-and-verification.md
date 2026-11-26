@@ -43,7 +43,9 @@ NODE_OPTIONS=--require="D:/RJ/WorkBuddy/.../node-language-shim.cjs"
 
 ## 4. 最终验证结果（正式包 + 独立测试包）
 
-### 4.1 正式包（SHA `6c39072d44685fe940bdbf54344b7c3dc7ade59f4e1f5665aa250522976775fe`，161,082,618 B）
+### 4.1 正式包（最终 SHA `995967776db62828b475122d6f38dd833d20cb9bd612100f6de464c034d7847e`，161,078,523 B）
+
+> QA-F13 后重建：加入 `/node_modules/.vitest-cache` 与 `/node_modules/.vite/vitest` ignore，排除 Vitest 测试缓存；此前候选 SHA `6c39072d…775fe`、`1acd3c7b…be671` 已 superseded。
 
 从 ZIP 解压到全新目录 `C:\Temp\jyos-r3a-prod-run\`，清理 env 后启动：
 - GUI 窗口出现：`JY-OS WP-01 Desktop Shell Spike`（Session 2，HasWindow=True）
@@ -73,7 +75,7 @@ CDP 运行时全套（`evidence-r3/r3a-packaged-runtime.jsonl`、`r3a-csp-negati
 ## 5. frame-ancestors 与 CSP meta 有效性（R3A 专项）
 
 - **frame-ancestors 在 meta CSP 中无效**（规范：仅 HTTP 响应头生效）。已**从生产 CSP meta 中移除**，避免虚假防线。
-- 替代防线：main 进程 `will-navigate` + `will-frame-navigate` allowlist 在运行时拦截非允许导航/frame（实测外部导航被拦截 PASS）。
+- 不同层面的风险缓解：main 进程 `will-navigate` + `will-frame-navigate` allowlist 在运行时拦截**本应用发起的**非允许导航/frame（实测外部导航被拦截 PASS）。注意 `frame-ancestors` 防护的是"本页被外部嵌入（点击劫持）"，与导航拦截不是同一威胁轴；本应用以 file:// 加载、`webSecurity:true`、严格 CSP 与导航白名单，点击劫持风险低，但不应表述为"等价替代"。
 - CSP meta 位置：`vite.renderer.config.ts` 的 `apply:'build'` 插件在 `<head>` 起始处注入（早于任何 script），确保生效；实测内联脚本被阻断证明其生效。
 
 ## 6. 测试入口隔离
