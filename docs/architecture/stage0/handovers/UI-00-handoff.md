@@ -8,7 +8,7 @@
 
 - 已阅读 `AGENTS.md`、`README.md`、`docs/project-governance/JY-OS-产品布局与工程规范基线-v0.1.md`、WP-01-R3A handoff与安全边界。
 - 开工基线（归档于 `prototypes/ui-design-system/docs/evidence/ui-00-baseline-git.txt`）：branch=main、HEAD=`77ba7c9`、status 干净、remote 空。任务书参考 `1ff985d`；实际 HEAD 高 2 个 R3A 同步提交（`1ff985d`→`77ba7c9`），已记录差异、工作区干净，按任务书继续。
-- 最终 Git：branch=main、HEAD=`70fde16`、status 干净、remote 空。
+- 实现提交 HEAD=`70fde16`；含本 handoff 与 review bundle 的最终 HEAD=`22a2a41`（branch=main、status 干净、remote 空）。
 - 边界核验：`prototypes/desktop-shell-spike/**`、根 README/AGENTS/.gitignore、根 lockfile 均**未修改**；未创建 `apps/`/`packages/`；仅新增 `docs/design-system/`、`docs/architecture/adr/ADR-UI-001-design-system.md`、`prototypes/ui-design-system/`。
 
 ## 2. 完成 / 未完成
