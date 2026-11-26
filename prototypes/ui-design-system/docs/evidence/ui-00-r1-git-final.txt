@@ -1,0 +1,47 @@
+# UI-00-R1 Git 最终一致性（同一时点命令输出）
+日期：2026-11-26
+
+## git branch --show-current
+main
+
+## git log -1 --oneline
+e8b1e74 fix(ui-00-r1): 对比度AA整改、Select/Checkbox可访问性、原生键盘证据、尺度Token单一来源与Gallery行为
+
+## git status --porcelain
+?? prototypes/ui-design-system/docs/evidence/ui-00-r1-git-final.txt
+（真实输出：唯一未跟踪项是本文件自身，采集时尚未 git add。除本文件外工作区干净；本文件与 handoff/bundle 提交后 status --porcelain 为空。未删除 ?? 输出。）
+
+## git remote -v
+（以上为空 = 无 remote）
+
+## git show --stat --oneline HEAD
+e8b1e74 fix(ui-00-r1): 对比度AA整改、Select/Checkbox可访问性、原生键盘证据、尺度Token单一来源与Gallery行为
+ docs/architecture/adr/ADR-UI-001-design-system.md  |   4 +-
+ ...77\347\224\250\350\247\204\350\214\203-v0.1.md" |  19 ++-
+ .../JY-OS-\350\256\276\350\256\241Token-v0.1.md"   |  49 ++++++-
+ ...55\350\250\200\350\247\204\350\214\203-v0.1.md" |   8 +-
+ .../docs/evidence/ui-00-1366x768-dark.png          | Bin 61379 -> 61443 bytes
+ .../docs/evidence/ui-00-1366x768-light.png         | Bin 62836 -> 62823 bytes
+ .../docs/evidence/ui-00-1920x1080-dark.png         | Bin 85866 -> 85944 bytes
+ .../docs/evidence/ui-00-1920x1080-light.png        | Bin 87878 -> 87849 bytes
+ .../docs/evidence/ui-00-baseline-git.txt           |   9 ++
+ .../docs/evidence/ui-00-r1-baseline-git.txt        |  26 ++++
+ .../docs/evidence/ui-00-r1-contrast-after.txt      |  67 ++++++++++
+ .../docs/evidence/ui-00-r1-contrast-before.txt     |  24 ++++
+ .../docs/evidence/ui-00-r1-gallery-verify.jsonl    |  14 ++
+ .../docs/evidence/ui-00-r1-keyboard.jsonl          |  20 +++
+ .../ui-design-system/scripts/audit-contrast.mjs    | 109 +++++++++++++++
+ .../ui-design-system/scripts/r1-keyboard.mjs       | 146 +++++++++++++++++++++
+ .../ui-design-system/scripts/verify-gallery.mjs    |  20 ++-
+ prototypes/ui-design-system/src/App.tsx            |   8 +-
+ .../src/components/gallery/Components.tsx          |   2 +-
+ .../src/components/gallery/Foundations.tsx         |  16 +--
+ .../src/components/gallery/ShellSection.tsx        |  14 +-
+ .../src/components/ui/feedback.tsx                 |  11 +-
+ .../ui-design-system/src/components/ui/form.tsx    |  74 ++++++++---
+ .../src/components/ui/overlays.tsx                 |  21 +--
+ .../src/components/ui/primitives.tsx               |  10 +-
+ prototypes/ui-design-system/src/styles/tokens.css  |  94 ++++++++++++-
+ 26 files changed, 686 insertions(+), 79 deletions(-)
+
+说明：本文件随最终 handoff/bundle 一并提交；最终 HEAD 以交付后 git log -1 为准。
