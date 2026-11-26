@@ -1,0 +1,6 @@
+{"test":"APP_READY","ok":true,"detail":"app.whenReady fired","iso":"2026-11-26T02:28:14.609Z"}
+{"test":"T7_ipc_channels_registered","ok":true,"detail":{"channels":["spike:ping","spike:open-text-file","spike:run-mock-task","spike:cancel-mock-task"]},"iso":"2026-11-26T02:28:14.614Z"}
+{"test":"T9_isolated_task_completes","ok":true,"detail":{"final":"succeeded","progress":100,"states":["running","running","running","running","running","running","running","running","running","running","running","succeeded"]},"iso":"2026-11-26T02:28:16.263Z"}
+{"test":"T10_cancel_releases","ok":true,"detail":{"killAccepted":true,"pid":25776},"iso":"2026-11-26T02:28:16.766Z"}
+{"test":"T8_file_dialog","ok":false,"detail":"需人工交互验证（自动化 selftest 不触发系统对话框）","iso":"2026-11-26T02:28:16.768Z"}
+{"test":"SELFTEST_DONE","ok":true,"detail":"all automated main-process cases emitted","iso":"2026-11-26T02:28:16.770Z"}

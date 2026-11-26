@@ -12,6 +12,11 @@ node_modules/
 # ---------- 构建产物 ----------
 dist/
 out/
+# WP-01 原型的多次打包输出目录（out-selftest*/out-final* 等）
+prototypes/**/out*/
+prototypes/**/.vite/
+prototypes/**/*.zip
+prototypes/**/SELFTEST.flag
 build/
 *.tsbuildinfo
 *.sx

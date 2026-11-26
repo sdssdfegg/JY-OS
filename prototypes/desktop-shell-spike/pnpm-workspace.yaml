@@ -1,0 +1,17 @@
+# WP-01 spike only — pnpm 12 supply-chain setting.
+# Allow the official electron package to run its postinstall (downloads the Electron binary).
+# No new framework introduced; this is required for WP-01 toolchain validation.
+onlyBuiltDependencies:
+  - electron
+
+minimumReleaseAgeExclude:
+  - '@types/node@22.20.7'
+  - '@types/react@19.3.3'
+
+nodeLinker: hoisted
+
+hoistPattern:
+  - '*'
+
+publicHoistPattern:
+  - '*'
