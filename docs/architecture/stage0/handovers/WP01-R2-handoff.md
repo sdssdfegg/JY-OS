@@ -43,8 +43,13 @@
 
 ```text
 branch: main | remote: (none) | 工作区: clean
-HEAD: <见最终 git log -1>
-git log -5 --oneline: <见最终交付校验>
+HEAD: 045c6c7 feat(wp01-r2): 修复白屏、加固CSP/IPC来源校验并补齐验证证据
+git log -5 --oneline:
+  045c6c7 feat(wp01-r2): 修复白屏、加固CSP/IPC来源校验并补齐验证证据
+  13b4289 docs(wp01-r1): 同步 handoff Git 证据与审查包
+  1b38342 docs(wp01-r1): 生成 handoff 与精简审查证据包
+  6a3a8c5 feat(wp01-r1): Node24 复验、内存采样、镜像校验与安全复核证据
+  bf46efc docs(wp01): 更新报告中的 Git 提交状态
 ```
 
 ## 4. 变更文件清单（主要）
