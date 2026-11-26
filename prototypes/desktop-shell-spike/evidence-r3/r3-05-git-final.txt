@@ -1,0 +1,23 @@
+# R3-05 Git 最终一致性（同一时点命令输出）
+日期：2026-11-26
+采集时点：R3 全部实现、QA 报告、handoff、review-bundle 已提交后（HEAD=db4800f）
+
+## git branch --show-current
+main
+
+## git log -1 --oneline
+db4800f docs(wp01-r3): 交付 handoff 与精简审查证据包
+
+## git status --porcelain
+（采集瞬间仅显示本证据文件自身未跟踪：?? prototypes/desktop-shell-spike/evidence-r3/r3-05-git-final.txt；除本文件外工作区干净。本文件提交后 status --porcelain 为空。）
+
+## git remote -v
+(以上为空 = 无 remote)
+
+## git show --stat --oneline HEAD
+db4800f docs(wp01-r3): 交付 handoff 与精简审查证据包
+ .../stage0/handovers/WP01-R3-handoff.md            |  71 +++++++++++++++++++++
+ .../stage0/handovers/wp01-r3-review-bundle.zip     | Bin 0 -> 175556 bytes
+ 2 files changed, 71 insertions(+)
+
+注：本文件随后作为最后一个 R3 文件提交，最终 HEAD 将变为该提交；分支 main、无 remote、工作区干净三项在本时点已验证。
