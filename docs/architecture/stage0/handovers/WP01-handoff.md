@@ -85,14 +85,21 @@ Electron 45.5.0 + Forge 8.0.1 + Vite 8.3.8 + React 19.3.1 + TS 7.0.2 + Oxlint 1.
 - 未伪造任何测试、截图、性能数据或通过状态；R1-02 失败如实报告。
 - 未把第三方镜像描述成官方源。
 
-## 9. Git 证据（执行最后一步时填入）
+## 9. Git 证据（[本机实测]，2026-11-26）
 
 ```text
-<branch> main
-<remote> (none)
-<git status --short> <见最终校验>
-<git log -5 --oneline> <见最终校验>
-<commit hash> <见最终校验>
+branch:  main
+remote:  (none) — 未设置、未推送
+status:  clean（git status --short 为空）
+commit:  6a3a8c5 feat(wp01-r1): Node24 复验、内存采样、镜像校验与安全复核证据
+git log -5 --oneline:
+  6a3a8c5 feat(wp01-r1): Node24 复验、内存采样、镜像校验与安全复核证据
+  bf46efc docs(wp01): 更新报告中的 Git 提交状态
+  2b6c740 chore(wp01): 移除调试用临时诊断文件
+  b61588e feat(wp01): Electron 桌面容器最小验证原型与测试证据
+  fc6bf10 docs(governance): 复核GPU显存8192MiB与会话状态,参考机记录升v0.2
 ```
+
+注：本 handoff 文件的 Git 证据段在提交 `6a3a8c5` 后填入，最终再次提交后 hash 会变化；以 `git log -1` 为准。所有变更仅在本地，无 remote。
 
 > 详细原始证据见 `wp01-review-bundle.zip` 与本地 `prototypes/desktop-shell-spike/evidence-r1/`。WP-01-R1 完成后停止，等待负责人书面裁决。

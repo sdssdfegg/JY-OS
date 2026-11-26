@@ -1,8 +1,10 @@
 # JY-OS WP-01 Electron 桌面容器技术验证报告
 
-- 文档版本：v0.1
+- 文档版本：v0.2（追加 WP-01-R1 补测结果索引；v0.1 原始内容保留于下方，Git 历史可追溯）
 - 日期：2026-11-26
-- 工作包：WP-01 桌面容器技术验证
+- 工作包：WP-01 桌面容器技术验证 + WP-01-R1 补充验证
+
+> **v0.2 勘误**：本报告 v0.1 中标记为"未完成/限制"的项目（Node 24 复验、空闲内存、镜像校验、安全复核）已由 WP-01-R1 补测；T7 UI 端到端与冷/热启动仍未达裁决完整门槛。**唯一交付总文件为 `docs/architecture/stage0/handovers/WP01-handoff.md`**，逐项 PASS/PARTIAL/FAIL/NOT RUN 与原始证据路径以该文件为准；精简证据包 `wp01-review-bundle.zip`。下方 v0.1 正文为历史记录，不覆盖。
 - 授权依据：《JY-OS Stage 0 参考机确认与 Git 治理更新 v0.1》第 3 节（原 v0.2 授权继续有效）
 - 参考机：JY-OS Reference Machine R1（见 `docs/architecture/stage0/reference-machine-profile.md`）
 - 状态：**WP-01 执行完成，待负责人审查**；WP-02～WP-05 未开始
