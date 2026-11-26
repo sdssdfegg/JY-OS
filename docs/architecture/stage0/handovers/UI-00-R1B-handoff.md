@@ -77,7 +77,8 @@ remote: (none)
 status --porcelain: 空（最终提交后）
 工作链：6c24498（R1B 开工 HEAD）
       → 010a713（R1B 实现+证据提交）
-      → <最终交付 HEAD>（本 handoff + bundle 提交，交付后 git log -1 实测）
+      → 25b39e6（R1B 交付文档首次提交）
+      → <最终同步 HEAD>（本 handoff 最终 HEAD 回填，交付后 git log -1 实测）
 ```
 
 快照 `ui-00-r1b-final-git.txt` 采集于实现提交 `010a713` 之后、交付文档提交之前，如实记录 HEAD=`010a713` 与唯一自指未跟踪项（快照文件自身）。由于“在文件中记录包含该文件自身的提交 hash”存在自指限制，最终 HEAD 以交付后 `git log -1 --oneline` 为准；本 handoff 与最终回复给出最终 HEAD，不伪造快照时点。开工快照 `ui-00-r1b-baseline-git.txt` 记录开工时真实 clean（采集于任何 R1B 文件写入前）。
