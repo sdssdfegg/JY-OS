@@ -43,8 +43,8 @@
 
 ## 4. Git 身份（本轮配置，供审计追溯）
 
-- 仓库本地身份：`user.name=JY-OS`，`user.email=35373277@qq.com`（用户提供，`git config --local`）。
-- 仅限本仓库，未设置 global/system。
+- 仓库本地身份：`user.name=JY-OS`，`user.email` 已在仓库本地配置（用户提供；按负责人裁决不记录完整邮箱）。
+- 仅限本仓库 `.git/config`，未设置 global/system。
 
 ---
 
