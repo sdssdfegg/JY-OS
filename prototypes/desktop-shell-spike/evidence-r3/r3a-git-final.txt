@@ -1,0 +1,32 @@
+# R3A Git 最终一致性
+日期：2026-11-26
+
+## git branch --show-current
+main
+
+## git log -1 --oneline
+2144bd7 fix(wp01-r3a): QA整改-排除Vitest缓存、补充IPC运行时负向与正式包启动证据、标注历史报告
+
+## git status --porcelain
+ M prototypes/desktop-shell-spike/scripts/r3a-ipc-negative.mjs
+?? docs/architecture/stage0/handovers/WP01-R3A-handoff.md
+?? docs/architecture/stage0/handovers/WP01-R3A-qa-final.md
+?? docs/architecture/stage0/handovers/wp01-r3a-review-bundle.zip
+?? prototypes/desktop-shell-spike/evidence-r3/r3a-git-final.txt
+(above empty=clean)
+
+## git remote -v
+(above empty=no remote)
+
+## git show --stat --oneline HEAD
+2144bd7 fix(wp01-r3a): QA整改-排除Vitest缓存、补充IPC运行时负向与正式包启动证据、标注历史报告
+ .../evidence-r3/r3-01-packaged-launch-blocked.md   |  4 +-
+ .../evidence-r3/r3-04-package-cleanliness.md       |  4 +-
+ .../r3a-f01-rootcause-and-verification.md          |  6 +-
+ .../evidence-r3/r3a-ipc-negative.jsonl             |  3 +
+ .../evidence-r3/r3a-production-boot.txt            | 35 +++++++++
+ prototypes/desktop-shell-spike/forge.config.ts     |  5 +-
+ .../scripts/r3a-ipc-negative.mjs                   | 82 ++++++++++++++++++++++
+ 7 files changed, 134 insertions(+), 5 deletions(-)
+
+注：本文件与三件交付物一同提交；最终 HEAD 以交付后 git log -1 为准。

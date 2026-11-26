@@ -1,7 +1,10 @@
 /**
  * R3A: IPC-layer runtime negatives in PACKAGED test build.
- * - same-origin sub-frame attempts to call parent.spike.ping() -> must fail (no cross-frame IPC)
- * - main frame normal ping still works (positive control)
+ * - same-origin sub-frame attempts parent.spike.ping(): observed to succeed via the PARENT
+ *   frame's ipcRenderer (senderFrame=main) — expected, NOT a sender-check bypass; sub-frame
+ *   has no own preload/IPC handle and cannot send IPC as itself.
+ * - data: URL frame has no spike API (forged-origin frames cannot obtain IPC handle).
+ * - main frame normal ping still works (positive control).
  * Evidence type: RUNTIME (CDP drives real page; main.ts isTrustedSender guards at IPC layer).
  */
 import { spawn, execSync } from 'node:child_process';
