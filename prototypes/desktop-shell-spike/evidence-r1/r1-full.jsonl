@@ -1,0 +1,13 @@
+{"tag":"vite_server","ok":false,"url":"http://127.0.0.1:5188/","iso":"2026-11-26T03:17:09.173Z"}
+{"tag":"vite_server","ok":true,"url":"http://127.0.0.1:5188/","iso":"2026-11-26T03:29:56.946Z"}
+{"tag":"T7_ipc_ui_roundtrip","pass":false,"reason":"no CDP page","iso":"2026-11-26T03:30:41.976Z"}
+{"tag":"r1_error","error":"Error: no page","iso":"2026-11-26T03:30:41.978Z"}
+{"tag":"vite_server","ok":true,"url":"http://127.0.0.1:5188/","iso":"2026-11-26T03:31:00.205Z"}
+{"tag":"startup_external_to_page","ms":6860,"url":"http://127.0.0.1:5188/","iso":"2026-11-26T03:31:07.069Z"}
+{"tag":"ui_before","text":"","iso":"2026-11-26T03:31:13.580Z"}
+{"tag":"ui_click","clicked":false,"buttons":[],"iso":"2026-11-26T03:31:13.584Z"}
+{"tag":"ui_after","text":"","iso":"2026-11-26T03:31:14.788Z"}
+{"tag":"T7_ipc_ui_roundtrip","pass":false,"evidence":null,"iso":"2026-11-26T03:31:14.791Z"}
+{"tag":"screenshot","path":"D:\\源码开发\\JY-OS\\prototypes\\desktop-shell-spike\\evidence-r1\\r1-02-ipc-ui.png","iso":"2026-11-26T03:32:33.599Z"}
+{"tag":"memory_wait_start","iso":"2026-11-26T03:32:33.601Z"}
+{"tag":"T13_memory_sampled","samples":176,"duration_s":61.047,"csv":"D:\\源码开发\\JY-OS\\prototypes\\desktop-shell-spike\\evidence-r1\\r1-05-memory.csv","iso":"2026-11-26T03:34:34.654Z"}

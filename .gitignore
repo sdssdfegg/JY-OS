@@ -17,6 +17,13 @@ prototypes/**/out*/
 prototypes/**/.vite/
 prototypes/**/*.zip
 prototypes/**/SELFTEST.flag
+CDP.flag
+SELFTEST.flag
+prototypes/**/CDP.flag
+prototypes/main-boot-diagnostic.jsonl
+prototypes/**/.vite*/
+prototypes/.tools/
+prototypes/**/out*/
 build/
 *.tsbuildinfo
 *.sx

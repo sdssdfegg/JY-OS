@@ -1,0 +1,6 @@
+{"case":"valid_small","ok":true,"detail":{"expect":"read","size":110,"returnedChars":110,"hasContent":true},"iso":"2026-11-26T03:17:24.992Z"}
+{"case":"boundary_exact_256KiB","ok":true,"detail":{"expect":"read","size":262144,"returnedChars":4096,"hasContent":true},"iso":"2026-11-26T03:17:24.996Z"}
+{"case":"over_256KiB","ok":true,"detail":{"expect":"reject","size":262145,"error":"文件过大或非普通文件，已拒绝读取（>256KB）","hasContent":false},"iso":"2026-11-26T03:17:24.997Z"}
+{"case":"invalid_utf8","ok":true,"detail":{"expect":"utf8-replace-or-error","size":5,"returnedChars":5,"hasContent":true},"iso":"2026-11-26T03:17:24.998Z"}
+{"case":"no_write_delete_api","ok":true,"detail":"静态核对 main.ts OPEN_TEXT_FILE handler (L135-157): 仅 dialog.showOpenDialog + fs.stat + fs.readFile; 无 writeFile/unlink/mkdir/rename; IPC_CHANNELS 仅 4 个通道(contracts.ts L7-12)","iso":"2026-11-26T03:17:24.999Z"}
+{"case":"dialog_cancel_path","ok":false,"detail":"NOT RUN: 系统原生对话框取消需人工交互，自动化脚本无法触发；未伪造","iso":"2026-11-26T03:17:25.000Z"}

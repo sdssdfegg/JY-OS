@@ -9,6 +9,18 @@ import { IPC_CHANNELS, type TaskProgress } from '../contracts';
  * Forge 8 Vite plugin emits CJS (.cjs), so use native __dirname (not import.meta.url).
  */
 
+// R1-02 CDP automation hook: enable remote debugging before app ready.
+// Triggered by a CDP.flag file (Electron 45 blocks CLI switches).
+try {
+  const _fs0 = require('node:fs');
+  const cdpFlag = path.join(process.cwd(), 'CDP.flag');
+  if (_fs0.existsSync(cdpFlag)) {
+    const port = _fs0.readFileSync(cdpFlag, 'utf8').trim() || '9333';
+    app.commandLine.appendSwitch('remote-debugging-port', port);
+    console.log(`[WP01] cdp-enabled port=${port}`);
+  }
+} catch { /* ignore */ }
+
 // WP-01 startup timing: process start -> window did-finish-load.
 const START_TS = Date.now();
 console.log(`[WP01] startup-process-start ms=${START_TS} iso=${new Date().toISOString()}`);
@@ -78,15 +90,17 @@ function createWindow() {
 
   const devUrl = process.env['MAIN_WINDOW_VITE_DEV_SERVER_URL'];
   const selftest = process.env['JYOS_SELFTEST'] === '1' || process.argv.includes('--selftest');
+  // Packaged renderer lives in .vite/renderer/<name>/index.html inside asar;
+  // dev-mode uses project-root index.html (Forge 8 plugin does not inject devUrl here).
+  const rendererHtml = app.isPackaged
+    ? path.join(__dirname, `../renderer/${process.env['MAIN_WINDOW_VITE_NAME'] ?? 'main_window'}/index.html`)
+    : path.join(app.getAppPath(), 'index.html');
   if (devUrl) {
     mainWindow.loadURL(selftest ? `${devUrl}?selftest=1` : devUrl);
   } else if (selftest) {
-    mainWindow.loadFile(
-      path.join(__dirname, `../renderer/${process.env['MAIN_WINDOW_VITE_NAME'] ?? 'main_window'}/index.html`),
-      { query: { selftest: '1' } }
-    );
+    mainWindow.loadFile(rendererHtml, { query: { selftest: '1' } });
   } else {
-    mainWindow.loadFile(path.join(__dirname, `../renderer/${process.env['MAIN_WINDOW_VITE_NAME'] ?? 'main_window'}/index.html`));
+    mainWindow.loadFile(rendererHtml);
   }
 
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {

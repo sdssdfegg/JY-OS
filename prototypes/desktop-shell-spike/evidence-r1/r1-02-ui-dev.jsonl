@@ -1,0 +1,8 @@
+{"tag":"T7_ipc_ui_roundtrip","pass":false,"reason":"CDP page not available","iso":"2026-11-26T03:13:48.324Z"}
+{"tag":"ui_error","error":"Error: no page","iso":"2026-11-26T03:13:48.329Z"}
+{"tag":"cdp_page","url":"file:///D:/%E6%BA%90%E7%A0%81%E5%BC%80%E5%8F%91/JY-OS/prototypes/desktop-shell-spike/index.html","iso":"2026-11-26T03:14:10.113Z"}
+{"tag":"ui_before","text":"","iso":"2026-11-26T03:14:10.712Z"}
+{"tag":"ui_click","clicked":false,"iso":"2026-11-26T03:14:10.715Z"}
+{"tag":"ui_after","text":"","iso":"2026-11-26T03:14:11.720Z"}
+{"tag":"T7_ipc_ui_roundtrip","pass":false,"evidence":null,"iso":"2026-11-26T03:14:11.722Z"}
+{"tag":"screenshot","path":"D:\\源码开发\\JY-OS\\prototypes\\desktop-shell-spike\\evidence-r1\\r1-02-ipc-ui.png","iso":"2026-11-26T03:14:11.773Z"}

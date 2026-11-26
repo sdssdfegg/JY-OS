@@ -1,0 +1,7 @@
+{"kind":"cold-ish","run":1,"external_spawn_to_did_finish_ms":null,"internal_module_to_did_finish_ms":null,"stdout_marker":null,"iso":"2026-11-26T03:35:39.335Z"}
+{"kind":"cold-ish","run":2,"external_spawn_to_did_finish_ms":null,"internal_module_to_did_finish_ms":null,"stdout_marker":null,"iso":"2026-11-26T03:35:40.247Z"}
+{"kind":"cold-ish","run":3,"external_spawn_to_did_finish_ms":null,"internal_module_to_did_finish_ms":null,"stdout_marker":null,"iso":"2026-11-26T03:35:41.143Z"}
+{"kind":"warm","run":1,"external_spawn_to_did_finish_ms":null,"internal_module_to_did_finish_ms":null,"stdout_marker":null,"iso":"2026-11-26T03:35:44.101Z"}
+{"kind":"warm","run":2,"external_spawn_to_did_finish_ms":null,"internal_module_to_did_finish_ms":null,"stdout_marker":null,"iso":"2026-11-26T03:35:44.995Z"}
+{"kind":"warm","run":3,"external_spawn_to_did_finish_ms":null,"internal_module_to_did_finish_ms":null,"stdout_marker":null,"iso":"2026-11-26T03:35:45.892Z"}
+{"summary":[null,null],"iso":"2026-11-26T03:35:45.893Z"}

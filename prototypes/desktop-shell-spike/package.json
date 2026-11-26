@@ -4,6 +4,7 @@
   "private": true,
   "description": "WP-01 Electron desktop container technical validation spike. NOT product code.",
   "type": "module",
+  "packageManager": "pnpm@12.23.0",
   "main": ".vite/build/main.cjs",
   "scripts": {
     "start": "electron-forge start",

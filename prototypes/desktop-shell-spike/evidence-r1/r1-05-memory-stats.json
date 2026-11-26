@@ -1,0 +1,77 @@
+{
+  "processes": {
+    "4948": {
+      "name": "electron",
+      "working_set_bytes": {
+        "n": 44,
+        "min": 98398208,
+        "max": 98402304,
+        "median": 98398208,
+        "p95": 98402304
+      },
+      "private_bytes": {
+        "n": 44,
+        "min": 40546304,
+        "max": 40546304,
+        "median": 40546304,
+        "p95": 40546304
+      }
+    },
+    "9776": {
+      "name": "electron",
+      "working_set_bytes": {
+        "n": 44,
+        "min": 103337984,
+        "max": 103337984,
+        "median": 103337984,
+        "p95": 103337984
+      },
+      "private_bytes": {
+        "n": 44,
+        "min": 81399808,
+        "max": 81399808,
+        "median": 81399808,
+        "p95": 81399808
+      }
+    },
+    "17940": {
+      "name": "electron",
+      "working_set_bytes": {
+        "n": 44,
+        "min": 133095424,
+        "max": 133132288,
+        "median": 133132288,
+        "p95": 133132288
+      },
+      "private_bytes": {
+        "n": 44,
+        "min": 43941888,
+        "max": 44011520,
+        "median": 44011520,
+        "p95": 44011520
+      }
+    },
+    "37132": {
+      "name": "electron",
+      "working_set_bytes": {
+        "n": 44,
+        "min": 61841408,
+        "max": 61841408,
+        "median": 61841408,
+        "p95": 61841408
+      },
+      "private_bytes": {
+        "n": 44,
+        "min": 14557184,
+        "max": 14557184,
+        "median": 14557184,
+        "p95": 14557184
+      }
+    }
+  },
+  "tree_total_approx": {
+    "note": "sum across processes (Working Set 共享页可能重复计数)",
+    "working_set_sum_median_mb": "378.3",
+    "private_sum_median_mb": "172.2"
+  }
+}
