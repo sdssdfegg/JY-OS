@@ -1,0 +1,38 @@
+# UI-00-R1B Git 最终一致性快照
+日期：2026-11-26
+
+## git branch --show-current
+main
+
+## git log -1 --oneline
+010a713 fix(ui-00-r1b): 修正Dialog双向焦点循环原生验证、测试退出码、Token规则与语义、审计统计与路径
+
+## git status --porcelain
+?? prototypes/ui-design-system/docs/evidence/ui-00-r1b-final-git.txt
+（真实输出：本快照文件自身在采集时未 git add，显示为 ??；除此之外工作区无其他未跟踪/修改。本文件与 handoff/bundle 提交后 status 为空。）
+
+## git remote -v
+
+（以上为空 = 无 remote）
+
+## git show --stat --oneline HEAD
+010a713 fix(ui-00-r1b): 修正Dialog双向焦点循环原生验证、测试退出码、Token规则与语义、审计统计与路径
+ docs/architecture/adr/ADR-UI-001-design-system.md  |   4 +-
+ .../stage0/handovers/UI-00-R1-handoff.md           |   5 +-
+ ...77\347\224\250\350\247\204\350\214\203-v0.1.md" |  10 +-
+ .../JY-OS-\350\256\276\350\256\241Token-v0.1.md"   |  14 +-
+ .../docs/evidence/ui-00-r1-contrast-after.txt      |   1 +
+ .../docs/evidence/ui-00-r1-gallery-verify.jsonl    |   1 +
+ .../docs/evidence/ui-00-r1-keyboard.jsonl          |   1 +
+ .../docs/evidence/ui-00-r1b-baseline-git.txt       |  22 ++++
+ .../docs/evidence/ui-00-r1b-contrast.txt           |  72 +++++++++++
+ .../docs/evidence/ui-00-r1b-exitcode-probe.txt     |  14 ++
+ .../docs/evidence/ui-00-r1b-gallery-verify.jsonl   |  15 +++
+ .../docs/evidence/ui-00-r1b-keyboard.jsonl         |  22 ++++
+ .../ui-design-system/scripts/audit-contrast.mjs    |  25 +++-
+ .../ui-design-system/scripts/r1-keyboard.mjs       | 144 ++++++++++++++-------
+ .../ui-design-system/scripts/verify-gallery.mjs    |  44 +++++--
+ .../src/components/ui/overlays.tsx                 |   4 +-
+ 16 files changed, 325 insertions(+), 73 deletions(-)
+
+说明：本快照采集于 R1B handoff/bundle 提交之前，HEAD=实现提交 010a713。最终交付提交在其后；Handoff 明确二者关系与自指限制，最终 HEAD 以交付后 git log -1 为准。
