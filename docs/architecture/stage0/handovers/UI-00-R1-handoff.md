@@ -52,12 +52,12 @@ node scripts/verify-gallery.mjs          → 主题/Tabs/Dialog/Menu/表单/Toas
 
 ```text
 branch: main
-最终 HEAD: <交付后 git log -1 --oneline>
+最终 HEAD: 92a03c1 docs(ui-00-r1): 交付 handoff、Git证据与精简审查包
 status:   clean（git status --porcelain 为空，见 ui-00-r1-git-final.txt）
 remote:   (none)
 ```
 
-关系：审查基线 `db8666e`（UI-00 最终）→ R1 实现提交 `e8b1e74` → 本 handoff/bundle 提交（最终 HEAD）。Handoff、证据、bundle 均来自同一实现提交 `e8b1e74` 及之后的文档提交；无跨 HEAD 混用。
+关系：审查基线 `db8666e`（UI-00 最终）→ R1 实现提交 `e8b1e74` → 本 handoff/bundle + Git 证据提交 `92a03c1`（最终 HEAD）。`ui-00-r1-git-final.txt` 采集于 `e8b1e74`（交付前），status 中唯一未跟踪项为该证据文件自身，已如实说明；提交 `92a03c1` 后工作区 clean。Handoff、证据、bundle 均来自同一实现 `e8b1e74` 及其后的文档提交，无跨 HEAD 混用。
 
 ## 6. 未完成项 / 风险
 
