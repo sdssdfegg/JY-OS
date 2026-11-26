@@ -8,9 +8,14 @@
 
 ```text
 branch:  main
-HEAD:    <最终交付提交，见 evidence-r3/r3a-git-final.txt>
+HEAD:    1ff985d docs(wp01-r3a): 交付 handoff、独立QA最终报告与精简证据包
 status:  clean（git status --porcelain 空）
 remote:  (none)
+git log -4 --oneline:
+  1ff985d docs(wp01-r3a): 交付 handoff、独立QA最终报告与精简证据包
+  2144bd7 fix(wp01-r3a): QA整改-排除Vitest缓存、补充IPC运行时负向与正式包启动证据
+  550e469 fix(wp01-r3a): 修复packaged启动根因(宿主env)、sender路径校验与CSP元指令
+  3b73a42 docs(wp01-r3): 同步最终 HEAD 说明与审查包
 ```
 
 三个历史提交的含义：
