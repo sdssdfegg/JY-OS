@@ -8,7 +8,7 @@ import { writeFileSync, appendFileSync } from 'node:fs';
 const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const URL = 'http://127.0.0.1:5189/';
 const OUT = 'D:/源码开发/JY-OS/prototypes/ui-design-system/docs/evidence';
-const LOG = `${OUT}/ui-00-gallery-verify.jsonl`;
+const LOG = `${OUT}/ui-00-r1-gallery-verify.jsonl`;
 writeFileSync(LOG, '');
 function rec(tag, o) { const l = JSON.stringify({ tag, ...o, iso: new Date().toISOString() }); console.log(l); appendFileSync(LOG, l + '\n'); }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -117,6 +117,24 @@ async function screenshot(cdp, name) { const r = await cdp('Page.captureScreensh
       return {typed: inp?.value, switchChecked: sw?.getAttribute('aria-checked')};
     })()`);
     rec('T_forms', { ...form, pass: form.typed === '测试任务' && form.switchChecked === 'true' });
+
+    // R1-05: Dialog footer cancel/confirm really close the dialog
+    const dlgFooter = await ev(cdp, `(async()=>{
+      const open=[...document.querySelectorAll('button')].find(x=>x.textContent.includes('打开对话框'));
+      if(!open) return {found:false};
+      open.click(); await new Promise(r=>setTimeout(r,350));
+      const opened=!!document.querySelector('[role="dialog"]');
+      const cancel=[...document.querySelectorAll('[role="dialog"] button')].find(x=>x.textContent.trim()==='取消');
+      if(cancel){cancel.click();await new Promise(r=>setTimeout(r,350));}
+      const closedAfterCancel=!document.querySelector('[role="dialog"]');
+      // reopen and confirm
+      open.click(); await new Promise(r=>setTimeout(r,350));
+      const confirm=[...document.querySelectorAll('[role="dialog"] button')].find(x=>x.textContent.includes('确认删除'));
+      if(confirm){confirm.click();await new Promise(r=>setTimeout(r,350));}
+      const closedAfterConfirm=!document.querySelector('[role="dialog"]');
+      return {found:true, opened, closedAfterCancel, closedAfterConfirm};
+    })()`);
+    rec('T_dialog_footer_actions', { ...dlgFooter, pass: dlgFooter.found && dlgFooter.opened && dlgFooter.closedAfterCancel && dlgFooter.closedAfterConfirm });
 
     // Toast trigger
     const toast = await ev(cdp, `(async()=>{

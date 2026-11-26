@@ -1,0 +1,24 @@
+# R1-01 对比度审计 — 修复前（失败项）
+命令：node scripts/audit-contrast.mjs（旧 Token 值）
+退出码=1；TOTAL FAILURES=19（含 4 个 disabled 例外、2 个 MISSING token）
+
+light | --jy-text-muted | --jy-surface | #8a929f | #ffffff | 3.14 | 4.5 | FAIL | 辅助文本 12px
+light | --jy-text-muted | --jy-surface-2 | #8a929f | #f0f2f5 | 2.80 | 4.5 | FAIL | 辅助文本 on 次级表面
+light | --jy-text-muted | --jy-surface-3 | #8a929f | #e7eaef | 2.60 | 4.5 | FAIL | 辅助文本 on 三级表面
+light | --jy-text-muted | --jy-bg | #8a929f | #f6f7f9 | 2.93 | 4.5 | FAIL | 辅助文本 on 页面背景
+light | --jy-text-disabled | --jy-surface | #b3b9c3 | #ffffff | 1.97 | 4.5 | FAIL(disabled-exception) | 禁用文本
+light | --jy-text-disabled | --jy-surface-2 | #b3b9c3 | #f0f2f5 | 1.76 | 4.5 | FAIL(disabled-exception) | 禁用文本 on 次级表面
+light | --jy-brand-strong | --jy-brand-50 | - | - | - | - | MISSING | Badge 品牌文字
+light | --jy-success | --jy-surface | #2f8f5b | #ffffff | 4.04 | 4.5 | FAIL | 成功文本
+light | --jy-success | --jy-surface-2 | #2f8f5b | #f0f2f5 | 3.60 | 4.5 | FAIL | Badge/Toast 成功文字
+light | --jy-warning | --jy-surface | #b7791f | #ffffff | 3.64 | 4.5 | FAIL | 警告文本
+light | --jy-warning | --jy-surface-2 | #b7791f | #f0f2f5 | 3.25 | 4.5 | FAIL | Badge/Toast 警告文字
+light | --jy-danger-foreground | --jy-danger | - | - | - | - | MISSING | 危险按钮文字
+dark | --jy-text-muted | --jy-surface | #7d8796 | #1c2028 | 4.49 | 4.5 | FAIL | 辅助文本 12px
+dark | --jy-text-muted | --jy-surface-2 | #7d8796 | #232833 | 4.06 | 4.5 | FAIL | 辅助文本 on 次级表面
+dark | --jy-text-muted | --jy-surface-3 | #7d8796 | #2c323e | 3.54 | 4.5 | FAIL | 辅助文本 on 三级表面
+dark | --jy-text-disabled | --jy-surface | #5c6573 | #1c2028 | 2.77 | 4.5 | FAIL(disabled-exception) | 禁用文本
+dark | --jy-text-disabled | --jy-surface-2 | #5c6573 | #232833 | 2.51 | 4.5 | FAIL(disabled-exception) | 禁用文本 on 次级表面
+dark | --jy-brand-strong | --jy-brand-50 | - | - | - | - | MISSING | Badge 品牌文字
+dark | --jy-danger-foreground | --jy-danger | - | - | - | - | MISSING | 危险按钮文字
+TOTAL FAILURES: 19

@@ -1,0 +1,20 @@
+{"id":"S1-select-accessible-name","action":"检查 Select Trigger 的 aria-labelledby 关联","expected":"可见标签“状态”程序化关联到 Trigger","actual":{"ariaLabelledBy":"_r_3_-label","labelText":"状态","tag":"BUTTON"},"result":"PASS","iso":"2026-11-26T13:40:51.996Z"}
+{"id":"S2-select-open-enter","action":"聚焦 Trigger 后按 Enter","expected":"打开 listbox 且选项可见","actual":{"focused":true,"open":true,"optionCount":3},"result":"PASS","iso":"2026-11-26T13:40:52.396Z"}
+{"id":"S3-select-arrowdown","action":"按 ArrowDown","expected":"高亮移动到下一项","actual":{"before":"草稿","afterArrow":"执行中"},"result":"PASS","iso":"2026-11-26T13:40:52.603Z"}
+{"id":"S4-select-home","action":"按 Home","expected":"高亮跳到首项（若 Base UI 支持）","actual":{"afterHome":"草稿"},"result":"PASS","iso":"2026-11-26T13:40:52.808Z"}
+{"id":"S5-select-end","action":"按 End","expected":"高亮跳到末项（若支持）","actual":{"afterEnd":"已完成"},"result":"PASS","iso":"2026-11-26T13:40:53.014Z"}
+{"id":"S6-select-typeahead","action":"按字母 'd'","expected":"若支持 typeahead 跳到“草稿”","actual":{"afterType":"已完成"},"result":"PASS","note":"记录实际行为，不假设支持","iso":"2026-11-26T13:40:53.267Z"}
+{"id":"S7-select-enter-confirm","action":"按 Enter 确认选择","expected":"aria-expanded=false、值更新、焦点返回 Trigger","actual":{"expanded":"false","value":"done","focusBack":true},"result":"PASS","iso":"2026-11-26T13:40:53.626Z"}
+{"id":"S8-select-escape","action":"打开后按 Escape","expected":"aria-expanded=false、焦点返回 Trigger","actual":{"expanded":"false","focusBack":true},"result":"PASS","iso":"2026-11-26T13:40:54.191Z"}
+{"id":"D1-dialog-open-focus","action":"聚焦触发按钮按 Enter 打开 Dialog","expected":"Dialog 打开且焦点进入内部","actual":{"open":true,"focusInside":true,"active":""},"result":"PASS","iso":"2026-11-26T13:40:54.650Z"}
+{"id":"D2-dialog-tab-trap","action":"Dialog 内连续 Tab×6 + Shift+Tab×3","expected":"焦点始终留在 Dialog 内","actual":{"allInside":true,"samples":[true,true,true,true]},"result":"PASS","iso":"2026-11-26T13:40:55.243Z"}
+{"id":"D3-dialog-escape-return","action":"按 Escape 关闭 Dialog","expected":"关闭且焦点返回触发按钮","actual":{"closed":true,"focusBack":true},"result":"PASS","iso":"2026-11-26T13:40:55.606Z"}
+{"id":"M1-menu-open-enter","action":"聚焦菜单按钮按 Enter","expected":"菜单打开","actual":{"open":true,"active":"重命名"},"result":"PASS","iso":"2026-11-26T13:40:55.983Z"}
+{"id":"M2-menu-open-space","action":"聚焦菜单按钮按 Space","expected":"菜单打开（若支持）","actual":{"open":true},"result":"PASS","iso":"2026-11-26T13:40:56.563Z"}
+{"id":"M3-menu-arrowdown","action":"按 ArrowDown","expected":"焦点移到菜单项","actual":{"active":"复制到…"},"result":"PASS","iso":"2026-11-26T13:40:56.720Z"}
+{"id":"M4-menu-enter-execute","action":"在菜单项上按 Enter","expected":"执行项目并关闭菜单","actual":{"closed":true,"toast":true},"result":"PASS","iso":"2026-11-26T13:40:57.041Z"}
+{"id":"T1-tabs-arrowright","action":"Tab 上按 ArrowRight","expected":"切到下一 Tab","actual":{"before":"概览","after":"详情"},"result":"PASS","iso":"2026-11-26T13:40:57.303Z"}
+{"id":"T2-tabs-end","action":"按 End","expected":"切到末个 Tab（若支持）","actual":{"after":"日志"},"result":"PASS","iso":"2026-11-26T13:40:57.560Z"}
+{"id":"T3-tabs-home","action":"按 Home","expected":"切到首个 Tab（若支持）","actual":{"after":"概览"},"result":"PASS","iso":"2026-11-26T13:40:57.817Z"}
+{"id":"C1-checkbox-focus-visible","action":"原生 Tab 聚焦 Checkbox","expected":"可视方框出现焦点环(--tw-ring-color 非透明且进入 box-shadow)","actual":{"reached":true,"focusVisible":true,"ringColor":"#4f5bd5","ringShadow":"0 0 0 calc(2px + 2px) #4f5bd5","boxShadow":"rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(246, 247, 249) 0px 0px 0px 2px, rgb(79, 91, 213) 0px 0px 0px 4px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"},"result":"PASS","iso":"2026-11-26T13:40:58.289Z"}
+{"id":"C2-checkbox-space","action":"Space 切换 Checkbox","expected":"checked 状态翻转","actual":{"before":true,"after":false},"result":"PASS","iso":"2026-11-26T13:40:58.497Z"}

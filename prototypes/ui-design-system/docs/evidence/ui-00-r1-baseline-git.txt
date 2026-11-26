@@ -1,0 +1,26 @@
+# UI-00-R1 开工 Git 核验（同一时点）
+日期：2026-11-26
+
+## git branch --show-current
+main
+
+## git log -1 --oneline
+db8666e docs(ui-00): 同步最终 HEAD 说明
+
+## git status --porcelain
+ M prototypes/ui-design-system/docs/evidence/ui-00-baseline-git.txt
+?? prototypes/ui-design-system/docs/evidence/ui-00-r1-baseline-git.txt
+（以上为真实输出：本文件采集时工作区有 1 个已修改文件=上一条更正说明、1 个未跟踪文件=本快照自身。此时点**不是 clean**。R1 全部改动提交后，R1-06 将归档真正 clean 的最终状态。）
+
+## git remote -v
+（以上为空 = 无 remote）
+
+## git log -6 --oneline
+db8666e docs(ui-00): 同步最终 HEAD 说明
+22a2a41 docs(ui-00): 交付 handoff 与精简审查证据包
+70fde16 feat(ui-00): 建立JY-OS设计语言、Token体系与隔离式组件Gallery原型
+77ba7c9 docs(wp01-r3a): 同步最终HEAD说明与审查包
+1ff985d docs(wp01-r3a): 交付 handoff、独立QA最终报告与精简证据包
+2144bd7 fix(wp01-r3a): QA整改-排除Vitest缓存、补充IPC运行时负向与正式包启动证据、标注历史报告
+
+Git 差异解释：22a2a41 = UI-00 交付 handoff+bundle 提交；db8666e = 其后的"同步最终 HEAD 说明"提交（把 handoff 内 Git 段由 70fde16 更新为 22a2a41 并同步 bundle）。二者为 UI-00 交付链连续提交，实际最终 HEAD = db8666e。

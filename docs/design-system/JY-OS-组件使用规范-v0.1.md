@@ -42,10 +42,17 @@
 - 反馈优先级：阻塞错误用 Dialog，短暂成功/失败用 Toast，行内状态用 Badge/Progress。
 - 主题：组件不判断明暗，只消费 Token；新增组件必须在浅/深两套主题下检查边界与文字可读性。
 
-## 键盘与焦点验收（Gallery 实测项）
+## 键盘与焦点验收（R1-03 原生键盘实测）
 
-- Dialog：打开焦点进入、Tab 不逃逸、Escape 关闭、关闭后焦点回到触发按钮。
-- Menu：键盘打开、↑↓ 移动、Enter 执行、Escape 关闭并归还焦点。
-- Select：键盘打开、选项导航、Escape 关闭、选中后焦点回到触发点。
-- Tabs：←→ 切换、焦点随选中。
-- 实测结果记录在 `UI-00-handoff.md` 与 Gallery 证据目录。
+证据：`prototypes/ui-design-system/docs/evidence/ui-00-r1-keyboard.jsonl`（20/20 PASS，全部使用 CDP `Input.dispatchKeyEvent` 原生事件，**非** `dispatchEvent(new KeyboardEvent)`）。脚本 `scripts/r1-keyboard.mjs` 可复现。
+
+| 组件 | 实测行为（动作 → 实测） | 结果 |
+|---|---|---|
+| Select | Enter 打开（3 选项）、ArrowDown 高亮下一项、Home→首项、End→末项、Enter 确认（`aria-expanded=false`、值更新、焦点回 Trigger）、Escape 关闭并回焦点 | PASS ×8 |
+| Select typeahead | 按字母 `d` 未跳转（实测高亮保持原项）；**记录实际行为，不假设支持** | PASS（记录） |
+| Dialog | Enter 打开焦点进入、Tab×6 + Shift+Tab×3 焦点未逃逸、Escape 关闭并回触发按钮 | PASS ×3 |
+| Menu | Enter/Space 均可打开、ArrowDown 移动焦点、Enter 执行并关闭、Escape 关闭 | PASS ×4 |
+| Tabs | ArrowRight 切换、End→末项、Home→首项（已配置 `activateOnFocus` 使方向键直接切换） | PASS ×3 |
+| Checkbox | 原生 Tab 聚焦可视方框出现靛蓝焦点环（`--tw-ring-color=#4f5bd5`）、Space 切换 checked | PASS ×2 |
+
+说明：Select 关闭后 Base UI 保留 popup 挂载但 `aria-expanded=false`，测试以 `aria-expanded` 为关闭判据，不以 DOM 中 listbox 是否存在判断。

@@ -35,8 +35,10 @@ WP-01 已验收，WP-02～WP-05 与 UI-01 未放行。项目负责人签发 UI-0
 - 品牌色：克制的 ink-indigo（`--jy-brand-500`），仅用于主操作/选中/少量识别。
 - 中性层级：`--jy-bg` / `surface` / `surface-2` / `surface-3` / `border` / `border-strong`。
 - 文本层级：`--jy-text` / `text-secondary` / `text-muted` / `text-disabled` / `text-on-brand`。
-- 语义色：`--jy-success` / `warning` / `danger` / `info`，浅深主题各一套。
+- 语义色：`--jy-success` / `warning` / `danger` / `info`（**仅图形色**：边框/图标/色块），浅深主题各一套；**文本前景**另用 `--jy-*-text`（R1-01 分离，AA≥4.5），危险按钮用主题适配 `--jy-danger-foreground`。
 - 焦点环 `--jy-focus-ring`（`:focus-visible` 2px + offset）；选中态 `--jy-selected-bg/text`。
+- R1-01 对比度修正：`--jy-text-muted` 浅 `#8a929f`→`#5f6775`、深 `#7d8796`→`#949eac`；新增 4 个语义文本前景 token 与 danger-foreground；可复现审计脚本 `scripts/audit-contrast.mjs`（退出码 0，0 失败）。
+- R1-04 尺度单一来源：`tokens.css` 补齐字号/行高/间距/控件高度/图标/z-index/布局 Token；z-index 等无 `@theme` 命名空间者用 `@utility` 引用 `--jy-*`；Gallery/组件任意像素值清零（方案 A 为主，Tailwind 核心尺度限等价使用）。
 - 圆角 4/6/8px（小圆角、工具感）、边框 1px、三级阴影、动效 120/180ms + `prefers-reduced-motion`。
 - 字体：Segoe UI + Microsoft YaHei UI / PingFang SC / Noto Sans CJK SC 系统栈；数字用 tabular-nums。
 

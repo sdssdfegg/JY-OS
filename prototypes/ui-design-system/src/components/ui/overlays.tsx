@@ -10,7 +10,7 @@ export interface TabItem { value: string; label: string; content: React.ReactNod
 export function Tabs({ items }: { items: TabItem[] }) {
   return (
     <BaseTabs.Root defaultValue={items[0]?.value}>
-      <BaseTabs.List className="inline-flex gap-1 border-b border-jy-border">
+      <BaseTabs.List activateOnFocus className="inline-flex gap-1 border-b border-jy-border">
         {items.map(it => (
           <BaseTabs.Tab key={it.value} value={it.value}
             className="px-3 py-1.5 text-sm text-jy-text-secondary border-b-2 border-transparent -mb-px cursor-pointer hover:text-jy-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-jy-focus-ring data-[active]:text-jy-brand-strong data-[active]:border-jy-brand">
@@ -25,13 +25,18 @@ export function Tabs({ items }: { items: TabItem[] }) {
   );
 }
 
-export function Dialog({ trigger, title, children, footer }: { trigger: React.ReactElement; title: string; children: React.ReactNode; footer?: React.ReactNode }) {
+export function Dialog({ trigger, title, children, footer }: {
+  trigger: React.ReactElement; title: string; children: React.ReactNode;
+  footer?: (close: () => void) => React.ReactNode; // R1-05: render-prop gives real close behavior
+}) {
+  const [open, setOpen] = React.useState(false);
+  const close = React.useCallback(() => setOpen(false), []);
   return (
-    <BaseDialog.Root>
+    <BaseDialog.Root open={open} onOpenChange={setOpen}>
       <BaseDialog.Trigger render={trigger} />
       <BaseDialog.Portal>
-        <BaseDialog.Backdrop className="fixed inset-0 z-50 bg-jy-overlay" />
-        <BaseDialog.Popup className="fixed z-50 left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(92vw,440px)] rounded-jy-lg border border-jy-border bg-jy-surface shadow-jy-3 outline-none">
+        <BaseDialog.Backdrop className="fixed inset-0 z-jy-overlay bg-jy-overlay" />
+        <BaseDialog.Popup className="fixed z-jy-overlay left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(92vw,440px)] rounded-jy-lg border border-jy-border bg-jy-surface shadow-jy-3 outline-none">
           <div className="flex items-center justify-between px-4 py-3 border-b border-jy-border">
             <BaseDialog.Title className="text-sm font-semibold text-jy-text">{title}</BaseDialog.Title>
             <BaseDialog.Close className="inline-flex size-7 items-center justify-center rounded-jy-sm text-jy-text-muted hover:bg-jy-surface-2 hover:text-jy-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-jy-focus-ring" aria-label="关闭">
@@ -39,7 +44,7 @@ export function Dialog({ trigger, title, children, footer }: { trigger: React.Re
             </BaseDialog.Close>
           </div>
           <div className="px-4 py-4 text-sm text-jy-text-secondary">{children}</div>
-          {footer ? <div className="flex justify-end gap-2 px-4 py-3 border-t border-jy-border">{footer}</div> : null}
+          {footer ? <div className="flex justify-end gap-2 px-4 py-3 border-t border-jy-border">{footer(close)}</div> : null}
         </BaseDialog.Popup>
       </BaseDialog.Portal>
     </BaseDialog.Root>
@@ -52,7 +57,7 @@ export function Menu({ trigger, items }: { trigger: React.ReactElement; items: M
     <BaseMenu.Root>
       <BaseMenu.Trigger render={trigger} />
       <BaseMenu.Portal>
-        <BaseMenu.Positioner className="z-40 outline-none" sideOffset={4}>
+        <BaseMenu.Positioner className="z-jy-dropdown outline-none" sideOffset={4}>
           <BaseMenu.Popup className="min-w-44 rounded-jy-md border border-jy-border bg-jy-surface p-1 shadow-jy-2 outline-none">
             <BaseMenu.List>
               {items.map((it, i) => (
@@ -74,7 +79,7 @@ export function Tooltip({ content, children }: { content: string; children: Reac
     <BaseTooltip.Root>
       <BaseTooltip.Trigger render={children} />
       <BaseTooltip.Portal>
-        <BaseTooltip.Positioner className="z-50 outline-none" sideOffset={6}>
+        <BaseTooltip.Positioner className="z-jy-overlay outline-none" sideOffset={6}>
           <BaseTooltip.Popup className="rounded-jy-sm border border-jy-border bg-jy-surface px-2 py-1 text-xs text-jy-text shadow-jy-2">{content}</BaseTooltip.Popup>
         </BaseTooltip.Positioner>
       </BaseTooltip.Portal>

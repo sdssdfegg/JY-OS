@@ -23,12 +23,12 @@ export default function App() {
 
   return (
     <div className="min-h-full">
-      <header className="sticky top-0 z-30 border-b border-jy-border bg-jy-surface/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-14 max-w-[1200px] items-center gap-3 px-5">
+      <header className="sticky top-0 z-jy-sticky border-b border-jy-border bg-jy-surface/95 backdrop-blur-sm">
+        <div className="mx-auto flex h-14 max-w-jy-content items-center gap-3 px-5">
           <Layers3 size={20} className="text-jy-brand" aria-hidden />
           <div>
             <h1 className="text-sm font-semibold text-jy-text">JY-OS 设计系统</h1>
-            <p className="text-[11px] text-jy-text-muted">Design System Gallery · v0.1 · 隔离原型</p>
+            <p className="text-jy-xs text-jy-text-muted">Design System Gallery · v0.1 · 隔离原型</p>
           </div>
           <Badge tone="brand" className="ml-1">UI-00</Badge>
           <div className="ml-auto flex items-center gap-2">
@@ -38,7 +38,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1200px] px-5 pb-16">
+      <main className="mx-auto max-w-jy-content px-5 pb-16">
         <div className="border-b border-jy-border py-7">
           <h2 className="text-2xl font-semibold tracking-tight text-jy-text">一套语言，服务于专业创作工作站</h2>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-jy-text-secondary">

@@ -1,6 +1,6 @@
 /** Layout-only application shell demonstration. Not a product page. */
 import { Home, Bot, PenTool, AppWindow, ListChecks, Search, Bell, Settings, PanelLeftClose, Sparkles } from 'lucide-react';
-import { IconButton, Badge } from '../ui/primitives';
+import { Badge } from '../ui/primitives';
 import { Section } from './Foundations';
 
 const navItems = [
@@ -12,7 +12,7 @@ export function ShellSection() {
   return (
     <Section id="shell" title="应用骨架示意" description="左侧导航 / 顶部工具区 / 中央工作区 / 右侧上下文面板。仅展示布局行为，不含业务页面。">
       <div className="overflow-hidden rounded-jy-lg border border-jy-border bg-jy-surface shadow-jy-1">
-        <div className="flex h-[420px]">
+        <div className="flex h-jy-shell-demo">
           {/* left nav */}
           <aside className="hidden w-56 shrink-0 flex-col border-r border-jy-border bg-jy-surface-2 sm:flex">
             <div className="flex h-10 items-center gap-2 border-b border-jy-border px-3 text-sm font-semibold text-jy-text"><Sparkles size={16} className="text-jy-brand" /> JY-OS</div>
@@ -29,13 +29,13 @@ export function ShellSection() {
           {/* main column */}
           <div className="flex min-w-0 flex-1 flex-col">
             <header className="flex h-10 shrink-0 items-center gap-2 border-b border-jy-border px-3">
-              <IconButton label="折叠导航" icon={PanelLeftClose} size="sm" />
+              {/* R1-05: layout illustration only — non-interactive, not a fake clickable button */}
+              <span title="布局示意：折叠导航（本 Gallery 未实现交互）" className="inline-flex size-7 items-center justify-center rounded-jy-md text-jy-text-muted"><PanelLeftClose size={14} aria-hidden /></span>
               <span className="text-sm font-medium text-jy-text">商品主图项目</span>
               <span className="text-xs text-jy-text-muted">/ 工作区</span>
               <div className="ml-auto flex items-center gap-1">
-                <label className="sr-only" htmlFor="shell-search">搜索</label>
-                <div id="shell-search" className="hidden h-7 w-40 items-center gap-1.5 rounded-jy-md border border-jy-border bg-jy-surface px-2 text-xs text-jy-text-muted md:flex"><Search size={13} /> 搜索命令…</div>
-                <IconButton label="通知" icon={Bell} size="sm" />
+                <div className="hidden h-7 w-40 items-center gap-1.5 rounded-jy-md border border-jy-border bg-jy-surface px-2 text-xs text-jy-text-muted md:flex"><Search size={13} aria-hidden /> 搜索命令…</div>
+                <span title="布局示意：通知（本 Gallery 未实现交互）" className="inline-flex size-7 items-center justify-center rounded-jy-md text-jy-text-muted"><Bell size={14} aria-hidden /></span>
               </div>
             </header>
             <div className="flex min-h-0 flex-1">
@@ -47,7 +47,7 @@ export function ShellSection() {
               </main>
               <aside className="hidden w-56 shrink-0 border-l border-jy-border bg-jy-surface-2 p-3 lg:block">
                 <p className="text-xs font-medium text-jy-text-secondary">上下文 / 属性面板</p>
-                <p className="mt-2 text-[11px] leading-relaxed text-jy-text-muted">按需出现、可关闭。此处仅示意结构，不是产品功能。</p>
+                <p className="mt-2 text-jy-xs leading-relaxed text-jy-text-muted">按需出现、可关闭。此处仅示意结构，不是产品功能。</p>
               </aside>
             </div>
           </div>

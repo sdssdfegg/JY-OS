@@ -97,7 +97,7 @@ export function FeedbackSection({ addToast }: { addToast: (tone: ToastItem['tone
         <Dialog
           trigger={<Button variant="primary">打开对话框</Button>}
           title="确认删除任务"
-          footer={<><Button variant="ghost" onClick={() => {}}>取消</Button><Button variant="danger" onClick={() => addToast('error', '任务已删除')}>确认删除</Button></>}
+          footer={(close) => <><Button variant="ghost" onClick={close}>取消</Button><Button variant="danger" onClick={() => { addToast('error', '任务已删除'); close(); }}>确认删除</Button></>}
         >
           该操作会移除当前任务及其产出记录。此对话框支持 Escape 关闭，关闭后焦点返回触发按钮。
         </Dialog>

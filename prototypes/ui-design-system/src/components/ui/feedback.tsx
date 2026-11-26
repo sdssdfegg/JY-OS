@@ -4,16 +4,17 @@ import { AlertCircle, Inbox } from 'lucide-react';
 import { Button } from './primitives';
 
 export type ToastTone = 'success' | 'error' | 'info' | 'warning';
+// R1-01: text uses AA-safe text-foreground tokens; border keeps the graphic color token.
 const toastTone: Record<ToastTone, string> = {
-  success: 'text-jy-success border-jy-success',
-  error: 'text-jy-danger border-jy-danger',
-  info: 'text-jy-info border-jy-info',
-  warning: 'text-jy-warning border-jy-warning'
+  success: 'text-jy-success-text border-jy-success',
+  error: 'text-jy-danger-text border-jy-danger',
+  info: 'text-jy-info-text border-jy-info',
+  warning: 'text-jy-warning-text border-jy-warning'
 };
 export interface ToastItem { id: number; tone: ToastTone; title: string; detail?: string }
 export function ToastStack({ items, onDismiss }: { items: ToastItem[]; onDismiss: (id: number) => void }) {
   return (
-    <div className="fixed bottom-4 right-4 z-[70] flex w-80 flex-col gap-2" aria-live="polite">
+    <div className="fixed bottom-4 right-4 z-jy-toast flex w-80 flex-col gap-2" aria-live="polite">
       {items.map(t => (
         <div key={t.id} role="status" className={`rounded-jy-md border-l-4 border border-jy-border bg-jy-surface px-3 py-2 shadow-jy-2 ${toastTone[t.tone]}`}>
           <div className="flex items-start justify-between gap-2">

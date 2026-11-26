@@ -33,7 +33,7 @@
 |---|---|---|---|
 | `--jy-text` | `#1b1f27` | `#e7eaf0` | 主文本 |
 | `--jy-text-secondary` | `#525a68` | `#aeb6c3` | 次要文本 |
-| `--jy-text-muted` | `#8a929f` | `#7d8796` | 辅助/占位文本 |
+| `--jy-text-muted` | `#5f6775` | `#949eac` | 辅助/占位文本（R1-01 调深/调亮至 AA：最差表面 4.73/4.74:1；修复前浅色 3.14、深色 3.54） |
 | `--jy-text-disabled` | `#b3b9c3` | `#5c6573` | 禁用文本 |
 | `--jy-text-on-brand` | `#ffffff` | `#0e1120` | 主色底上的文字 |
 | `--jy-focus-ring` | `#4f5bd5` | `#8b95f0` | 焦点环 |
@@ -44,10 +44,24 @@
 
 | Token | 浅色 | 深色 | 用途 |
 |---|---|---|---|
-| `--jy-success` | `#2f8f5b` | `#5bbf8a` | 成功 |
-| `--jy-warning` | `#b7791f` | `#e0a94a` | 警告 |
-| `--jy-danger` | `#c0392b` | `#e06c5f` | 错误/危险 |
-| `--jy-info` | `#2b6cb0` | `#63a8e5` | 信息 |
+**R1-01：图形色与文本前景色分离。** 下列 `--jy-success/warning/danger/info` 仅用于**非文本图形**（边框、图标、色块、进度条）；作为**文字**必须使用对应的 `-text` 前景 Token（已按 WCAG AA 4.5:1 调校）。
+
+| 图形色 Token | 浅色 | 深色 | 用途（非文本） |
+|---|---|---|---|
+| `--jy-success` | `#2f8f5b` | `#5bbf8a` | 成功：边框/图标/色块 |
+| `--jy-warning` | `#b7791f` | `#e0a94a` | 警告：边框/图标/色块 |
+| `--jy-danger` | `#c0392b` | `#e06c5f` | 错误：边框/图标/色块 |
+| `--jy-info` | `#2b6cb0` | `#63a8e5` | 信息：边框/图标/色块 |
+
+| 文本前景 Token | 浅色 | 深色 | 用途（文字，AA≥4.5） |
+|---|---|---|---|
+| `--jy-success-text` | `#277a4b` | `#5bbf8a` | 成功文字 / Badge / Toast（浅 5.29/4.71:1） |
+| `--jy-warning-text` | `#966314` | `#e0a94a` | 警告文字（浅 5.13/4.58:1） |
+| `--jy-danger-text` | `#c0392b` | `#e06c5f` | 错误文字（浅 5.44/4.85:1） |
+| `--jy-info-text` | `#2b6cb0` | `#63a8e5` | 信息文字（浅 5.42/4.83:1） |
+| `--jy-danger-foreground` | `#ffffff` | `#0e1120` | 危险按钮文字（浅 5.44:1 / 深 5.79:1；主题适配，非硬编码 white） |
+
+另新增 token 级别名 `--jy-brand-strong`（=`--jy-brand-600`）、`--jy-brand-soft`（=`--jy-brand-50`），供 Badge 品牌文字等引用。
 
 ## 5. 字体 / 圆角 / 阴影 / 动效
 
@@ -68,12 +82,35 @@
 - 文本：`text-jy-text`、`text-jy-text-secondary`、`text-jy-text-muted`、`text-jy-text-disabled`、`text-jy-text-on-brand`
 - 边框：`border-jy-border`、`border-jy-border-strong`
 - 品牌：`bg-jy-brand`、`bg-jy-brand-strong`、`bg-jy-brand-soft`、`text-jy-brand`
-- 语义：`text-jy-success/warning/danger/info`
+- 语义图形色：`border-jy-success/warning/danger/info`、`bg-jy-brand`、`text-jy-brand`（品牌）
+- 语义文本前景：`text-jy-success-text/warning-text/danger-text/info-text`（任何文字在表面上的用法）
+- 危险按钮：`text-jy-danger-foreground`（主题适配）
 - 圆角：`rounded-jy-sm/md/lg`
 - 阴影：`shadow-jy-1/2/3`
 - 字体：`font-jy-sans`、`font-jy-mono`
 
 数字排版用 `.jy-num`（tabular-nums + mono）。
+
+## 6b. 尺度 Token 单一来源（R1-04）
+
+`tokens.css` 的 `:root` 现在是所有视觉值的单一来源，除颜色外还包括：
+
+| 类别 | Token | 值 / 用途 |
+|---|---|---|
+| 字号 | `--jy-fs-2xs/xs/sm/base/lg/xl/2xl` | 10/11/12/14/16/18/24px；`text-jy-2xs`…`text-jy-2xl` 工具类 |
+| 行高 | `--jy-lh-tight/normal` | 1.25 / 1.5；body 用 normal |
+| 间距 | `--jy-space-1/2/3/4/5/6/8` | 4/8/12/16/20/24/32px |
+| 控件高度 | `--jy-h-control-sm/md/lg` | 28/32/36px |
+| 图标 | `--jy-icon-sm/md/lg` | 14/16/20px |
+| 圆角/边框/阴影/动效 | 见 §5 | 4/6/8px、1px、三级、120/180ms |
+| 层级 | `--jy-z-sticky/dropdown/overlay/dialog/toast` | 30/40/50/60/70；`@utility z-jy-*` |
+| 布局 | `--jy-content-max`、`--jy-shell-demo-h`、`--jy-switch-knob-x` | 1200/420/18px；`@utility max-w-jy-content` 等 |
+
+**分层规则（方案 A 为主、明确允许的 Tailwind 核心尺度）**：
+- JY-OS 自有语义 Token（`--jy-*`）覆盖所有颜色、品牌尺寸、字号、行高、间距、层级、控件高度、图标尺寸、动效。
+- 基础组件**不得**出现 `text-[10px]`、`z-[70]` 等任意像素值：R1-04 已全部替换为 Token 类或 `@utility` 类（Gallery/组件中任意值计数为 0）。
+- Tailwind 核心尺度（如 `gap-3`、`px-2.5`、`size-4`、`text-sm`）仅在等价于 `--jy-space-*`/`--jy-icon-*`/`--jy-fs-*` 时使用；新增尺寸优先补 `--jy-*` Token。
+- `max-w-jy-content` / `h-jy-shell-demo` / `left-jy-switch-on` / `z-jy-*` 由 `@utility` 显式定义并引用 `--jy-*` 变量（Tailwind v4 的 `@theme` 不为 z-index 提供命名空间）。
 
 ## 7. 主题切换映射规则
 

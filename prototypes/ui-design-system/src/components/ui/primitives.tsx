@@ -9,7 +9,7 @@ const variantClass: Record<Variant, string> = {
   primary: 'bg-jy-brand text-jy-text-on-brand border border-jy-brand hover:bg-jy-brand-strong active:bg-jy-brand-strong',
   secondary: 'bg-jy-surface text-jy-text border border-jy-border hover:bg-jy-surface-2 active:bg-jy-surface-3',
   ghost: 'bg-transparent text-jy-text-secondary border border-transparent hover:bg-jy-surface-2 hover:text-jy-text active:bg-jy-surface-3',
-  danger: 'bg-jy-danger text-white border border-jy-danger hover:opacity-90 active:opacity-80'
+  danger: 'bg-jy-danger text-jy-danger-foreground border border-jy-danger hover:opacity-90 active:opacity-80'
 };
 const sizeClass: Record<Size, string> = {
   sm: 'h-7 px-2.5 text-xs gap-1',
@@ -55,10 +55,10 @@ type BadgeTone = 'neutral' | 'brand' | 'success' | 'warning' | 'danger';
 const badgeTone: Record<BadgeTone, string> = {
   neutral: 'bg-jy-surface-3 text-jy-text-secondary border-jy-border',
   brand: 'bg-jy-brand-soft text-jy-brand-strong border-jy-brand',
-  success: 'bg-jy-surface-2 text-jy-success border-jy-success',
-  warning: 'bg-jy-surface-2 text-jy-warning border-jy-warning',
-  danger: 'bg-jy-surface-2 text-jy-danger border-jy-danger'
+  success: 'bg-jy-surface-2 text-jy-success-text border-jy-success',
+  warning: 'bg-jy-surface-2 text-jy-warning-text border-jy-warning',
+  danger: 'bg-jy-surface-2 text-jy-danger-text border-jy-danger'
 };
 export function Badge({ tone = 'neutral', children, className = '' }: { tone?: BadgeTone; children: React.ReactNode; className?: string }) {
-  return <span className={`inline-flex items-center gap-1 rounded-jy-pill border px-2 py-0.5 text-[11px] font-medium ${badgeTone[tone]} ${className}`}>{children}</span>;
+  return <span className={`inline-flex items-center gap-1 rounded-jy-pill border px-2 py-0.5 text-jy-xs font-medium ${badgeTone[tone]} ${className}`}>{children}</span>;
 }

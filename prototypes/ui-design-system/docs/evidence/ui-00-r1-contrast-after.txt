@@ -1,0 +1,67 @@
+# R1-01 对比度审计 — 修复后（全矩阵）
+命令：node scripts/audit-contrast.mjs
+退出码=0；TOTAL FAILURES=0
+禁用态 4 组按 WCAG 1.4.3 EXEMPT（非活动组件），其余全部 PASS
+
+
+=== light ===
+theme | fg token | bg token | fg | bg | ratio | target | result | usage
+light | --jy-text | --jy-surface | #1b1f27 | #ffffff | 16.51 | 4.5 | PASS | 正文 14px
+light | --jy-text | --jy-surface-2 | #1b1f27 | #f0f2f5 | 14.72 | 4.5 | PASS | 正文 on 次级表面
+light | --jy-text | --jy-surface-3 | #1b1f27 | #e7eaef | 13.69 | 4.5 | PASS | 正文 on 三级表面
+light | --jy-text | --jy-bg | #1b1f27 | #f6f7f9 | 15.40 | 4.5 | PASS | 正文 on 页面背景
+light | --jy-text-secondary | --jy-surface | #525a68 | #ffffff | 6.95 | 4.5 | PASS | 次要文本
+light | --jy-text-secondary | --jy-surface-2 | #525a68 | #f0f2f5 | 6.20 | 4.5 | PASS | 次要文本 on 次级表面
+light | --jy-text-secondary | --jy-surface-3 | #525a68 | #e7eaef | 5.76 | 4.5 | PASS | 次要文本 on 三级表面
+light | --jy-text-secondary | --jy-bg | #525a68 | #f6f7f9 | 6.48 | 4.5 | PASS | 次要文本 on 页面背景
+light | --jy-text-muted | --jy-surface | #5f6775 | #ffffff | 5.70 | 4.5 | PASS | 辅助文本 12px
+light | --jy-text-muted | --jy-surface-2 | #5f6775 | #f0f2f5 | 5.08 | 4.5 | PASS | 辅助文本 on 次级表面
+light | --jy-text-muted | --jy-surface-3 | #5f6775 | #e7eaef | 4.73 | 4.5 | PASS | 辅助文本 on 三级表面
+light | --jy-text-muted | --jy-bg | #5f6775 | #f6f7f9 | 5.32 | 4.5 | PASS | 辅助文本 on 页面背景
+light | --jy-text-disabled | --jy-surface | #b3b9c3 | #ffffff | 1.97 | 4.5 | EXEMPT(disabled) | 禁用文本(非活动组件，WCAG豁免)
+light | --jy-text-disabled | --jy-surface-2 | #b3b9c3 | #f0f2f5 | 1.76 | 4.5 | EXEMPT(disabled) | 禁用文本 on 次级表面(豁免)
+light | --jy-text-on-brand | --jy-brand-500 | #ffffff | #4f5bd5 | 5.54 | 4.5 | PASS | 主按钮文字
+light | --jy-text-on-brand | --jy-brand-600 | #ffffff | #3f49bd | 7.24 | 4.5 | PASS | 主按钮 Hover 文字
+light | --jy-selected-text | --jy-selected-bg | #323a96 | #eef2ff | 8.61 | 4.5 | PASS | 选中态文字
+light | --jy-brand-600 | --jy-brand-50 | #3f49bd | #eef2ff | 6.48 | 4.5 | PASS | Badge 品牌文字 (brand-600 on brand-50)
+light | --jy-success-text | --jy-surface | #277a4b | #ffffff | 5.29 | 4.5 | PASS | 成功文本
+light | --jy-success-text | --jy-surface-2 | #277a4b | #f0f2f5 | 4.71 | 4.5 | PASS | Badge/Toast 成功文字
+light | --jy-warning-text | --jy-surface | #966314 | #ffffff | 5.13 | 4.5 | PASS | 警告文本
+light | --jy-warning-text | --jy-surface-2 | #966314 | #f0f2f5 | 4.58 | 4.5 | PASS | Badge/Toast 警告文字
+light | --jy-danger-text | --jy-surface | #c0392b | #ffffff | 5.44 | 4.5 | PASS | 错误文本
+light | --jy-danger-text | --jy-surface-2 | #c0392b | #f0f2f5 | 4.85 | 4.5 | PASS | Badge/Toast 错误文字
+light | --jy-info-text | --jy-surface | #2b6cb0 | #ffffff | 5.42 | 4.5 | PASS | 信息文本
+light | --jy-info-text | --jy-surface-2 | #2b6cb0 | #f0f2f5 | 4.83 | 4.5 | PASS | Badge/Toast 信息文字
+light | --jy-danger-foreground | --jy-danger | #ffffff | #c0392b | 5.44 | 4.5 | PASS | 危险按钮文字
+
+=== dark ===
+theme | fg token | bg token | fg | bg | ratio | target | result | usage
+dark | --jy-text | --jy-surface | #e7eaf0 | #1c2028 | 13.54 | 4.5 | PASS | 正文 14px
+dark | --jy-text | --jy-surface-2 | #e7eaf0 | #232833 | 12.25 | 4.5 | PASS | 正文 on 次级表面
+dark | --jy-text | --jy-surface-3 | #e7eaf0 | #2c323e | 10.67 | 4.5 | PASS | 正文 on 三级表面
+dark | --jy-text | --jy-bg | #e7eaf0 | #14171d | 14.89 | 4.5 | PASS | 正文 on 页面背景
+dark | --jy-text-secondary | --jy-surface | #aeb6c3 | #1c2028 | 7.99 | 4.5 | PASS | 次要文本
+dark | --jy-text-secondary | --jy-surface-2 | #aeb6c3 | #232833 | 7.22 | 4.5 | PASS | 次要文本 on 次级表面
+dark | --jy-text-secondary | --jy-surface-3 | #aeb6c3 | #2c323e | 6.29 | 4.5 | PASS | 次要文本 on 三级表面
+dark | --jy-text-secondary | --jy-bg | #aeb6c3 | #14171d | 8.79 | 4.5 | PASS | 次要文本 on 页面背景
+dark | --jy-text-muted | --jy-surface | #949eac | #1c2028 | 6.02 | 4.5 | PASS | 辅助文本 12px
+dark | --jy-text-muted | --jy-surface-2 | #949eac | #232833 | 5.44 | 4.5 | PASS | 辅助文本 on 次级表面
+dark | --jy-text-muted | --jy-surface-3 | #949eac | #2c323e | 4.74 | 4.5 | PASS | 辅助文本 on 三级表面
+dark | --jy-text-muted | --jy-bg | #949eac | #14171d | 6.62 | 4.5 | PASS | 辅助文本 on 页面背景
+dark | --jy-text-disabled | --jy-surface | #5c6573 | #1c2028 | 2.77 | 4.5 | EXEMPT(disabled) | 禁用文本(非活动组件，WCAG豁免)
+dark | --jy-text-disabled | --jy-surface-2 | #5c6573 | #232833 | 2.51 | 4.5 | EXEMPT(disabled) | 禁用文本 on 次级表面(豁免)
+dark | --jy-text-on-brand | --jy-brand-500 | #0e1120 | #8b95f0 | 6.84 | 4.5 | PASS | 主按钮文字
+dark | --jy-text-on-brand | --jy-brand-600 | #0e1120 | #a3acf5 | 8.73 | 4.5 | PASS | 主按钮 Hover 文字
+dark | --jy-selected-text | --jy-selected-bg | #c2c8fa | #232a5c | 8.31 | 4.5 | PASS | 选中态文字
+dark | --jy-brand-600 | --jy-brand-50 | #a3acf5 | #1b2044 | 7.31 | 4.5 | PASS | Badge 品牌文字 (brand-600 on brand-50)
+dark | --jy-success-text | --jy-surface | #5bbf8a | #1c2028 | 7.20 | 4.5 | PASS | 成功文本
+dark | --jy-success-text | --jy-surface-2 | #5bbf8a | #232833 | 6.51 | 4.5 | PASS | Badge/Toast 成功文字
+dark | --jy-warning-text | --jy-surface | #e0a94a | #1c2028 | 7.73 | 4.5 | PASS | 警告文本
+dark | --jy-warning-text | --jy-surface-2 | #e0a94a | #232833 | 6.99 | 4.5 | PASS | Badge/Toast 警告文字
+dark | --jy-danger-text | --jy-surface | #e06c5f | #1c2028 | 5.04 | 4.5 | PASS | 错误文本
+dark | --jy-danger-text | --jy-surface-2 | #e06c5f | #232833 | 4.55 | 4.5 | PASS | Badge/Toast 错误文字
+dark | --jy-info-text | --jy-surface | #63a8e5 | #1c2028 | 6.42 | 4.5 | PASS | 信息文本
+dark | --jy-info-text | --jy-surface-2 | #63a8e5 | #232833 | 5.81 | 4.5 | PASS | Badge/Toast 信息文字
+dark | --jy-danger-foreground | --jy-danger | #0e1120 | #e06c5f | 5.79 | 4.5 | PASS | 危险按钮文字
+
+TOTAL FAILURES: 0

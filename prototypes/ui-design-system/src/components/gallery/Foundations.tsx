@@ -27,7 +27,7 @@ export function ColorSection() {
           <div key={token} className="rounded-jy-md border border-jy-border bg-jy-surface p-2">
             <div className="h-10 rounded-jy-sm border border-jy-border" style={{ background: `var(${token})` }} />
             <p className="mt-2 text-xs font-medium text-jy-text">{label}</p>
-            <p className="text-[10px] text-jy-text-muted">{token}</p>
+            <p className="text-jy-2xs text-jy-text-muted">{token}</p>
           </div>
         ))}
       </div>
@@ -61,19 +61,19 @@ export function ScaleSection() {
         <div>
           <p className="mb-2 text-xs font-medium text-jy-text-secondary">间距尺度 (px)</p>
           <div className="flex flex-wrap items-end gap-3">
-            {spaces.map(s => <div key={s} className="flex flex-col items-center gap-1"><div className="bg-jy-brand" style={{ width: s, height: 20 }} /><span className="jy-num text-[10px] text-jy-text-muted">{s}</span></div>)}
+            {spaces.map(s => <div key={s} className="flex flex-col items-center gap-1"><div className="bg-jy-brand" style={{ width: s, height: 20 }} /><span className="jy-num text-jy-2xs text-jy-text-muted">{s}</span></div>)}
           </div>
           <p className="mb-2 mt-5 text-xs font-medium text-jy-text-secondary">圆角</p>
           <div className="flex gap-3">
-            <div className="size-12 border border-jy-border bg-jy-surface-2 rounded-jy-sm flex items-center justify-center text-[10px] text-jy-text-muted">sm</div>
-            <div className="size-12 border border-jy-border bg-jy-surface-2 rounded-jy-md flex items-center justify-center text-[10px] text-jy-text-muted">md</div>
-            <div className="size-12 border border-jy-border bg-jy-surface-2 rounded-jy-lg flex items-center justify-center text-[10px] text-jy-text-muted">lg</div>
+            <div className="size-12 border border-jy-border bg-jy-surface-2 rounded-jy-sm flex items-center justify-center text-jy-2xs text-jy-text-muted">sm</div>
+            <div className="size-12 border border-jy-border bg-jy-surface-2 rounded-jy-md flex items-center justify-center text-jy-2xs text-jy-text-muted">md</div>
+            <div className="size-12 border border-jy-border bg-jy-surface-2 rounded-jy-lg flex items-center justify-center text-jy-2xs text-jy-text-muted">lg</div>
           </div>
           <p className="mb-2 mt-5 text-xs font-medium text-jy-text-secondary">阴影</p>
           <div className="flex gap-4">
-            <div className="h-12 w-20 rounded-jy-md border border-jy-border bg-jy-surface shadow-jy-1 flex items-center justify-center text-[10px] text-jy-text-muted">shadow 1</div>
-            <div className="h-12 w-20 rounded-jy-md border border-jy-border bg-jy-surface shadow-jy-2 flex items-center justify-center text-[10px] text-jy-text-muted">shadow 2</div>
-            <div className="h-12 w-20 rounded-jy-md border border-jy-border bg-jy-surface shadow-jy-3 flex items-center justify-center text-[10px] text-jy-text-muted">shadow 3</div>
+            <div className="h-12 w-20 rounded-jy-md border border-jy-border bg-jy-surface shadow-jy-1 flex items-center justify-center text-jy-2xs text-jy-text-muted">shadow 1</div>
+            <div className="h-12 w-20 rounded-jy-md border border-jy-border bg-jy-surface shadow-jy-2 flex items-center justify-center text-jy-2xs text-jy-text-muted">shadow 2</div>
+            <div className="h-12 w-20 rounded-jy-md border border-jy-border bg-jy-surface shadow-jy-3 flex items-center justify-center text-jy-2xs text-jy-text-muted">shadow 3</div>
           </div>
         </div>
         <div>
