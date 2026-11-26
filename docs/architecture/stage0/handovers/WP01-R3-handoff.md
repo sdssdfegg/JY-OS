@@ -37,10 +37,18 @@ SHA-256: c3d726ae308a505cd94bc3af52d382e5b112b666d6130636e3280a9ea3f3b605
 
 ```text
 branch:    main
-HEAD:      <见最终交付提交>
+HEAD:      5a60962 docs(wp01-r3): 归档 Git 最终一致性命令输出
 status:    clean（git status --porcelain 空）
 remote:    (none)
+git log -5 --oneline:
+  5a60962 docs(wp01-r3): 归档 Git 最终一致性命令输出
+  db4800f docs(wp01-r3): 交付 handoff 与精简审查证据包
+  e4333ad docs(wp01-r3): QA最终复审F-01~F-13矩阵、人工验证步骤补强与包清洁整改
+  187fa5b feat(wp01-r3): 生产meta CSP/CDP禁用与包清洁，packaged启动BLOCKED证据
+  5787ed2 docs(wp01-r2): 同步最终 Git 说明与审查包
 ```
+
+> 注：独立 QA 审查的准确 HEAD 为 `187fa5b`（见 `WP01-R3-qa-final.md`）；`db4800f` 为本 handoff/QA/bundle 交付提交，`5a60962` 为 Git 证据归档提交。三处结论一致：F-01 BLOCKED。
 
 ## 4. 变更文件清单（R3）
 
