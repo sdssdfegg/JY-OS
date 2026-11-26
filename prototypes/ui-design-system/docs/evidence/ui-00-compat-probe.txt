@@ -1,0 +1,13 @@
+# UI-00 兼容性探针（本机实测，2026-11-26）
+
+命令：`pnpm exec tsc --noEmit -p tsconfig.json` → exit 0
+命令：`pnpm build`（vite 8.3.8）→ exit 0，411 modules transformed，CSS 4.21 kB / JS 367.34 kB (gzip 116 kB)
+
+验证内容（临时 compat-probe.tsx，验证后已删除）：
+- `@base-ui/react/dialog` Dialog.Root/Trigger/Portal/Backdrop/Popup/Title 导入与渲染
+- `@base-ui/react/menu` Menu.Root/Trigger/Portal/Popup/Item
+- `@base-ui/react/select` Select.Root/Trigger
+- `@radix-ui/react-dialog` Root/Trigger/Portal/Content/Title（受控 open + onOpenChange）
+- Tailwind v4 `@import "tailwindcss"` + `@tailwindcss/vite` 插件
+
+结论：两组 primitive 与 Tailwind v4 在基线链路（Node24/pnpm12/Vite8/React19/TS7）均可编译与生产构建，无阻断。最终选型见 ADR-UI-001。

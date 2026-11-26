@@ -1,0 +1,17 @@
+# UI-00 开工基线 Git 核验
+日期：2026-11-26
+
+## git branch --show-current
+main
+
+## git log -1 --oneline
+77ba7c9 docs(wp01-r3a): 同步最终HEAD说明与审查包
+
+## git status --short
+?? prototypes/ui-design-system/
+(empty=clean)
+
+## git remote -v
+(empty=no remote)
+
+任务书参考基线 1ff985d；实际 HEAD 77ba7c9（R3A 交付后的 2 次同步提交：1ff985d→77ba7c9）；差异已记录，工作区干净，按任务书继续。

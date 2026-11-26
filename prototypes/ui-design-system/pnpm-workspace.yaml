@@ -1,0 +1,4 @@
+minimumReleaseAgeExclude:
+  - '@types/node@22.20.7'
+  - '@types/react@19.3.3'
+  - lucide-react@1.81.0

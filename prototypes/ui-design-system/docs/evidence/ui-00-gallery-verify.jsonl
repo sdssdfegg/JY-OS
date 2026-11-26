@@ -1,0 +1,13 @@
+{"tag":"page_loaded","ready":true,"title":"JY-OS Design System Gallery v0.1","iso":"2026-11-26T09:20:22.997Z"}
+{"0":"color","1":"type","2":"scale","3":"buttons","4":"forms","5":"navigation","6":"feedback","7":"shell","tag":"sections","iso":"2026-11-26T09:20:23.003Z"}
+{"tag":"screenshot","name":"ui-00-1920x1080-light","path":"docs/evidence/ui-00-1920x1080-light.png","iso":"2026-11-26T09:20:24.176Z"}
+{"tag":"screenshot","name":"ui-00-1920x1080-dark","path":"docs/evidence/ui-00-1920x1080-dark.png","iso":"2026-11-26T09:20:24.758Z"}
+{"tag":"screenshot","name":"ui-00-1366x768-light","path":"docs/evidence/ui-00-1366x768-light.png","iso":"2026-11-26T09:20:25.933Z"}
+{"tag":"screenshot","name":"ui-00-1366x768-dark","path":"docs/evidence/ui-00-1366x768-dark.png","iso":"2026-11-26T09:20:26.500Z"}
+{"tag":"T_theme_toggle","buttonFound":true,"darkOn":true,"pass":true,"iso":"2026-11-26T09:20:27.918Z"}
+{"tag":"T_tabs","found":true,"active":"详情","hasPanel":true,"pass":true,"iso":"2026-11-26T09:20:28.528Z"}
+{"tag":"T_dialog","found":true,"opened":true,"focusInside":true,"closed":true,"focusReturned":true,"note":"Escape simulation via DOM event; Base UI may require native key event — see manual note","iso":"2026-11-26T09:20:29.334Z"}
+{"tag":"T_menu","found":true,"items":["重命名","复制到…","分隔线占位","删除"],"pass":true,"iso":"2026-11-26T09:20:29.838Z"}
+{"tag":"T_forms","typed":"测试任务","switchChecked":"true","pass":true,"iso":"2026-11-26T09:20:30.044Z"}
+{"tag":"T_toast","found":true,"shown":true,"text":"生成完成\n\n4 张图片已保存到素材库\n\n×","pass":true,"iso":"2026-11-26T09:20:30.346Z"}
+{"tag":"layout_sanity","scrollW":1920,"clientW":1920,"bodyText":1641,"iso":"2026-11-26T09:20:30.347Z"}

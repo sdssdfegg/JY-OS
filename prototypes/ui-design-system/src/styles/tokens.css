@@ -1,0 +1,167 @@
+@import "tailwindcss";
+
+/* ============================================================
+   JY-OS Design Tokens v0.1 — SINGLE SOURCE OF TRUTH
+   All color/space/radius/typography values live here. Components
+   MUST reference semantic tokens (--jy-*) via Tailwind theme
+   utilities, never hard-coded hex values.
+   Theme: light default, full dark set (not just inverted bg).
+   ============================================================ */
+
+:root {
+  color-scheme: light;
+
+  /* --- Brand: restrained "ink indigo" for key action / selection only --- */
+  --jy-brand-50:  #eef2ff;
+  --jy-brand-100: #e0e7ff;
+  --jy-brand-300: #a5b4fc;
+  --jy-brand-500: #4f5bd5;
+  --jy-brand-600: #3f49bd;
+  --jy-brand-700: #323a96;
+
+  /* --- Neutral surfaces (cool graphite, not default zinc) --- */
+  --jy-bg:            #f6f7f9;
+  --jy-surface:       #ffffff;
+  --jy-surface-2:     #f0f2f5;
+  --jy-surface-3:     #e7eaef;
+  --jy-overlay:       rgba(18, 22, 33, 0.42);
+  --jy-border:        #d8dce3;
+  --jy-border-strong: #bcc2cc;
+
+  --jy-text:          #1b1f27;
+  --jy-text-secondary:#525a68;
+  --jy-text-muted:    #8a929f;
+  --jy-text-disabled: #b3b9c3;
+  --jy-text-on-brand: #ffffff;
+
+  --jy-focus-ring:    #4f5bd5;
+  --jy-selected-bg:   var(--jy-brand-50);
+  --jy-selected-text: var(--jy-brand-700);
+
+  /* --- Semantic --- */
+  --jy-success: #2f8f5b;
+  --jy-warning: #b7791f;
+  --jy-danger:  #c0392b;
+  --jy-info:    #2b6cb0;
+
+  /* --- Typography --- */
+  --jy-font-sans: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", system-ui, -apple-system, sans-serif;
+  --jy-font-mono: "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+
+  /* --- Radius / border / shadow --- */
+  --jy-radius-sm: 4px;
+  --jy-radius-md: 6px;
+  --jy-radius-lg: 8px;
+  --jy-radius-pill: 999px;
+  --jy-border-w: 1px;
+  --jy-shadow-1: 0 1px 2px rgba(18, 22, 33, 0.06);
+  --jy-shadow-2: 0 4px 12px rgba(18, 22, 33, 0.10);
+  --jy-shadow-3: 0 12px 32px rgba(18, 22, 33, 0.18);
+
+  /* --- Motion --- */
+  --jy-dur-fast: 120ms;
+  --jy-dur-base: 180ms;
+  --jy-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Brand stays recognizable but softened for dark surfaces */
+  --jy-brand-50:  #1b2044;
+  --jy-brand-100: #232a5c;
+  --jy-brand-300: #6c78d8;
+  --jy-brand-500: #8b95f0;
+  --jy-brand-600: #a3acf5;
+  --jy-brand-700: #c2c8fa;
+
+  /* Dark theme rebuilt as a full set — distinct elevation, not inverted light */
+  --jy-bg:            #14171d;
+  --jy-surface:       #1c2028;
+  --jy-surface-2:     #232833;
+  --jy-surface-3:     #2c323e;
+  --jy-overlay:       rgba(6, 8, 12, 0.62);
+  --jy-border:        #343b47;
+  --jy-border-strong: #4a5361;
+
+  --jy-text:          #e7eaf0;
+  --jy-text-secondary:#aeb6c3;
+  --jy-text-muted:    #7d8796;
+  --jy-text-disabled: #5c6573;
+  --jy-text-on-brand: #0e1120;
+
+  --jy-focus-ring:    #8b95f0;
+  --jy-selected-bg:   var(--jy-brand-100);
+  --jy-selected-text: var(--jy-brand-700);
+
+  --jy-success: #5bbf8a;
+  --jy-warning: #e0a94a;
+  --jy-danger:  #e06c5f;
+  --jy-info:    #63a8e5;
+
+  --jy-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.30);
+  --jy-shadow-2: 0 4px 12px rgba(0, 0, 0, 0.42);
+  --jy-shadow-3: 0 12px 32px rgba(0, 0, 0, 0.58);
+}
+
+/* Map semantic tokens into Tailwind v4 theme so utilities are token-driven. */
+@theme inline {
+  --color-jy-bg: var(--jy-bg);
+  --color-jy-surface: var(--jy-surface);
+  --color-jy-surface-2: var(--jy-surface-2);
+  --color-jy-surface-3: var(--jy-surface-3);
+  --color-jy-border: var(--jy-border);
+  --color-jy-border-strong: var(--jy-border-strong);
+  --color-jy-text: var(--jy-text);
+  --color-jy-text-secondary: var(--jy-text-secondary);
+  --color-jy-text-muted: var(--jy-text-muted);
+  --color-jy-text-disabled: var(--jy-text-disabled);
+  --color-jy-text-on-brand: var(--jy-text-on-brand);
+  --color-jy-brand: var(--jy-brand-500);
+  --color-jy-brand-strong: var(--jy-brand-600);
+  --color-jy-brand-soft: var(--jy-brand-50);
+  --color-jy-success: var(--jy-success);
+  --color-jy-warning: var(--jy-warning);
+  --color-jy-danger: var(--jy-danger);
+  --color-jy-info: var(--jy-info);
+
+  --font-jy-sans: var(--jy-font-sans);
+  --font-jy-mono: var(--jy-font-mono);
+
+  --radius-jy-sm: var(--jy-radius-sm);
+  --radius-jy-md: var(--jy-radius-md);
+  --radius-jy-lg: var(--jy-radius-lg);
+  --radius-jy-pill: var(--jy-radius-pill);
+
+  --shadow-jy-1: var(--jy-shadow-1);
+  --shadow-jy-2: var(--jy-shadow-2);
+  --shadow-jy-3: var(--jy-shadow-3);
+}
+
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body, #root { height: 100%; }
+  body {
+    margin: 0;
+    font-family: var(--jy-font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--jy-text);
+    background: var(--jy-bg);
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--jy-focus-ring);
+    outline-offset: 2px;
+  }
+  /* tabular numerals for counts / metrics */
+  .jy-num { font-variant-numeric: tabular-nums; font-family: var(--jy-font-mono); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
