@@ -1,0 +1,87 @@
+# JY-OS .gitignore
+# Stage 0 治理文件。目标：只纳入治理文档与源码，不纳入凭证、缓存、产物、依赖。
+# 注意：本项目锁定单一包管理器（pnpm，版本待 WP-00 精确锁定），
+#       正式 lockfile 必须提交 —— 因此 pnpm-lock.yaml 不在忽略列表中。
+
+# ---------- 依赖目录 ----------
+node_modules/
+**/node_modules/
+.pnpm-store/
+.pnpm-cache/
+
+# ---------- 构建产物 ----------
+dist/
+out/
+build/
+*.tsbuildinfo
+*.sx
+*.sxb
+*.node
+*.exe
+*.dll
+*.msi
+*.appx
+*.nupkg
+*.asar
+
+# ---------- 缓存 / 临时 ----------
+cache/
+.cached/
+.temp/
+tmp/
+*.tmp
+*.log
+logs/
+!docs/**/*.log.md
+
+# ---------- 凭证与安全敏感项 ----------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+credentials*
+*secret*
+*.token
+*_key.*
+*_KEY.*
+.keychain
+
+# ---------- 本机路径与个人数据 ----------
+*.local
+.DS_Store
+Thumbs.db
+desktop.ini
+*.user
+*.suo
+*.sln.docstates
+
+# ---------- 编辑器 / IDE（允许共享设置，忽略个人状态） ----------
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.example.json
+.idea/workspace.xml
+.idea/tasks.xml
+.idea/shelf/
+
+# ---------- 测试 / 覆盖率产物 ----------
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+
+# ---------- Electron Forge 输出 ----------
+out/
+.make/
+
+# ---------- 工作记忆（非交付物） ----------
+.workbuddy/
+
+# ---------- 说明 ----------
+# 本文件刻意不忽略 pnpm-lock.yaml（单一正式 lockfile 必须提交）。
+# 禁止提交的完整清单见 docs/architecture/stage0/initial-project-audit.md 与
+# docs/project-governance/JY-OS-Stage0-AI执行任务书-v0.1.md 第 4 节安全基线。
