@@ -91,15 +91,15 @@ Electron 45.5.0 + Forge 8.0.1 + Vite 8.3.8 + React 19.3.1 + TS 7.0.2 + Oxlint 1.
 branch:  main
 remote:  (none) — 未设置、未推送
 status:  clean（git status --short 为空）
-commit:  6a3a8c5 feat(wp01-r1): Node24 复验、内存采样、镜像校验与安全复核证据
+commit:  1b38342 docs(wp01-r1): 生成 handoff 与精简审查证据包
 git log -5 --oneline:
+  1b38342 docs(wp01-r1): 生成 handoff 与精简审查证据包
   6a3a8c5 feat(wp01-r1): Node24 复验、内存采样、镜像校验与安全复核证据
   bf46efc docs(wp01): 更新报告中的 Git 提交状态
   2b6c740 chore(wp01): 移除调试用临时诊断文件
   b61588e feat(wp01): Electron 桌面容器最小验证原型与测试证据
-  fc6bf10 docs(governance): 复核GPU显存8192MiB与会话状态,参考机记录升v0.2
 ```
 
-注：本 handoff 文件的 Git 证据段在提交 `6a3a8c5` 后填入，最终再次提交后 hash 会变化；以 `git log -1` 为准。所有变更仅在本地，无 remote。
+注：本 handoff 的 Git 段记录截至 `1b38342`（含本文件与 zip 的生成提交）。所有变更仅在本地，无 remote，未推送。
 
 > 详细原始证据见 `wp01-review-bundle.zip` 与本地 `prototypes/desktop-shell-spike/evidence-r1/`。WP-01-R1 完成后停止，等待负责人书面裁决。
