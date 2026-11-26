@@ -1,10 +1,11 @@
 # R3-04 最终包内容清洁审查 — PASS
 
 - 日期：2026-11-26
-- 最终 ZIP：`out-r3ship/make/zip/win32/x64/JYOS-Desktop-Spike-win32-x64-0.0.1.zip`
-- ZIP SHA-256：`7733165760cb563677d46e22e8b09d3a8407ec31ae594bfe18a1078941513e17`
-- ZIP 大小：161,078,659 bytes
-- 存储路径：`D:\源码开发\JY-OS\prototypes\desktop-shell-spike\out-r3ship\make\zip\win32\x64\`（不入 Git、不上传）
+- 最终 ZIP：`out-r3deliver/make/zip/win32/x64/JYOS-Desktop-Spike-win32-x64-0.0.1.zip`（QA 复审后清理 @vitest 空目录的最终交付包）
+- ZIP SHA-256：`c3d726ae308a505cd94bc3af52d382e5b112b666d6130636e3280a9ea3f3b605`
+- ZIP 大小：161,078,653 bytes
+- 存储路径：`D:\源码开发\JY-OS\prototypes\desktop-shell-spike\out-r3deliver\make\zip\win32\x64\`（不入 Git、不上传）
+- 历史候选（已被最终包取代）：out-r3final SHA `d711b208…716a`、out-r3csp `d2203279…1513e17`、out-r3ship `77331657…1513e17`。
 
 ## 1. 最终 ASAR 顶层清单（[本机实测]，npx asar list）
 

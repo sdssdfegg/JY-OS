@@ -2,9 +2,9 @@
 
 - 日期：2026-11-26
 - 结论：**BLOCKED-ENV / FAIL** — 未验证成功，不解释为通过。按裁决 v0.4 §R3-01.2/7 停止自动化尝试，提供人工验证步骤。
-- **最终候选 ZIP**：`prototypes/desktop-shell-spike/out-r3ship/make/zip/win32/x64/JYOS-Desktop-Spike-win32-x64-0.0.1.zip`
-- **最终 ZIP SHA-256**：`7733165760cb563677d46e22e8b09d3a8407ec31ae594bfe18a1078941513e17`
-- **最终 ZIP 大小**：161,078,659 bytes
+- **最终候选 ZIP**：`prototypes/desktop-shell-spike/out-r3deliver/make/zip/win32/x64/JYOS-Desktop-Spike-win32-x64-0.0.1.zip`
+- **最终 ZIP SHA-256**：`c3d726ae308a505cd94bc3af52d382e5b112b666d6130636e3280a9ea3f3b605`
+- **最终 ZIP 大小**：161,078,653 bytes
 - 解压目标（全新 NTFS 目录，非开发目录、未复用旧目录）：`D:\源码开发\JY-OS\prototypes\.tools\r3-ship-launch\final-1795676396\`
 - EXE：`...final-1795676396\JYOS-Desktop-Spike.exe`
 - 解压目录内 flag 文件：**0 个**（已排除 R2 空 CDP.flag 干扰假设）
@@ -45,14 +45,17 @@ query session: services(0 断开) / >console(2 运行中)
 
 ## 4. 最小人工验证步骤（需负责人/用户在真实桌面执行）
 
-1. 打开文件资源管理器，进入 `D:\源码开发\JY-OS\prototypes\.tools\r3-clean-launch\fresh-1795675794\`（或从上述 ZIP 重新解压到一个**全新**目录）。
-2. 双击 `JYOS-Desktop-Spike.exe`（不要用命令行/管道启动）。
-3. 观察是否出现标题为 "JY-OS WP-01 Desktop Shell Spike" 的窗口，React 页面是否可见（含 IPC Ping / Open Text File / Run Mock Task / Cancel Task 四个按钮）。
-4. 点击 **IPC Ping**，确认页面显示 `IPC Ping: pong / win32`。
-5. 按 F12 打开 DevTools → Network，刷新页面，抓取任一文档请求的 `Content-Security-Policy` 响应头，确认：含 `default-src 'self'`、`script-src 'self'`，**不含** `unsafe-eval`、不含 `127.0.0.1:5188`、不含 `*`。
-6. 在 DevTools Console 执行 `typeof window.spike`、`Object.keys(window.spike)`，确认 API 面为最小集合。
-7. 截图保存窗口与 IPC Ping 结果、CSP 响应头。
-8. 若窗口未出现：记录双击后的任何错误对话框、Windows 事件查看器 → Windows 日志 → 应用程序 中 JYOS/electron 相关条目。
+> 依独立 QA 最终复审建议补强（file:// 下 HTTP 响应头 CSP 不生效，改查 meta + 负向测试；统一全新目录；覆盖 R3-02.4/5、R3-03）。
+
+1. 从最终 ZIP（`SHA-256=c3d726ae308a505cd94bc3af52d382e5b112b666d6130636e3280a9ea3f3b605`）用资源管理器**重新解压到一个全新目录**（如 `C:\Users\Windows\Desktop\JYOS-R3-verify-<日期>`），**不要复用** `fresh-1795675794` 或 `final-1795676396` 等任何旧目录。
+2. 在资源管理器中双击 `JYOS-Desktop-Spike.exe`（**不要用命令行/管道启动**）。截图需带桌面/任务栏与时钟，以证明是人工桌面观察。
+3. 观察是否出现标题为 "JY-OS WP-01 Desktop Shell Spike" 的窗口，React 页面是否可见（IPC Ping / Open Text File / Run Mock Task / Cancel Task 四个按钮）。
+4. 点击 **IPC Ping**，确认页面显示 `IPC Ping: pong / win32`，截图留存。
+5. **生产 CSP（不要用 Network 响应头——file:// 下 HTTP 头不生效）**：按 F12 → Elements，检查 `<head>` 内的 `<meta http-equiv="Content-Security-Policy">`；或在 Console 执行 `document.querySelector('meta[http-equiv="Content-Security-Policy"]').content`，确认含 `default-src 'self'`、`script-src 'self'`，**不含** `unsafe-eval`、`127.0.0.1:5188`、`*`。负向证明：Console 执行 `eval('1+1')` 应被 CSP 阻断并报错（生产 `script-src 'self'` 无 unsafe-eval）。
+6. **IPC/导航安全（R3-02.4/5）**：Console 执行 `Object.keys(window.spike)`，确认仅 7 个最小方法、无 `ipcRenderer`/Node API；Console 执行 `window.spike.safeStorageTest()`，确认返回 `{available:true,roundtrip:true}` 或受控不可用（不崩溃、不记录明文）；尝试 `location.href='https://example.com'` 应被 will-navigate 拦截（页面不跳转）。
+7. **CDP 未启用（R3-02.5）**：另开 CMD 执行 `netstat -ano | findstr 9333`，应无监听（packaged 不启动远程调试端口）。
+8. 留存证据：窗口+IPC Ping 截图（带桌面时钟）、CSP meta 与 eval 阻断截图、`netstat` 输出、保存的 `query user` / `[Environment]::UserInteractive` 输出（证明人工会话）。
+9. 若窗口未出现：记录双击后的任何错误对话框、Windows 事件查看器 → Windows 日志 → 应用程序 中 JYOS/electron 相关条目，附截图。
 
 ## 5. 未闭环项
 
