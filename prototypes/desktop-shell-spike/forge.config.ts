@@ -8,7 +8,7 @@ import { VitePlugin } from '@electron-forge/plugin-vite';
  * Forge 8 emits main/preload as .cjs (official breaking change).
  */
 const config: ForgeConfig = {
-  outDir: 'out-r3deliver',
+  outDir: 'out-r3a-final',
   packagerConfig: {
     asar: true,
     name: 'JYOS-Desktop-Spike',

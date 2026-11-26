@@ -1,0 +1,10 @@
+{"tag":"host_env_sanitized","iso":"2026-11-26T07:59:00.472Z"}
+{"tag":"cdp_page","url":"file:///C:/Temp/jyos-r3a-test-run/resources/app.asar/.vite/renderer/main_window/index.html","iso":"2026-11-26T07:59:01.302Z"}
+{"tag":"T_packaged_react_mounted","mounted":true,"url":"file:///C:/Temp/jyos-r3a-test-run/resources/app.asar/.vite/renderer/main_window/index.html","rootLen":673,"iso":"2026-11-26T07:59:01.978Z"}
+{"tag":"T_packaged_ui_ipc_ping","clicked":true,"line":"IPC Ping: pong / win32","pass":true,"iso":"2026-11-26T07:59:03.184Z"}
+{"tag":"T_packaged_csp_meta","metaCsp":"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'","hasUnsafeEval":false,"hasDevOrigin":false,"hasFrameAncestors":false,"pass":true,"iso":"2026-11-26T07:59:03.187Z"}
+{"tag":"T_packaged_csp_eval_blocked","blocked":false,"result":2,"pass":false,"iso":"2026-11-26T07:59:03.189Z"}
+{"tag":"T_packaged_sender_subframe","spikeType":"undefined","pass":true,"iso":"2026-11-26T07:59:03.602Z"}
+{"tag":"T_packaged_safestorage","response":{"available":true,"roundtrip":true},"pass":true,"iso":"2026-11-26T07:59:03.606Z"}
+{"tag":"T_packaged_api_surface_testbuild","keys":"[\"notifyUiReady\",\"ping\",\"openTextFile\",\"runMockTask\",\"cancelMockTask\",\"onTaskProgress\",\"safeStorageTest\"]","note":"test build; production build excludes safeStorageTest","iso":"2026-11-26T07:59:03.608Z"}
+{"tag":"screenshot","path":"evidence-r3/r3a-packaged-ui.png","iso":"2026-11-26T07:59:03.663Z"}

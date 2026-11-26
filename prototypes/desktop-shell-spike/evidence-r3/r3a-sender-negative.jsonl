@@ -1,0 +1,4 @@
+{"tag":"T_sender_subframe_crossframe","parentSpikeFromSubframe":"object","subframeOwnSpike":"undefined","pass":true,"note":"sub-frame has no preload API; main.ts isTrustedSender additionally rejects non-main-frame","iso":"2026-11-26T07:59:46.455Z"}
+{"tag":"T_sender_navigation_blocked","before":"file:///C:/Temp/jyos-r3a-test-run/resources/app.asar/.vite/renderer/main_window/index.html","after":"file:///C:/Temp/jyos-r3a-test-run/resources/app.asar/.vite/renderer/main_window/index.html","pass":true,"note":"will-navigate allowlist blocks external navigation","iso":"2026-11-26T07:59:47.662Z"}
+{"tag":"T_sender_aboutblank_no_api","spikeType":"undefined","pass":true,"iso":"2026-11-26T07:59:47.968Z"}
+{"tag":"sender_static_guard","note":"isTrustedSender rejects: null senderFrame, non-main-frame (frame!==wc.mainFrame), non-allowlisted origin; verified by QA source review","evidenceType":"STATIC_SOURCE","iso":"2026-11-26T07:59:47.971Z"}

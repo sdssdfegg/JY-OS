@@ -7,6 +7,10 @@ import react from '@vitejs/plugin-react';
  * is injected ONLY into the production build output. Dev server (http://127.0.0.1:5188)
  * relies on main.ts onHeadersReceived CSP (with HMR exceptions) and is untouched.
  */
+// R3A: `frame-ancestors` is IGNORED inside a meta CSP (only effective as an HTTP header).
+// Including it here would be a false sense of defense, so it is removed.
+// Equivalent protection is provided in the main process by will-navigate + will-frame-navigate
+// allowlisting (see src/main/main.ts), which blocks unexpected navigations/frames at runtime.
 const PRODUCTION_CSP = [
   "default-src 'self'",
   "script-src 'self'",
@@ -15,8 +19,7 @@ const PRODUCTION_CSP = [
   "img-src 'self' data:",
   "font-src 'self'",
   "object-src 'none'",
-  "base-uri 'none'",
-  "frame-ancestors 'none'"
+  "base-uri 'none'"
 ].join('; ');
 
 const prodCspPlugin = {

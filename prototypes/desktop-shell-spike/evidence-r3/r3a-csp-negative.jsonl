@@ -1,0 +1,2 @@
+{"tag":"T_csp_inline_script_blocked","inlineRan":false,"pass":true,"note":"script-src 'self' without unsafe-inline must block inline scripts","iso":"2026-11-26T07:59:27.571Z"}
+{"tag":"T_csp_self_script_allowed","reactMounted":true,"pass":true,"note":"same-origin external script ran => 'self' allowed","iso":"2026-11-26T07:59:27.575Z"}

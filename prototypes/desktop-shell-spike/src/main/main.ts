@@ -1,7 +1,10 @@
 import { app, BrowserWindow, dialog, ipcMain, utilityProcess, shell, session, safeStorage } from 'electron';
 import { z } from 'zod';
 import * as path from 'node:path';
-import { IPC_CHANNELS, UI_READY_CHANNEL, SAFE_STORAGE_TEST_CHANNEL, type TaskProgress } from '../contracts';
+import { IPC_CHANNELS, UI_READY_CHANNEL, SAFE_STORAGE_TEST_CHANNEL, probeSafeStorage, type TaskProgress } from '../contracts';
+
+// R3A: test-only IPC hooks are compiled OUT of production builds.
+declare const __WP01_TEST_HOOKS__: boolean;
 
 /**
  * WP-01 main process — security baseline + background isolation validation.
@@ -15,7 +18,10 @@ import { IPC_CHANNELS, UI_READY_CHANNEL, SAFE_STORAGE_TEST_CHANNEL, type TaskPro
 try {
   const _fs0 = require('node:fs');
   const cdpFlag = path.join(process.cwd(), 'CDP.flag');
-  if (!app.isPackaged && _fs0.existsSync(cdpFlag)) {
+  // R3A: production packaged NEVER enables CDP. A dedicated test build
+  // (JYOS_TEST_BUILD=1) may enable it in packaged mode for runtime verification only.
+  const testBuild = typeof __WP01_TEST_HOOKS__ !== 'undefined' && __WP01_TEST_HOOKS__;
+  if ((!app.isPackaged || testBuild) && _fs0.existsSync(cdpFlag)) {
     const port = _fs0.readFileSync(cdpFlag, 'utf8').trim() || '9333';
     app.commandLine.appendSwitch('remote-debugging-port', port);
     console.log(`[WP01] cdp-enabled port=${port}`);
@@ -74,8 +80,15 @@ function allowedOrigins(): Set<string> {
 function isOwnFileUrl(url: string): boolean {
   if (!url.startsWith('file://')) return false;
   try {
-    const incoming = decodeURIComponent(new URL(url).pathname).replace(/\\/g, '/').toLowerCase();
-    const own = path.join(__dirname, `../renderer/${process.env['MAIN_WINDOW_VITE_NAME'] ?? 'main_window'}/index.html`).replace(/\\/g, '/').toLowerCase();
+    // file:// URL pathname starts with '/C:/...' on Windows; path.join(__dirname) does not.
+    // Normalize drive-letter paths by stripping a single leading slash before comparing.
+    const norm = (p: string) => {
+      let s = decodeURIComponent(p).replace(/\\/g, '/').toLowerCase();
+      if (/^\/[a-z]:/.test(s)) s = s.slice(1); // strip leading slash before Windows drive letter
+      return s;
+    };
+    const incoming = norm(new URL(url).pathname);
+    const own = norm(path.join(__dirname, `../renderer/${process.env['MAIN_WINDOW_VITE_NAME'] ?? 'main_window'}/index.html`));
     return incoming === own;
   } catch { return false; }
 }
@@ -301,21 +314,16 @@ function registerIpc() {
     return { accepted: true };
   });
 
-  // R2-06.1 async safeStorage capability test with a FAKE value only.
-  // Never uses real credentials; never logs plaintext or ciphertext.
-  ipcMain.handle(SAFE_STORAGE_TEST_CHANNEL, async (event) => {
-    if (!isTrustedSender(event)) return { available: false, error: 'sender rejected' };
-    try {
-      const available = safeStorage.isEncryptionAvailable();
-      if (!available) return { available: false, roundtrip: false };
-      const fake = 'wp01-fake-value-not-a-secret';
-      const enc = safeStorage.encryptString(fake);
-      const dec = safeStorage.decryptString(enc);
-      return { available: true, roundtrip: dec === fake }; // do NOT log enc/dec/fake
-    } catch (e) {
-      return { available: false, error: String(e) };
-    }
-  });
+  // R3A: safeStorage test IPC exists ONLY in dedicated test builds (JYOS_TEST_BUILD=1).
+  // Production packages register no test-only IPC handler.
+  if (typeof __WP01_TEST_HOOKS__ !== 'undefined' && __WP01_TEST_HOOKS__) {
+    // R2-06.1 async safeStorage capability test with a FAKE value only.
+    // Never uses real credentials; never logs plaintext or ciphertext.
+    ipcMain.handle(SAFE_STORAGE_TEST_CHANNEL, async (event) => {
+      if (!isTrustedSender(event)) return { available: false, error: 'sender rejected' };
+      return probeSafeStorage(safeStorage); // fake value only; no plaintext/ciphertext logged
+    });
+  }
 
   // R2-01 readiness handshake: renderer confirms React mounted + window.spike present.
   ipcMain.handle(UI_READY_CHANNEL, async (event) => {
