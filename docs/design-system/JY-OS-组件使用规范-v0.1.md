@@ -19,8 +19,8 @@
 | IconButton | 紧凑工具条动作 | 无文本说明且非通用图标时 | 继承 Button；必须 aria-label | 同 Button |
 | Input | 单行文本输入 | 多行用 Textarea；选择用 Select | default / error / disabled；可带前后缀图标 | Tab 到达；label 关联；error 有 aria-invalid |
 | Textarea | 多行文本（描述、提示词） | 单行用 Input | 同 Input；固定最小高度可拉伸 | 同 Input |
-| Select | 有限选项单选 | 选项 >20 或需搜索用 Combobox（未来） | default / disabled；选项含选中态 | Base UI：鼠标/键盘打开；Escape 关闭；焦点返回触发点 |
-| Checkbox | 二元布尔、可多选列表 | 互斥用 Radio/Switch | checked / unchecked / indeterminate / disabled | Space 切换；label 可点 |
+| Select | 有限选项单选 | 选项 >20 或需搜索用 Combobox（未来） | 当前 Gallery：default / hint / error；选项含选中态。**disabled 为未来能力，当前 SelectField 的 Props 未提供，未实现**。**不承诺 typeahead**（按字母跳转）；需要搜索型选择时单独设计 Combobox | Base UI：鼠标/键盘打开；Escape 关闭；焦点返回触发点 |
+| Checkbox | 二元布尔、可多选列表 | 互斥用 Radio/Switch | 当前 Gallery：checked / unchecked / disabled。**indeterminate 为未来能力，当前 Checkbox Props 未提供，未实现** | Space 切换；label 可点 |
 | Switch | 即时生效的开关（设置项） | 需要提交确认的动作用 Checkbox | on / off / disabled | Space 切换；role=switch |
 | Tabs | 同级内容切换（少量） | 步骤流程用 Stepper（未来） | 下划线/胶囊；受控 active | ←→ 切换；Home/End；焦点跟随选中 |
 | Badge | 状态、计数、轻量标签 | 承载主要操作 | neutral / brand / success / warning / danger；pill | 非交互时不可聚焦 |
@@ -44,13 +44,13 @@
 
 ## 键盘与焦点验收（R1-03 原生键盘实测）
 
-证据：`prototypes/ui-design-system/docs/evidence/ui-00-r1-keyboard.jsonl`（20/20 PASS，全部使用 CDP `Input.dispatchKeyEvent` 原生事件，**非** `dispatchEvent(new KeyboardEvent)`）。脚本 `scripts/r1-keyboard.mjs` 可复现。
+证据：`prototypes/ui-design-system/docs/evidence/ui-00-r1b-keyboard.jsonl`（**PASS 20 / PARTIAL 0 / NOT SUPPORTED 1 / FAIL 0**，全部使用 CDP `Input.dispatchKeyEvent` 原生事件，**非** `dispatchEvent(new KeyboardEvent)`）。脚本 `scripts/r1-keyboard.mjs` 可复现；旧 `ui-00-r1-keyboard.jsonl` 已标注 superseded。
 
 | 组件 | 实测行为（动作 → 实测） | 结果 |
 |---|---|---|
 | Select | Enter 打开（3 选项）、ArrowDown 高亮下一项、Home→首项、End→末项、Enter 确认（`aria-expanded=false`、值更新、焦点回 Trigger）、Escape 关闭并回焦点 | PASS ×8 |
-| Select typeahead | 按字母 `d` 未跳转（实测高亮保持原项）；**记录实际行为，不假设支持** | PASS（记录） |
-| Dialog | Enter 打开焦点进入、Tab×6 + Shift+Tab×3 焦点未逃逸、Escape 关闭并回触发按钮 | PASS ×3 |
+| Select typeahead | 按字母 `d` 未跳转（实测高亮保持原项）；当前 Select **不承诺 typeahead**（NOT SUPPORTED / NOT IN SCOPE） | **NOT SUPPORTED**（不计入功能 PASS） |
+| Dialog | Enter 打开焦点进入；**正向 Tab 边界循环**：从最后可聚焦元素（确认删除）按原生 Tab → 焦点回到第一个（关闭按钮），仍在 Dialog 内；**反向 Shift+Tab 边界循环**：从第一个元素按单一 `modifiers=8` 原生 Tab → 焦点回到最后一个（确认删除），仍在 Dialog 内；Escape 关闭并回触发按钮 | PASS ×4 |
 | Menu | Enter/Space 均可打开、ArrowDown 移动焦点、Enter 执行并关闭、Escape 关闭 | PASS ×4 |
 | Tabs | ArrowRight 切换、End→末项、Home→首项（已配置 `activateOnFocus` 使方向键直接切换） | PASS ×3 |
 | Checkbox | 原生 Tab 聚焦可视方框出现靛蓝焦点环（`--tw-ring-color=#4f5bd5`）、Space 切换 checked | PASS ×2 |

@@ -1,0 +1,14 @@
+# R1B-01 退出码验证（人为失败探针）
+日期：2026-11-26
+
+方法：复制 scripts/r1-keyboard.mjs 到临时副本 scripts/r1-keyboard-FAILPROBE.tmp.mjs，仅在该副本把 S1 断言强制为 FAIL（note=INTENTIONAL FAIL PROBE），运行后删除副本。正式脚本未修改。
+
+临时副本运行：node scripts/r1-keyboard-FAILPROBE.tmp.mjs
+退出码：1（非零，符合预期）
+输出：SUITE_RESULT {"PASS":19,"PARTIAL":0,"NOT SUPPORTED":1,"FAIL":1,"timestamp":"2026-11-26T14:22:10.869Z"}
+
+正式脚本运行：node scripts/r1-keyboard.mjs
+退出码：0
+输出：SUITE_RESULT {"PASS":20,"PARTIAL":0,"NOT SUPPORTED":1,"FAIL":0,"timestamp":"2026-11-26T14:21:37.490Z"}
+
+结论：FAIL 能可靠传递为非零退出码；人为失败未留在正式代码。

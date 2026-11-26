@@ -36,7 +36,7 @@ export function Dialog({ trigger, title, children, footer }: {
       <BaseDialog.Trigger render={trigger} />
       <BaseDialog.Portal>
         <BaseDialog.Backdrop className="fixed inset-0 z-jy-overlay bg-jy-overlay" />
-        <BaseDialog.Popup className="fixed z-jy-overlay left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(92vw,440px)] rounded-jy-lg border border-jy-border bg-jy-surface shadow-jy-3 outline-none">
+        <BaseDialog.Popup className="fixed z-jy-dialog left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(92vw,440px)] rounded-jy-lg border border-jy-border bg-jy-surface shadow-jy-3 outline-none">
           <div className="flex items-center justify-between px-4 py-3 border-b border-jy-border">
             <BaseDialog.Title className="text-sm font-semibold text-jy-text">{title}</BaseDialog.Title>
             <BaseDialog.Close className="inline-flex size-7 items-center justify-center rounded-jy-sm text-jy-text-muted hover:bg-jy-surface-2 hover:text-jy-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-jy-focus-ring" aria-label="关闭">
@@ -62,7 +62,7 @@ export function Menu({ trigger, items }: { trigger: React.ReactElement; items: M
             <BaseMenu.List>
               {items.map((it, i) => (
                 <BaseMenu.Item key={i} disabled={it.disabled} onClick={it.onSelect}
-                  className={`cursor-pointer rounded-jy-sm px-2.5 py-1.5 text-sm outline-none data-[highlighted]:bg-jy-surface-2 ${it.danger ? 'text-jy-danger' : 'text-jy-text'}`}>
+                  className={`cursor-pointer rounded-jy-sm px-2.5 py-1.5 text-sm outline-none data-[highlighted]:bg-jy-surface-2 ${it.danger ? 'text-jy-danger-text' : 'text-jy-text'}`}>
                   {it.label}
                 </BaseMenu.Item>
               ))}

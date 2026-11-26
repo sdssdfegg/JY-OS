@@ -1,3 +1,4 @@
+// SUPERSEDED by UI-00-R1B: R1B-01 fixed Dialog Shift+Tab sequence, exit codes, and typeahead classification. Use ui-00-r1b-keyboard.jsonl / ui-00-r1b-gallery-verify.jsonl. This file is kept as historical R1 evidence.
 {"tag":"page_loaded","ready":true,"title":"JY-OS Design System Gallery v0.1","iso":"2026-11-26T13:48:04.034Z"}
 {"0":"color","1":"type","2":"scale","3":"buttons","4":"forms","5":"navigation","6":"feedback","7":"shell","tag":"sections","iso":"2026-11-26T13:48:04.039Z"}
 {"tag":"screenshot","name":"ui-00-1920x1080-light","path":"docs/evidence/ui-00-1920x1080-light.png","iso":"2026-11-26T13:48:05.223Z"}

@@ -1,3 +1,4 @@
+// SUPERSEDED by UI-00-R1B: R1B-01 fixed Dialog Shift+Tab sequence, exit codes, and typeahead classification. Use ui-00-r1b-keyboard.jsonl / ui-00-r1b-gallery-verify.jsonl. This file is kept as historical R1 evidence.
 {"id":"S1-select-accessible-name","action":"检查 Select Trigger 的 aria-labelledby 关联","expected":"可见标签“状态”程序化关联到 Trigger","actual":{"ariaLabelledBy":"_r_3_-label","labelText":"状态","tag":"BUTTON"},"result":"PASS","iso":"2026-11-26T13:40:51.996Z"}
 {"id":"S2-select-open-enter","action":"聚焦 Trigger 后按 Enter","expected":"打开 listbox 且选项可见","actual":{"focused":true,"open":true,"optionCount":3},"result":"PASS","iso":"2026-11-26T13:40:52.396Z"}
 {"id":"S3-select-arrowdown","action":"按 ArrowDown","expected":"高亮移动到下一项","actual":{"before":"草稿","afterArrow":"执行中"},"result":"PASS","iso":"2026-11-26T13:40:52.603Z"}

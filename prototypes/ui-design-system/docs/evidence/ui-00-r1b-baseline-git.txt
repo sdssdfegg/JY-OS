@@ -1,0 +1,22 @@
+# UI-00-R1B 开工 Git 快照（同一时点真实输出）
+日期：2026-11-26
+
+## git branch --show-current
+main
+
+## git log -5 --oneline
+6c24498 docs(ui-00-r1): 同步最终HEAD说明
+92a03c1 docs(ui-00-r1): 交付 handoff、Git证据与精简审查包
+e8b1e74 fix(ui-00-r1): 对比度AA整改、Select/Checkbox可访问性、原生键盘证据、尺度Token单一来源与Gallery行为
+db8666e docs(ui-00): 同步最终 HEAD 说明
+22a2a41 docs(ui-00): 交付 handoff 与精简审查证据包
+
+## git status --porcelain
+
+（以上为空 = 采集时点工作区确实 clean；本快照内容在证据文件创建前已生成并捕获到变量）
+
+## git remote -v
+
+（以上为空 = 无 remote）
+
+说明：本快照采集于 R1B 开工、尚未写入任何 R1B 文件之时，status 为空是真实事实。历史 ui-00-r1-baseline-git.txt 中的 M/?? 属 R1 开工时点的不同事实，R1B 另行如实解释，不伪造 clean。

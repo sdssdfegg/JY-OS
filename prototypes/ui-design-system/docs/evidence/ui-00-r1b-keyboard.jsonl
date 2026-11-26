@@ -1,0 +1,22 @@
+{"id":"S1-select-accessible-name","action":"检查 Select Trigger 的 aria-labelledby 关联","expected":"可见标签“状态”程序化关联到 Trigger","actual":{"ariaLabelledBy":"_r_3_-label","labelText":"状态","tag":"BUTTON"},"result":"FAIL","note":"INTENTIONAL FAIL PROBE","iso":"2026-11-26T14:22:04.396Z"}
+{"id":"S2-select-open-enter","action":"聚焦 Trigger 后按 Enter","expected":"打开 listbox 且选项可见","actual":{"focused":true,"open":true,"optionCount":3},"result":"PASS","iso":"2026-11-26T14:22:04.790Z"}
+{"id":"S3-select-arrowdown","action":"按 ArrowDown","expected":"高亮移动到下一项","actual":{"before":"草稿","afterArrow":"执行中"},"result":"PASS","iso":"2026-11-26T14:22:04.996Z"}
+{"id":"S4-select-home","action":"按 Home","expected":"高亮跳到首项","actual":{"afterHome":"草稿"},"result":"PASS","iso":"2026-11-26T14:22:05.201Z"}
+{"id":"S5-select-end","action":"按 End","expected":"高亮跳到末项","actual":{"afterEnd":"已完成"},"result":"PASS","iso":"2026-11-26T14:22:05.405Z"}
+{"id":"S6-select-typeahead","action":"按字母 'd'","expected":"当前 Select 不承诺 typeahead（未来用 Combobox）","actual":{"highlightBeforeType":"已完成","highlightAfterType":"已完成"},"result":"NOT SUPPORTED","note":"Not implemented / not in scope; excluded from functional PASS count","iso":"2026-11-26T14:22:05.659Z"}
+{"id":"S7-select-enter-confirm","action":"按 Enter 确认选择","expected":"aria-expanded=false、值更新、焦点返回 Trigger","actual":{"expanded":"false","value":"done","focusBack":true},"result":"PASS","iso":"2026-11-26T14:22:06.063Z"}
+{"id":"S8-select-escape","action":"打开后按 Escape","expected":"aria-expanded=false、焦点返回 Trigger","actual":{"expanded":"false","focusBack":true},"result":"PASS","iso":"2026-11-26T14:22:06.627Z"}
+{"id":"D1-dialog-open-focus","action":"聚焦触发按钮按 Enter 打开 Dialog","expected":"Dialog 打开且焦点进入内部","actual":{"open":true,"focusInside":true,"active":""},"result":"PASS","iso":"2026-11-26T14:22:07.039Z"}
+{"id":"D2-dialog-tab-forward-cycle","action":"从最后一个可聚焦元素按原生 Tab","expected":"焦点循环到第一个可聚焦元素且仍在 Dialog 内","actual":{"focusables":[{"i":0,"tag":"BUTTON","text":""},{"i":1,"tag":"BUTTON","text":"取消"},{"i":2,"tag":"BUTTON","text":"确认删除"}],"start":{"index":2,"text":"确认删除","inside":true},"key":"Tab (native, no modifier)","end":{"index":0,"text":"","inside":true},"activeElement":""},"result":"PASS","iso":"2026-11-26T14:22:07.245Z"}
+{"id":"D3-dialog-shift-tab-reverse-cycle","action":"从第一个可聚焦元素按原生 Shift+Tab（单一事件，modifiers=8）","expected":"焦点循环到最后一个可聚焦元素且仍在 Dialog 内","actual":{"start":{"index":0,"text":"","inside":true},"key":"Tab keyDown+keyUp, modifiers=8 (Shift)","end":{"index":2,"text":"确认删除","inside":true},"activeElement":"确认删除"},"result":"PASS","iso":"2026-11-26T14:22:07.451Z"}
+{"id":"D4-dialog-escape-return","action":"按 Escape 关闭 Dialog","expected":"关闭且焦点返回触发按钮","actual":{"closed":true,"focusBack":true},"result":"PASS","iso":"2026-11-26T14:22:07.807Z"}
+{"id":"M1-menu-open-enter","action":"聚焦菜单按钮按 Enter","expected":"菜单打开","actual":{"open":true,"active":"重命名"},"result":"PASS","iso":"2026-11-26T14:22:08.173Z"}
+{"id":"M2-menu-open-space","action":"聚焦菜单按钮按 Space","expected":"菜单打开","actual":{"open":true},"result":"PASS","iso":"2026-11-26T14:22:08.744Z"}
+{"id":"M3-menu-arrowdown","action":"按 ArrowDown","expected":"焦点移到菜单项","actual":{"active":"复制到…"},"result":"PASS","iso":"2026-11-26T14:22:08.901Z"}
+{"id":"M4-menu-enter-execute","action":"在菜单项上按 Enter","expected":"执行项目并关闭菜单","actual":{"closed":true,"toast":true},"result":"PASS","iso":"2026-11-26T14:22:09.211Z"}
+{"id":"T1-tabs-arrowright","action":"Tab 上按 ArrowRight","expected":"切到下一 Tab","actual":{"before":"概览","after":"详情"},"result":"PASS","iso":"2026-11-26T14:22:09.470Z"}
+{"id":"T2-tabs-end","action":"按 End","expected":"切到末个 Tab","actual":{"after":"日志"},"result":"PASS","iso":"2026-11-26T14:22:09.727Z"}
+{"id":"T3-tabs-home","action":"按 Home","expected":"切到首个 Tab","actual":{"after":"概览"},"result":"PASS","iso":"2026-11-26T14:22:09.984Z"}
+{"id":"C1-checkbox-focus-visible","action":"原生 Tab 聚焦 Checkbox","expected":"可视方框出现焦点环","actual":{"reached":true,"focusVisible":true,"ringColor":"#4f5bd5","ringShadow":"0 0 0 calc(2px + 2px) #4f5bd5","boxShadow":"rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(246, 247, 249) 0px 0px 0px 2px, rgb(79, 91, 213) 0px 0px 0px 4px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"},"result":"PASS","iso":"2026-11-26T14:22:10.408Z"}
+{"id":"C2-checkbox-space","action":"Space 切换 Checkbox","expected":"checked 状态翻转","actual":{"before":true,"after":false},"result":"PASS","iso":"2026-11-26T14:22:10.613Z"}
+{"id":"SUITE_RESULT","PASS":19,"PARTIAL":0,"NOT SUPPORTED":1,"FAIL":1,"timestamp":"2026-11-26T14:22:10.869Z"}

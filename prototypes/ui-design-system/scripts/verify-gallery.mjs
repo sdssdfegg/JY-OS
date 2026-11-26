@@ -1,16 +1,30 @@
 /**
- * UI-00 gallery verification via Edge headless + CDP (no test dependencies).
+ * UI-00-R1B gallery verification via Edge headless + CDP (no test dependencies).
  * Captures light/dark screenshots at 1920x1080 and 1366x768, and checks interactions.
+ * R1B-01 C: any FAIL / page-load failure / exception => non-zero exit code.
+ * Paths derived from import.meta.url (portable; no hard-coded D:/源码开发/JY-OS).
  */
 import { spawn, execSync } from 'node:child_process';
 import { writeFileSync, appendFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
+const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
+const PROTOTYPE_DIR = resolve(SCRIPT_DIR, '..');
 const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const URL = 'http://127.0.0.1:5189/';
-const OUT = 'D:/源码开发/JY-OS/prototypes/ui-design-system/docs/evidence';
-const LOG = `${OUT}/ui-00-r1-gallery-verify.jsonl`;
+const OUT = resolve(PROTOTYPE_DIR, 'docs/evidence');
+const LOG = resolve(OUT, 'ui-00-r1b-gallery-verify.jsonl');
 writeFileSync(LOG, '');
-function rec(tag, o) { const l = JSON.stringify({ tag, ...o, iso: new Date().toISOString() }); console.log(l); appendFileSync(LOG, l + '\n'); }
+const tally = { PASS: 0, FAIL: 0 };
+function rec(tag, o) {
+  const l = JSON.stringify({ tag, ...o, iso: new Date().toISOString() });
+  console.log(l); appendFileSync(LOG, l + '\n');
+  // Only interaction tests carry a `pass` field; informational records (screenshot,
+  // sections, layout_sanity) are not assertions and are not counted.
+  if (typeof o.pass === 'boolean') tally[o.pass ? 'PASS' : 'FAIL']++;
+}
+function fail(tag, detail) { rec(tag, { ...detail, pass: false }); }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let seq = 0;
 function mk(ws, onEvent) {
@@ -40,7 +54,7 @@ async function screenshot(cdp, name) { const r = await cdp('Page.captureScreensh
       try { const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json(); target = list.find(x => x.type === 'page' && x.url.includes('5189')); if (target) break; } catch {}
       await sleep(400);
     }
-    if (!target) { rec('no_target', {}); throw new Error('no page target'); }
+    if (!target) { fail('no_target', { error: 'no page target' }); throw new Error('no page target'); }
     const ws = await connect(target.webSocketDebuggerUrl);
     const cdp = mk(ws);
     await cdp('Runtime.enable'); await cdp('Page.enable');
@@ -49,8 +63,11 @@ async function screenshot(cdp, name) { const r = await cdp('Page.captureScreensh
     async function setDark(on) { await ev(cdp, `document.documentElement.classList.toggle('dark', ${on})`); await sleep(500); }
     async function ready() { for (let i = 0; i < 40; i++) { if (await ev(cdp, `!!document.querySelector('h2')`)) return true; await sleep(200); } return false; }
 
-    rec('page_loaded', { ready: await ready(), title: await ev(cdp, 'document.title') });
-    rec('sections', await ev(cdp, `[...document.querySelectorAll('section')].map(s=>s.id)`));
+    const pageReady = await ready();
+    rec('page_loaded', { ready: pageReady, title: await ev(cdp, 'document.title'), pass: pageReady });
+    if (!pageReady) throw new Error('React page did not mount');
+    const sections = await ev(cdp, `[...document.querySelectorAll('section')].map(s=>s.id)`);
+    rec('sections', { ids: sections, count: Array.isArray(sections) ? sections.length : 0, pass: Array.isArray(sections) && sections.length >= 8 });
 
     // Screenshots: 1920x1080 light/dark, 1366x768 light/dark
     await setViewport(1920, 1080); await setDark(false); await screenshot(cdp, 'ui-00-1920x1080-light');
@@ -93,7 +110,7 @@ async function screenshot(cdp, name) { const r = await cdp('Page.captureScreensh
       const focusReturned=document.activeElement===btn;
       return {found:true, opened, focusInside, closed, focusReturned};
     })()`);
-    rec('T_dialog', { ...dialog, note: 'Escape simulation via DOM event; Base UI may require native key event — see manual note' });
+    rec('T_dialog', { ...dialog, pass: dialog.found && dialog.opened && dialog.focusInside && dialog.closed && dialog.focusReturned, note: 'Smoke check uses DOM Escape dispatch only; authoritative native keyboard evidence is r1-keyboard.mjs (CDP Input.dispatchKeyEvent)' });
 
     // Menu: keyboard open via click, item exists
     const menu = await ev(cdp, `(async()=>{
@@ -149,6 +166,13 @@ async function screenshot(cdp, name) { const r = await cdp('Page.captureScreensh
     rec('layout_sanity', await ev(cdp, `({scrollW:document.documentElement.scrollWidth, clientW:document.documentElement.clientWidth, bodyText:document.body.innerText.length})`));
 
     ws.close();
-  } catch (e) { rec('verify_error', { error: String(e) }); }
-  finally { try { execSync(`taskkill /F /PID ${edge.pid} /T`, { stdio: 'ignore' }); } catch {}; setTimeout(() => process.exit(0), 800); }
+  } catch (e) { fail('verify_error', { error: String(e) }); }
+  finally {
+    // cleanup only; FAIL already recorded must propagate as non-zero exit code.
+    try { execSync(`taskkill /F /PID ${edge.pid} /T`, { stdio: 'ignore' }); } catch {}
+    const summary = { ...tally, timestamp: new Date().toISOString() };
+    appendFileSync(LOG, JSON.stringify({ tag: 'SUITE_RESULT', ...summary }) + '\n');
+    console.log('SUITE_RESULT ' + JSON.stringify(summary));
+    if (tally.FAIL > 0) process.exitCode = 1;
+  }
 })();

@@ -106,10 +106,16 @@
 | 层级 | `--jy-z-sticky/dropdown/overlay/dialog/toast` | 30/40/50/60/70；`@utility z-jy-*` |
 | 布局 | `--jy-content-max`、`--jy-shell-demo-h`、`--jy-switch-knob-x` | 1200/420/18px；`@utility max-w-jy-content` 等 |
 
-**分层规则（方案 A 为主、明确允许的 Tailwind 核心尺度）**：
-- JY-OS 自有语义 Token（`--jy-*`）覆盖所有颜色、品牌尺寸、字号、行高、间距、层级、控件高度、图标尺寸、动效。
-- 基础组件**不得**出现 `text-[10px]`、`z-[70]` 等任意像素值：R1-04 已全部替换为 Token 类或 `@utility` 类（Gallery/组件中任意值计数为 0）。
-- Tailwind 核心尺度（如 `gap-3`、`px-2.5`、`size-4`、`text-sm`）仅在等价于 `--jy-space-*`/`--jy-icon-*`/`--jy-fs-*` 时使用；新增尺寸优先补 `--jy-*` Token。
+**分层规则（R1B-02 方案 B：两层尺度来源，明确边界）**：
+
+1. **JY-OS 语义 Token（`--jy-*`，品牌/语义来源）**：颜色、品牌与语义字号（`@theme inline` 生成的 `text-jy-*`）、行高、品牌间距（4/8/12/16/20/24/32px）、控件高度、图标尺寸、圆角、阴影、动效、z-index 层级、内容宽度。凡涉及品牌识别、状态语义、跨组件一致性、层级顺序，**必须**使用 `--jy-*` Token 或由它映射的 `@utility` / 工具类。
+2. **Tailwind 核心 spacing/sizing/type scale（通用布局来源）**：`px-2.5`(10px)、`gap-1.5`(6px)、`py-1.5`(6px)、`p-0.5`/`gap-0.5`(2px)、`size-4`(16px) 等**半步/微调间距与尺寸**，以及通用字号 `text-xs`(12px)、`text-sm`(14px)、`text-lg`(16px)、`text-xl`(18px)、`text-2xl`(24px)，属于这一独立来源，用于组件内部微调对齐、内边距、图标间距与非品牌正文排版。它们是 Tailwind 内置静态比例，**不是** `--jy-space-*`/`--jy-fs-*` 的等价别名；不得声称其“等价于某 JY-OS Token”。品牌/语义场景（少量强调字号、Token 展示、跨组件统一尺寸）仍用 `--jy-fs-*` 映射的 `text-jy-*`。
+
+**适用范围与限制**：
+- 禁止任意像素值（如 `px-[10px]`、`z-[70]`、`text-[11px]`）：R1B 后源码任意值计数为 0。
+- 禁止把 Tailwind 核心尺度用于**语义颜色、品牌字号、z-index 层级**（这些必须走 `--jy-*` + `@utility`）。
+- 新增需要跨组件统一的尺度时，先在 `tokens.css` 增补 `--jy-*` Token 并在本文登记，再在组件使用；只在单个组件内使用的微调尺寸可继续用 Tailwind 核心尺度。
+- 升级 Tailwind 时，核心 scale 由 Tailwind 维护，JY-OS Token 值由本文与 `tokens.css` 单一来源维护，二者不互相推导。
 - `max-w-jy-content` / `h-jy-shell-demo` / `left-jy-switch-on` / `z-jy-*` 由 `@utility` 显式定义并引用 `--jy-*` 变量（Tailwind v4 的 `@theme` 不为 z-index 提供命名空间）。
 
 ## 7. 主题切换映射规则

@@ -1,3 +1,4 @@
+// SUPERSEDED by UI-00-R1B: R1B-03 re-ran the audit with import.meta.url path resolution and explicit per-theme summary (54/50/4/0). Use ui-00-r1b-contrast.txt. Historical R1 evidence kept.
 # R1-01 对比度审计 — 修复后（全矩阵）
 命令：node scripts/audit-contrast.mjs
 退出码=0；TOTAL FAILURES=0

@@ -5,8 +5,16 @@
  * normal-text combination is below AA 4.5:1. No external dependencies.
  */
 import { readFileSync } from 'node:fs';
+import { dirname, resolve as pathResolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const CSS = 'D:/源码开发/JY-OS/prototypes/ui-design-system/src/styles/tokens.css';
+// R1B-03: derive path from this script's location (portable; no hard-coded drive/root).
+// Supported invocation (either CWD works):
+//   prototype dir: node scripts/audit-contrast.mjs
+//   repo root:     node prototypes/ui-design-system/scripts/audit-contrast.mjs
+const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
+const PROTOTYPE_DIR = pathResolve(SCRIPT_DIR, '..');
+const CSS = pathResolve(PROTOTYPE_DIR, 'src/styles/tokens.css');
 const css = readFileSync(CSS, 'utf8');
 
 function parseBlock(selector) {
@@ -81,15 +89,18 @@ const COMBOS = [
 ];
 
 let failures = 0;
+const stats = {};
 function audit(themeName, vars) {
   console.log(`\n=== ${themeName} ===`);
   console.log('theme | fg token | bg token | fg | bg | ratio | target | result | usage');
+  const s = { total: 0, pass: 0, exempt: 0, fail: 0, missing: 0 };
   for (const [fgT, bgT, usage, targetOverride, exception] of COMBOS) {
     const fgName = `--jy-${fgT}`, bgName = `--jy-${bgT}`;
     const fgHex = resolve(vars, fgName), bgHex = resolve(vars, bgName);
+    s.total++;
     if (!fgHex || !toRgb(fgHex) || !bgHex || !toRgb(bgHex)) {
       console.log(`${themeName} | ${fgName} | ${bgName} | - | - | - | - | MISSING | ${usage}`);
-      failures++; continue;
+      s.missing++; failures++; continue;
     }
     const target = targetOverride ?? 4.5;
     const r = ratio(fgHex, bgHex);
@@ -98,12 +109,18 @@ function audit(themeName, vars) {
     if (ok) { result = 'PASS'; countsAsFailure = false; }
     else if (exception === 'disabled') { result = 'EXEMPT(disabled)'; countsAsFailure = false; }
     else { result = 'FAIL'; countsAsFailure = true; }
-    if (countsAsFailure) failures++;
+    if (countsAsFailure) { s.fail++; failures++; }
+    else if (ok) s.pass++;
+    else s.exempt++;
     console.log(`${themeName} | ${fgName} | ${bgName} | ${fgHex} | ${bgHex} | ${r.toFixed(2)} | ${target} | ${result} | ${usage}`);
   }
+  stats[themeName] = s;
+  console.log(`${themeName} SUMMARY: total=${s.total} pass=${s.pass} exempt=${s.exempt} fail=${s.fail} missing=${s.missing}`);
 }
 audit('light', light);
 audit('dark', dark);
 
-console.log(`\nTOTAL FAILURES: ${failures}`);
+const total = Object.values(stats).reduce((a, s) => ({ total: a.total + s.total, pass: a.pass + s.pass, exempt: a.exempt + s.exempt, fail: a.fail + s.fail, missing: a.missing + s.missing }), { total: 0, pass: 0, exempt: 0, fail: 0, missing: 0 });
+console.log(`\nTOTAL: ${total.total} groups | ${total.pass} PASS | ${total.exempt} EXEMPT | ${total.fail} FAIL | ${total.missing} MISSING`);
+console.log(`TOTAL FAILURES: ${failures}`);
 process.exit(failures > 0 ? 1 : 0);

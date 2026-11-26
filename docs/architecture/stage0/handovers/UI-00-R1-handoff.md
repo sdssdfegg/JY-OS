@@ -6,7 +6,10 @@
 
 ## 1. 开工检查与 Git 差异澄清
 
-- 开工 Git（归档 `docs/evidence/ui-00-r1-baseline-git.txt`）：branch=main、HEAD=`db8666e`、status 干净、remote 空。
+- 开工 Git（原始输出见 `docs/evidence/ui-00-r1-baseline-git.txt`）：branch=main、HEAD=`db8666e`、remote 空。**当时 status 并非 clean**：`M prototypes/ui-design-system/docs/evidence/ui-00-baseline-git.txt` 与 `?? prototypes/ui-design-system/docs/evidence/ui-00-r1-baseline-git.txt`。此前本 handoff 写“status 干净”属表述错误（R1B-03 更正）。
+  - `M` 项来源：R1 开工检查时，我对 `ui-00-baseline-git.txt` 追加了 R1-01 更正说明（保留原始 `??` 输出），这是**本轮自己产生的已跟踪文件修改**，在 R1 实现开始前已识别。
+  - `??` 项来源：`ui-00-r1-baseline-git.txt` 是 R1 开工快照自身，因重定向创建文件在 `git status` 之前而显示为未跟踪，属**本轮自己新建的证据文件**，非未知外部更改。
+  - 因两项均为本轮自查/自建产物、且内容已阅读确认与任务相关，未覆盖或删除任何未知文件；R1 实现提交 `e8b1e74` 时二者一并纳入 Git。原始输出保留不变，未伪造 clean。
 - **`22a2a41` 与 `db8666e` 差异**：`22a2a41` 是 UI-00 交付 handoff+bundle 的提交；`db8666e` 是其后的"同步最终 HEAD 说明"提交（把 handoff 内 Git 段由 `70fde16` 更新为 `22a2a41` 并同步 bundle）。二者是 UI-00 交付链连续提交，实际最终 HEAD 为 `db8666e`。
 - **`ui-00-baseline-git.txt` 的 `?? prototypes/ui-design-system/` 与 "empty=clean" 矛盾**：该 `??` 输出是 UI-00 源码**已写入磁盘但尚未 git add** 时点的真实状态（未跟踪新增目录）；紧随的 "(empty=clean)" 是错误模板注释，与事实不符。已在该文件保留原始 `??` 输出并补充 R1-01 更正说明，未删除原始行。
 - 本轮最终 Git（同一时点见 `docs/evidence/ui-00-r1-git-final.txt`）：branch=main、无 remote、`git status --porcelain` 为空；实现提交 `e8b1e74`，最终 HEAD 见文末。

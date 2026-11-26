@@ -1,0 +1,15 @@
+{"tag":"page_loaded","ready":true,"title":"JY-OS Design System Gallery v0.1","pass":true,"iso":"2026-11-26T14:22:58.887Z"}
+{"tag":"sections","ids":["color","type","scale","buttons","forms","navigation","feedback","shell"],"count":8,"pass":true,"iso":"2026-11-26T14:22:58.891Z"}
+{"tag":"screenshot","name":"ui-00-1920x1080-light","path":"docs/evidence/ui-00-1920x1080-light.png","iso":"2026-11-26T14:23:00.128Z"}
+{"tag":"screenshot","name":"ui-00-1920x1080-dark","path":"docs/evidence/ui-00-1920x1080-dark.png","iso":"2026-11-26T14:23:00.730Z"}
+{"tag":"screenshot","name":"ui-00-1366x768-light","path":"docs/evidence/ui-00-1366x768-light.png","iso":"2026-11-26T14:23:01.950Z"}
+{"tag":"screenshot","name":"ui-00-1366x768-dark","path":"docs/evidence/ui-00-1366x768-dark.png","iso":"2026-11-26T14:23:02.499Z"}
+{"tag":"T_theme_toggle","buttonFound":true,"darkOn":true,"pass":true,"iso":"2026-11-26T14:23:03.912Z"}
+{"tag":"T_tabs","found":true,"active":"详情","hasPanel":true,"pass":true,"iso":"2026-11-26T14:23:04.524Z"}
+{"tag":"T_dialog","found":true,"opened":true,"focusInside":true,"closed":true,"focusReturned":true,"pass":true,"note":"Smoke check uses DOM Escape dispatch only; authoritative native keyboard evidence is r1-keyboard.mjs (CDP Input.dispatchKeyEvent)","iso":"2026-11-26T14:23:05.330Z"}
+{"tag":"T_menu","found":true,"items":["重命名","复制到…","分隔线占位","删除"],"pass":true,"iso":"2026-11-26T14:23:05.834Z"}
+{"tag":"T_forms","typed":"测试任务","switchChecked":"true","pass":true,"iso":"2026-11-26T14:23:06.041Z"}
+{"tag":"T_dialog_footer_actions","found":true,"opened":true,"closedAfterCancel":true,"closedAfterConfirm":true,"pass":true,"iso":"2026-11-26T14:23:07.446Z"}
+{"tag":"T_toast","found":true,"shown":true,"text":"任务已删除\n\n×","pass":true,"iso":"2026-11-26T14:23:07.748Z"}
+{"tag":"layout_sanity","scrollW":1920,"clientW":1920,"bodyText":1648,"iso":"2026-11-26T14:23:07.750Z"}
+{"tag":"SUITE_RESULT","PASS":9,"FAIL":0,"timestamp":"2026-11-26T14:23:07.995Z"}
