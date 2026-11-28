@@ -84,7 +84,9 @@ evidence/                                # 验证脚本、日志、9 张截图
 ## 9. Git 记录
 
 - 基线 main `44127a3`；功能分支 `feat/ui-01-workbench-shell`。
-- 提交与 HEAD、最终 status 见最终回复（交付文档提交在其后）。
+- 实现提交 `5a1ab67`（feat(ui-01): 在 apps/desktop 落地正式桌面工作台外壳并迁移 UI-00 设计系统）。
+- 已推送 `origin/feat/ui-01-workbench-shell`（新分支，exit 0）；本地与远程 `main` 均保持 `44127a3`，未推送 main。
+- 最终 HEAD `5a1ab67`（若后续有文档同步提交以最终回复为准）；`git status --porcelain` 为空（构建产物 .vite/ 与 out-ui01/ 被 .gitignore 忽略）。
 - 推送 `origin/feat/ui-01-workbench-shell`，不推 main，不合并。
 
 ## 10. 未验证项 / 风险 / 未完成
