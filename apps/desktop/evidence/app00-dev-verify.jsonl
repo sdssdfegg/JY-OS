@@ -1,12 +1,11 @@
-{"id":"D1-renderer-mount","action":"Electron 中 Renderer 挂载","expected":"[data-app00-ready=mounted] 存在","actual":{"mounted":true,"url":"http://localhost:5188/"},"result":"PASS","iso":"2026-11-28T13:10:27.334Z"}
-{"id":"D2-auto-ping","action":"挂载后自动 Ping","expected":"data-ping-result=ok 且显示 pong","actual":{"attr":"ok","text":"结果：成功 · pong · win32"},"result":"PASS","iso":"2026-11-28T13:10:27.941Z"}
-{"id":"D3-manual-ping","action":"点击\"发送 Ping\"按钮","expected":"IPC 往返成功","actual":{"found":true,"text":"结果：成功 · pong · win32"},"result":"PASS","iso":"2026-11-28T13:10:28.446Z"}
-{"id":"S1-minimal-api","action":"window.jyosDesktop 暴露面","expected":"仅 ping","actual":{"apiKeys":["ping"]},"result":"PASS","iso":"2026-11-28T13:10:28.448Z"}
-{"id":"S2-no-node-leak","action":"Renderer 无 Node/ipcRenderer 泄漏","expected":"三者 undefined","actual":{"require":"undefined","process":"undefined","ipc":"undefined"},"result":"PASS","iso":"2026-11-28T13:10:28.451Z"}
-{"id":"S3-no-generic-invoke","action":"无通用 invoke(channel)","expected":"无 invoke/send","actual":{"hasInvoke":"undefined","hasSend":"undefined"},"result":"PASS","iso":"2026-11-28T13:10:28.454Z"}
-{"id":"S4-unknown-navigation-blocked","action":"跳转到未知外部 URL","expected":"URL 未改变","actual":{"before":"http://localhost:5188/","after":"http://localhost:5188/"},"result":"PASS","iso":"2026-11-28T13:10:29.159Z"}
-{"id":"S5-new-window-denied","action":"window.open 新窗口","expected":"返回 null","actual":{"returned":true},"result":"PASS","iso":"2026-11-28T13:10:29.664Z"}
-{"id":"SHOT-app00-dev-1920x1080","action":"真实 Electron 窗口截图","expected":"PNG 已保存","actual":{"w":1920,"h":1080,"bytes":25958},"result":"PASS","iso":"2026-11-28T13:10:30.209Z"}
-{"id":"SHOT-app00-dev-1366x768","action":"真实 Electron 窗口截图","expected":"PNG 已保存","actual":{"w":1366,"h":768,"bytes":22115},"result":"PASS","iso":"2026-11-28T13:10:30.746Z"}
-{"id":"SHOT-app00-dev-1280x720","action":"真实 Electron 窗口截图","expected":"PNG 已保存","actual":{"w":1280,"h":720,"bytes":21384},"result":"PASS","iso":"2026-11-28T13:10:31.280Z"}
-{"id":"SUITE_RESULT","PASS":11,"devStdoutHasMount":true,"devStdoutHasPing":true,"timestamp":"2026-11-28T13:10:32.120Z"}
+{"id":"D1-renderer-mount","action":"Electron 中 Renderer 挂载","expected":"[data-app00-ready=mounted] 存在","actual":{"mounted":true,"url":"http://localhost:5188/"},"result":"PASS","iso":"2026-11-28T15:15:01.181Z"}
+{"id":"D2-ping-regression","action":"APP-00 Ping IPC 回归","expected":"data-ping-result=ok","actual":{"ping":"ok"},"result":"PASS","iso":"2026-11-28T15:15:01.887Z"}
+{"id":"S1-minimal-api","action":"window.jyosDesktop 暴露面","expected":"仅 ping","actual":{"apiKeys":["ping"]},"result":"PASS","iso":"2026-11-28T15:15:01.889Z"}
+{"id":"S2-no-node-leak","action":"Renderer 无 Node/ipcRenderer 泄漏","expected":"三者 undefined","actual":{"require":"undefined","process":"undefined","ipc":"undefined"},"result":"PASS","iso":"2026-11-28T15:15:01.892Z"}
+{"id":"S3-no-generic-invoke","action":"无通用 invoke(channel)","expected":"无 invoke/send","actual":{"hasInvoke":"undefined","hasSend":"undefined"},"result":"PASS","iso":"2026-11-28T15:15:01.895Z"}
+{"id":"S4-unknown-navigation-blocked","action":"跳转未知外部 URL","expected":"URL 未改变","actual":{"before":"http://localhost:5188/","after":"http://localhost:5188/"},"result":"PASS","iso":"2026-11-28T15:15:02.600Z"}
+{"id":"S5-new-window-denied","action":"window.open 新窗口","expected":"返回 null","actual":{"returned":true},"result":"PASS","iso":"2026-11-28T15:15:03.104Z"}
+{"id":"SHOT-app00-dev-1920x1080","action":"真实 Electron 窗口截图","expected":"PNG 已保存","actual":{"w":1920,"h":1080,"bytes":91877},"result":"PASS","iso":"2026-11-28T15:15:03.586Z"}
+{"id":"SHOT-app00-dev-1366x768","action":"真实 Electron 窗口截图","expected":"PNG 已保存","actual":{"w":1366,"h":768,"bytes":81973},"result":"PASS","iso":"2026-11-28T15:15:04.055Z"}
+{"id":"SHOT-app00-dev-1280x720","action":"真实 Electron 窗口截图","expected":"PNG 已保存","actual":{"w":1280,"h":720,"bytes":78480},"result":"PASS","iso":"2026-11-28T15:15:04.519Z"}
+{"id":"SUITE_RESULT","PASS":10,"devStdoutHasMount":true,"devStdoutHasPing":true,"flagPreExisting":true,"timestamp":"2026-11-28T15:15:05.158Z"}

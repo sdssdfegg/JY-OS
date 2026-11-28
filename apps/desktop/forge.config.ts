@@ -8,7 +8,7 @@ import { VitePlugin } from '@electron-forge/plugin-vite';
  * No test hooks, no utility worker, no diagnostic IPC — those were WP-01 spike-only.
  */
 const config: ForgeConfig = {
-  outDir: 'out',
+  outDir: 'out-ui01',
   packagerConfig: {
     asar: true,
     name: 'JYOS-Desktop',
@@ -27,14 +27,6 @@ const config: ForgeConfig = {
   ...(process.env['APP00_ELECTRON_ZIP_DIR']
     ? { electronZipDir: process.env['APP00_ELECTRON_ZIP_DIR'] }
     : {}),
-  // Official Electron 45.5.0 checksum (verified against the locally cached zip).
-  // Supplying it avoids @electron/get's live SHASUMS256.txt fetch, so packaging works
-  // offline while still verifying the binary's integrity. Version is unchanged.
-  download: {
-    checksums: {
-      'electron-v45.5.0-win32-x64.zip': '20155c8b8aa5b1f575f3757bdf21490e0bac2f19a65a26ce9ba99bcf9f2c69bd'
-    }
-  },
   rebuildConfig: {},
   makers: [new MakerZIP({}, ['win32'])],
   plugins: [

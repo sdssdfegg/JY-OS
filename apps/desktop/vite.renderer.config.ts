@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 
 /**
  * Production CSP for packaged renderer (file://). HTTP-header CSP does NOT apply to
@@ -29,5 +30,6 @@ const prodCspPlugin = {
 };
 
 export default defineConfig({
-  plugins: [react(), prodCspPlugin]
+  // UI-00 design system: official Tailwind v4 Vite plugin; tokens.css is the single source.
+  plugins: [react(), tailwindcss(), prodCspPlugin]
 });

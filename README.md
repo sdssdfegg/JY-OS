@@ -8,22 +8,21 @@ Windows 桌面端 AI 创作与智能工作操作平台。
 这是**全新独立项目**，不是 JY-Canvas 的代码改造项目；JY-Canvas 仅作为业务经验参考。
 
 - 项目负责人 / 总架构师：ChatGPT
-- 当前阶段：Stage 0 — 技术验证与架构冻结前准备
+- 当前阶段：Stage 1 — 正式产品开发（UI-01 工作台外壳）
 - 产品目标形态：Windows 桌面软件
+- 正式 Electron 应用入口：`apps/desktop/`（唯一正式产品目录）
 
 ## 当前状态（重要）
 
-**尚未进入正式产品开发。Stage 0 架构尚未冻结。**
+截至 2026-11-28：
 
-截至 2026-11-25：
+- WP-01：Electron 技术验证原型，已验收，**冻结**
+- UI-00：设计系统 v0.1，已通过阶段验收；原型位于 `prototypes/ui-design-system/`，**冻结**（仅作规范与组件参考）
+- APP-00：正式 Electron 应用骨架，已通过 CONDITIONAL PASS；入口 `apps/desktop/`
+- UI-01：当前执行阶段（正式桌面工作台外壳）
+- WP-02～WP-05：尚未授权
 
-- 初始项目审计：通过
-- P0 治理准备：执行中 / 已完成（见 `docs/architecture/stage0/p0-execution-report.md`）
-- WP-00 技术调研：执行中 / 已完成（见 `docs/architecture/stage0/technology-research.md`）
-- WP-01 至 WP-05：未授权，未开始
-- Stage 1 正式产品开发：未放行
-
-请勿把 `prototypes/` 中的验证原型当作产品代码。
+请勿把 `prototypes/` 中的验证原型当作产品代码；正式运行时代码仅位于 `apps/desktop/`。
 
 ## 治理文档入口
 

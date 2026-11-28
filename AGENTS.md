@@ -1,7 +1,7 @@
 # AGENTS.md — JY-OS 项目规则
 
-状态：Stage 0 草案。本文件**只纳入负责人已确认的规则**；未经批准的技术规定不得加入。
-最后更新：2026-11-25。修订须经 ChatGPT 项目负责人审查。
+状态：Stage 1 正式产品开发阶段（UI-01 起）。本文件**只纳入负责人已确认的规则**；未经批准的技术规定不得加入。
+最后更新：2026-11-28。修订须经 ChatGPT 项目负责人审查。Stage 0 → Stage 1 转换见 `docs/architecture/stage1/STAGE1-TRANSITION.md`。
 
 ---
 
@@ -22,25 +22,25 @@
 
 ## 3. Stage 0 允许与禁止的修改范围
 
-允许创建或修改：
+当前正式产品开发阶段（Stage 1）允许创建或修改：
 
-- `docs/project-governance/`
-- `docs/architecture/stage0/`
-- `docs/architecture/adr/`（仅在负责人批准具体 ADR 后）
-- `docs/testing/`
-- `prototypes/`（仅技术验证原型，不是产品代码）
-- `tests/`（仅原型验证测试）
-- 根目录治理文件：`.gitignore`、`README.md`、`AGENTS.md`、包管理器 / 工具版本锁定文件（需先由 WP-00 报告建议）
-- `.git/`（Git 本地元数据）
+- `apps/desktop/**`：唯一正式 Electron 产品应用（UI-01 起）；
+- `docs/architecture/stage0/`、`docs/architecture/stage1/`、`docs/architecture/adr/`（ADR 仅负责人批准具体条目后）；
+- `docs/testing/`、`tests/`（原型验证测试）；
+- `prototypes/`：**仅已冻结的技术验证原型，非产品代码**；
+- 根目录治理文件：`.gitignore`、`README.md`、`AGENTS.md`（需在当前任务书明确授权时）；
+- `.git/`（Git 本地元数据）。
 
 禁止：
 
-- 创建正式产品业务模块、正式 UI 页面或最终产品目录。
-- 在项目目录以外创建工作文件。
-- 安装大型系统工具链（含 Visual Studio Build Tools、MSVC、Windows SDK），除非负责人另行批准。
-- 设置 Git remote 或对外推送。
-- 接入真实付费模型、真实 MCP Server、生产账户或真实密钥。
-- 为追新随意升级依赖或引入未经批准的框架。
+- 修改 `prototypes/desktop-shell-spike/**`、`prototypes/ui-design-system/**`（已冻结原型）；
+- 修改 `docs/project-governance/` 中已冻结的 v0.1 架构基线文件（修订须新增版本/变更记录）；
+- 创建第二套正式 Electron 应用、根 `package.json`、根 `pnpm-workspace.yaml` 或根 lockfile；
+- 让 `apps/desktop` 在运行时依赖 `prototypes/**` 源码；
+- 安装大型系统工具链（含 Visual Studio Build Tools、MSVC、Windows SDK），除非负责人另行批准；
+- 接入真实付费模型、真实 MCP Server、生产账户或真实密钥；
+- 为追新随意升级依赖或引入未经批准的框架；
+- 开发未经授权的工作包（UI-02、WP-02～WP-05 等）。
 
 需要扩展允许路径时，先提交变更申请并等待书面批准。
 
@@ -76,8 +76,15 @@
 7. 所有架构改变写入 ADR（背景、候选方案、决定、代价、回退策略）。
 8. 未经负责人批准，不得更换核心框架、数据库、画布引擎、任务架构和插件协议。
 9. 外部依赖必须记录名称、版本、许可证、用途、维护状态及引入理由。
-10. 仓库只保留一个正式 lockfile；不混用 npm / pnpm / yarn，不产生多个锁文件。
+10. 每个独立 pnpm 项目（如 `apps/desktop`、`prototypes/desktop-shell-spike`、`prototypes/ui-design-system`）保留自己的 `pnpm-lock.yaml`；不得同一项目混用 npm / pnpm / yarn，也不得产生无意义的重复 lockfile。仓库根不设 lockfile。
 11. 不全局随意安装多个包管理器；使用 Corepack / `packageManager` 字段锁定版本。
+
+### Git 管理规则（Stage 1 起）
+
+- 本地通过功能分支开发；当前任务仅允许推送任务书指定的远程功能分支（如 `origin/feat/ui-01-workbench-shell`）。
+- 禁止直接提交到 `main`、禁止向 `main` 直接 push、禁止未经负责人验收合并到 `main`。
+- 未经明确授权不得创建其他功能分支。
+- 现有 `origin` 指向 `sdssdfegg/JY-OS`；不得设置其他 remote 或对外推送到未授权仓库。
 
 ## 7. 测试与证据纪律
 

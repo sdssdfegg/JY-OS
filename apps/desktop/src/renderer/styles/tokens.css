@@ -1,0 +1,247 @@
+@import "tailwindcss";
+
+/* ============================================================
+   JY-OS Design Tokens v0.1 — SINGLE SOURCE OF TRUTH
+   All color/space/radius/typography values live here. Components
+   MUST reference semantic tokens (--jy-*) via Tailwind theme
+   utilities, never hard-coded hex values.
+   Theme: light default, full dark set (not just inverted bg).
+   ============================================================ */
+
+:root {
+  color-scheme: light;
+
+  /* --- Brand: restrained "ink indigo" for key action / selection only --- */
+  --jy-brand-50:  #eef2ff;
+  --jy-brand-100: #e0e7ff;
+  --jy-brand-300: #a5b4fc;
+  --jy-brand-500: #4f5bd5;
+  --jy-brand-600: #3f49bd;
+  --jy-brand-700: #323a96;
+
+  /* --- Neutral surfaces (cool graphite, not default zinc) --- */
+  --jy-bg:            #f6f7f9;
+  --jy-surface:       #ffffff;
+  --jy-surface-2:     #f0f2f5;
+  --jy-surface-3:     #e7eaef;
+  --jy-overlay:       rgba(18, 22, 33, 0.42);
+  --jy-border:        #d8dce3;
+  --jy-border-strong: #bcc2cc;
+
+  --jy-text:          #1b1f27;
+  --jy-text-secondary:#525a68;
+  --jy-text-muted:    #5f6775;  /* R1-01: was #8a929f (3.14:1 on surface); now >=4.73 on all surfaces */
+  --jy-text-disabled: #b3b9c3;
+  --jy-text-on-brand: #ffffff;
+
+  --jy-focus-ring:    #4f5bd5;
+  --jy-selected-bg:   var(--jy-brand-50);
+  --jy-selected-text: var(--jy-brand-700);
+  --jy-brand-strong:  var(--jy-brand-600);  /* R1-01: token-level alias for text-jy-brand-strong */
+  --jy-brand-soft:    var(--jy-brand-50);
+
+  /* --- Semantic graphic colors (borders / icons / fills) --- */
+  --jy-success: #2f8f5b;
+  --jy-warning: #b7791f;
+  --jy-danger:  #c0392b;
+  --jy-info:    #2b6cb0;
+  /* --- Semantic TEXT foregrounds (R1-01: separated from graphic colors for AA) --- */
+  --jy-success-text: #277a4b;   /* 5.29:1 on surface, 4.71:1 on surface-2 */
+  --jy-warning-text: #966314;   /* 5.13:1 / 4.58:1 */
+  --jy-danger-text:  #c0392b;   /* 5.44:1 / 4.85:1 */
+  --jy-info-text:    #2b6cb0;   /* 5.42:1 / 4.83:1 */
+  --jy-danger-foreground: #ffffff; /* R1-01: danger button foreground, theme-adapted (NOT hard-coded text-white) */
+
+  /* --- Typography --- */
+  --jy-font-sans: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", system-ui, -apple-system, sans-serif;
+  --jy-font-mono: "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+
+  /* --- Radius / border / shadow --- */
+  --jy-radius-sm: 4px;
+  --jy-radius-md: 6px;
+  --jy-radius-lg: 8px;
+  --jy-radius-pill: 999px;
+  --jy-border-w: 1px;
+  --jy-shadow-1: 0 1px 2px rgba(18, 22, 33, 0.06);
+  --jy-shadow-2: 0 4px 12px rgba(18, 22, 33, 0.10);
+  --jy-shadow-3: 0 12px 32px rgba(18, 22, 33, 0.18);
+
+  /* --- Motion --- */
+  --jy-dur-fast: 120ms;
+  --jy-dur-base: 180ms;
+  --jy-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+
+  /* --- R1-04: typography / spacing / elevation scales (single source) --- */
+  --jy-fs-2xs: 10px;   /* token labels only; never body text */
+  --jy-fs-xs: 11px;    /* badges, meta labels */
+  --jy-fs-sm: 12px;    /* auxiliary text */
+  --jy-fs-base: 14px;  /* body */
+  --jy-fs-lg: 16px;
+  --jy-fs-xl: 18px;
+  --jy-fs-2xl: 24px;
+  --jy-lh-tight: 1.25;
+  --jy-lh-normal: 1.5;
+  --jy-space-1: 4px;
+  --jy-space-2: 8px;
+  --jy-space-3: 12px;
+  --jy-space-4: 16px;
+  --jy-space-5: 20px;
+  --jy-space-6: 24px;
+  --jy-space-8: 32px;
+  --jy-h-control-sm: 28px;
+  --jy-h-control-md: 32px;
+  --jy-h-control-lg: 36px;
+  --jy-icon-sm: 14px;
+  --jy-icon-md: 16px;
+  --jy-icon-lg: 20px;
+  --jy-z-base: 0;
+  --jy-z-sticky: 30;
+  --jy-z-dropdown: 40;
+  --jy-z-overlay: 50;
+  --jy-z-dialog: 60;
+  --jy-z-toast: 70;
+  --jy-w-nav: 224px;
+  --jy-w-nav-collapsed: 64px;
+  --jy-w-context: 300px;  /* UI-01: workbench context panel (280-320px range) */
+  --jy-content-max: 1200px;
+  --jy-switch-knob-x: 18px;       /* Switch knob travel, component geometry */
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Brand stays recognizable but softened for dark surfaces */
+  --jy-brand-50:  #1b2044;
+  --jy-brand-100: #232a5c;
+  --jy-brand-300: #6c78d8;
+  --jy-brand-500: #8b95f0;
+  --jy-brand-600: #a3acf5;
+  --jy-brand-700: #c2c8fa;
+
+  /* Dark theme rebuilt as a full set — distinct elevation, not inverted light */
+  --jy-bg:            #14171d;
+  --jy-surface:       #1c2028;
+  --jy-surface-2:     #232833;
+  --jy-surface-3:     #2c323e;
+  --jy-overlay:       rgba(6, 8, 12, 0.62);
+  --jy-border:        #343b47;
+  --jy-border-strong: #4a5361;
+
+  --jy-text:          #e7eaf0;
+  --jy-text-secondary:#aeb6c3;
+  --jy-text-muted:    #949eac;  /* R1-01: was #7d8796 (4.49/4.06/3.54); now >=4.74 on all surfaces */
+  --jy-text-disabled: #5c6573;
+  --jy-text-on-brand: #0e1120;
+
+  --jy-focus-ring:    #8b95f0;
+  --jy-selected-bg:   var(--jy-brand-100);
+  --jy-selected-text: var(--jy-brand-700);
+  --jy-brand-strong:  var(--jy-brand-600);
+  --jy-brand-soft:    var(--jy-brand-50);
+
+  /* Semantic graphic colors (borders / icons / fills) */
+  --jy-success: #5bbf8a;
+  --jy-warning: #e0a94a;
+  --jy-danger:  #e06c5f;
+  --jy-info:    #63a8e5;
+  /* Semantic TEXT foregrounds — dark values already >=4.5 on all dark surfaces */
+  --jy-success-text: #5bbf8a;
+  --jy-warning-text: #e0a94a;
+  --jy-danger-text:  #e06c5f;
+  --jy-info-text:    #63a8e5;
+  --jy-danger-foreground: #0e1120; /* R1-01: dark danger button uses dark foreground (5.79:1) */
+
+  --jy-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.30);
+  --jy-shadow-2: 0 4px 12px rgba(0, 0, 0, 0.42);
+  --jy-shadow-3: 0 12px 32px rgba(0, 0, 0, 0.58);
+}
+
+/* Map semantic tokens into Tailwind v4 theme so utilities are token-driven. */
+@theme inline {
+  --color-jy-bg: var(--jy-bg);
+  --color-jy-surface: var(--jy-surface);
+  --color-jy-surface-2: var(--jy-surface-2);
+  --color-jy-surface-3: var(--jy-surface-3);
+  --color-jy-border: var(--jy-border);
+  --color-jy-border-strong: var(--jy-border-strong);
+  --color-jy-text: var(--jy-text);
+  --color-jy-text-secondary: var(--jy-text-secondary);
+  --color-jy-text-muted: var(--jy-text-muted);
+  --color-jy-text-disabled: var(--jy-text-disabled);
+  --color-jy-text-on-brand: var(--jy-text-on-brand);
+  --color-jy-focus-ring: var(--jy-focus-ring);  /* R1-02: enables ring-jy-focus-ring utility for peer-focus-visible */
+  --color-jy-brand: var(--jy-brand-500);
+  --color-jy-brand-strong: var(--jy-brand-600);
+  --color-jy-brand-soft: var(--jy-brand-50);
+  --color-jy-success: var(--jy-success);          /* graphic: border / icon / fill */
+  --color-jy-warning: var(--jy-warning);
+  --color-jy-danger: var(--jy-danger);
+  --color-jy-info: var(--jy-info);
+  /* R1-01: text foreground variants — use these for any text on surfaces */
+  --color-jy-success-text: var(--jy-success-text);
+  --color-jy-warning-text: var(--jy-warning-text);
+  --color-jy-danger-text: var(--jy-danger-text);
+  --color-jy-info-text: var(--jy-info-text);
+  --color-jy-danger-foreground: var(--jy-danger-foreground);
+
+  --font-jy-sans: var(--jy-font-sans);
+  --font-jy-mono: var(--jy-font-mono);
+
+  --radius-jy-sm: var(--jy-radius-sm);
+  --radius-jy-md: var(--jy-radius-md);
+  --radius-jy-lg: var(--jy-radius-lg);
+  --radius-jy-pill: var(--jy-radius-pill);
+
+  --shadow-jy-1: var(--jy-shadow-1);
+  --shadow-jy-2: var(--jy-shadow-2);
+  --shadow-jy-3: var(--jy-shadow-3);
+
+  /* R1-04: scale tokens -> Tailwind utilities */
+  --text-jy-2xs: var(--jy-fs-2xs);
+  --text-jy-xs: var(--jy-fs-xs);
+  --text-jy-sm: var(--jy-fs-sm);
+  --text-jy-base: var(--jy-fs-base);
+  --text-jy-lg: var(--jy-fs-lg);
+  --text-jy-xl: var(--jy-fs-xl);
+  --text-jy-2xl: var(--jy-fs-2xl);
+  /* spacing/size/z tokens are consumed via explicit @utility rules below
+     (Tailwind @theme does not expose z-index or custom container namespaces). */
+}
+
+/* R1-04: explicit utilities for scale tokens that Tailwind @theme does not namespace.
+   Single source stays --jy-*; these utilities only reference them. */
+@utility z-jy-sticky   { z-index: var(--jy-z-sticky); }
+@utility z-jy-dropdown { z-index: var(--jy-z-dropdown); }
+@utility z-jy-overlay  { z-index: var(--jy-z-overlay); }
+@utility z-jy-dialog   { z-index: var(--jy-z-dialog); }
+@utility z-jy-toast    { z-index: var(--jy-z-toast); }
+@utility max-w-jy-content { max-width: var(--jy-content-max); }
+@utility left-jy-switch-on { left: var(--jy-switch-knob-x); }
+
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body, #root { height: 100%; }
+  body {
+    margin: 0;
+    font-family: var(--jy-font-sans);
+    font-size: var(--jy-fs-base);      /* R1-04: token-driven */
+    line-height: var(--jy-lh-normal);  /* R1-04: token-driven */
+    color: var(--jy-text);
+    background: var(--jy-bg);
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--jy-focus-ring);
+    outline-offset: 2px;
+  }
+  /* tabular numerals for counts / metrics */
+  .jy-num { font-variant-numeric: tabular-nums; font-family: var(--jy-font-mono); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
