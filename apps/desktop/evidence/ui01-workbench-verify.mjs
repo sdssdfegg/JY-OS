@@ -165,7 +165,9 @@ const env = { ...process.env }; delete env.ELECTRON_RUN_AS_NODE; delete env.NODE
   } catch (e) { rec('ERROR','脚本执行','无异常',String(e),'FAIL'); }
   finally {
     killOwn(electron.pid); killOwn(vite.pid);
-    if (createdFlag) { try { unlinkSync(FLAG); } catch {} } else if (priorFlag !== null) { try { writeFileSync(FLAG, priorFlag); } catch {} }
+    // Only remove the flag this script created. A pre-existing CDP.flag is never
+    // overwritten, rewritten, or deleted (read-only at startup).
+    if (createdFlag) { try { unlinkSync(FLAG); } catch {} }
     const tally = results.reduce((a,r)=>(a[r]=(a[r]||0)+1,a),{});
     appendFileSync(OUT, JSON.stringify({id:'SUITE_RESULT',...tally,timestamp:new Date().toISOString()})+'\n');
     console.log('SUITE_RESULT '+JSON.stringify(tally));

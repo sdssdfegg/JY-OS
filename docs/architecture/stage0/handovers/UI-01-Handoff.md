@@ -61,7 +61,7 @@ evidence/                                # 验证脚本、日志、9 张截图
 | `pnpm build` | **脚本不存在**（exit 1，如实记录；Forge package 内含完整 Vite build） |
 | `pnpm package` | exit 0（产物 `out-ui01/JYOS-Desktop-win32-x64/JYOS-Desktop.exe`，app.asar 60.6 MB） |
 | `node evidence/app00-dev-verify.mjs` | exit 0，PASS 10 / FAIL 0 |
-| `node evidence/ui01-workbench-verify.mjs` | exit 0，PASS 16 / FAIL 0 |
+| `node evidence/ui01-workbench-verify.mjs` | exit 0，PASS 26 / FAIL 0 |
 
 标准 Forge `pnpm start` 在当前非 TTY 环境仍未自动启动 renderer dev server（APP-00 已知症状）；验证采用任务书允许的显式 Vite server + Electron 备用路径，**未伪装成 pnpm start 通过**。
 
@@ -89,11 +89,13 @@ evidence/                                # 验证脚本、日志、9 张截图
 
 ## 9. Git 记录
 
-- 基线 main `44127a3`；功能分支 `feat/ui-01-workbench-shell`。
-- 实现提交 `5a1ab67`（feat(ui-01): 在 apps/desktop 落地正式桌面工作台外壳并迁移 UI-00 设计系统）。
-- 已推送 `origin/feat/ui-01-workbench-shell`（新分支，exit 0）；本地与远程 `main` 均保持 `44127a3`，未推送 main。
-- 最终 HEAD `5a1ab67`（若后续有文档同步提交以最终回复为准）；`git status --porcelain` 为空（构建产物 .vite/ 与 out-ui01/ 被 .gitignore 忽略）。
-- 推送 `origin/feat/ui-01-workbench-shell`，不推 main，不合并。
+- 基线 `main` = `44127a3ae7f25307af3844c178a6c0063eb3f68a`；功能分支 `feat/ui-01-workbench-shell`（从该基线创建，未新建其他分支）。
+- **实现提交**：`5a1ab67`（feat(ui-01): 在 apps/desktop 落地正式桌面工作台外壳并迁移 UI-00 设计系统）。
+- **后续提交**：`2601e1a`（回填提交与推送记录）、`b022591`（四项验收修正：面包屑动态分组、键盘焦点验证、APP-00 CDP flag 处理、Handoff 数量）。
+- **最终 HEAD**：<本轮文档与脚本修正提交，以最终回复与 `git rev-parse HEAD` 为准>。
+- 当前功能分支**领先 `main` 4 个提交**（实现提交 + 3 个后续提交；以最终 `git rev-list --count main..HEAD` 为准）。
+- `main` 与 `origin/main` 均保持 `44127a3`，**未被修改、未推送、未合并**；仅推送 `origin/feat/ui-01-workbench-shell`。
+- 最终 `git status --porcelain` 为空（构建产物 `.vite/` 与 `out-ui01/` 未纳入提交）。
 
 ## 10. 未验证项 / 风险 / 未完成
 
