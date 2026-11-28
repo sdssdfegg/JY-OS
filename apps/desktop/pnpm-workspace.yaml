@@ -1,0 +1,12 @@
+# APP-00 standalone project — pnpm 12 settings, same as WP-01 verified baseline.
+# Forge 8 requires node-linker=hoisted; pnpm 12 reads this from workspace config.
+onlyBuiltDependencies:
+  - electron
+
+nodeLinker: hoisted
+
+hoistPattern:
+  - '*'
+
+publicHoistPattern:
+  - '*'
