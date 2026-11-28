@@ -92,8 +92,8 @@ evidence/                                # 验证脚本、日志、9 张截图
 - 基线 `main` = `44127a3ae7f25307af3844c178a6c0063eb3f68a`；功能分支 `feat/ui-01-workbench-shell`（从该基线创建，未新建其他分支）。
 - **实现提交**：`5a1ab67`（feat(ui-01): 在 apps/desktop 落地正式桌面工作台外壳并迁移 UI-00 设计系统）。
 - **后续提交**：`2601e1a`（回填提交与推送记录）、`b022591`（四项验收修正：面包屑动态分组、键盘焦点验证、APP-00 CDP flag 处理、Handoff 数量）。
-- **最终 HEAD**：<本轮文档与脚本修正提交，以最终回复与 `git rev-parse HEAD` 为准>。
-- 当前功能分支**领先 `main` 4 个提交**（实现提交 + 3 个后续提交；以最终 `git rev-list --count main..HEAD` 为准）。
+- **最终 HEAD**：以交付后 `git rev-parse HEAD` 实测为准；本轮文档与脚本修正提交为 `a6e7d77c2633c3d804e8562fd8a2635a662ca5b4`（之后可能有仅回填 HEAD 的文档同步提交）。
+- 当前功能分支**领先 `main` 5 个提交**（实现提交 `5a1ab67` + 后续 `2601e1a`、`b022591`、`a6e7d77` 及最终 HEAD 同步提交；以最终 `git rev-list --count main..HEAD` 为准）。
 - `main` 与 `origin/main` 均保持 `44127a3`，**未被修改、未推送、未合并**；仅推送 `origin/feat/ui-01-workbench-shell`。
 - 最终 `git status --porcelain` 为空（构建产物 `.vite/` 与 `out-ui01/` 未纳入提交）。
 
