@@ -34,6 +34,14 @@ function mk(ws) {
   return (method, params = {}) => new Promise((res, rej) => { const id = ++seq; pending.set(id, { res, rej }); ws.send(JSON.stringify({ id, method, params })); });
 }
 async function ev(cdp, expression) { const r = await cdp('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }); return r.result?.value; }
+/** One native Tab via CDP (paired keyDown/keyUp) — never DOM dispatchEvent. */
+async function tapTab(cdp, shift = false) {
+  const modifiers = shift ? 8 : 0;
+  const base = { key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9 };
+  await cdp('Input.dispatchKeyEvent', { type: 'keyDown', ...base, ...(modifiers ? { modifiers } : {}) });
+  await cdp('Input.dispatchKeyEvent', { type: 'keyUp', ...base, ...(modifiers ? { modifiers } : {}) });
+  await sleep(80);
+}
 async function waitPage(t = 40000) { const t0 = Date.now(); while (Date.now() - t0 < t) { try { const l = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json(); const p = l.find(x => x.type === 'page' && x.url && !x.url.startsWith('about:blank')); if (p) return p; } catch {} await sleep(400); } return null; }
 function killOwn(pid) { if (!pid) return; try { execSync(`taskkill /F /PID ${pid} /T`, { stdio: 'ignore' }); } catch {} }
 
@@ -98,6 +106,45 @@ const env = { ...process.env }; delete env.ELECTRON_RUN_AS_NODE; delete env.NODE
     // 8) focus / overflow / icon labels
     const a11y = await ev(cdp, `({unlabeled:[...document.querySelectorAll('button')].filter(b=>!b.textContent.trim()&&!b.getAttribute('aria-label')).length,overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth})`);
     rec('U10-a11y-layout', '可访问名称与横向溢出', '无未命名按钮/无横向滚动', a11y, a11y.unlabeled === 0 && a11y.overflow === false ? 'PASS' : 'FAIL');
+
+    // 9) breadcrumb group resolved dynamically from NAV_GROUPS (4 representative pages)
+    const breadcrumbCases = [
+      ['workbench', '工作台', '工作区'],
+      ['agent', 'Agent', '智能与扩展'],
+      ['assets', '资产库', '资源'],
+      ['settings', '设置', '系统']
+    ];
+    let bcPass = 0;
+    for (const [id, title, expectedGroup] of breadcrumbCases) {
+      const r = await ev(cdp, `(async()=>{document.querySelector('[data-testid="nav-${id}"]')?.click();await new Promise(r=>setTimeout(r,220));return {title:document.querySelector('[data-testid="page-title"]')?.textContent,group:document.querySelector('[data-testid="breadcrumb-group"]')?.textContent}})()`);
+      const ok = r.title === title && r.group === expectedGroup;
+      if (ok) bcPass++;
+      rec('U11-breadcrumb-'+id, `导航到"${title}"检查面包屑分组`, `分组=${expectedGroup}`, r, ok ? 'PASS' : 'FAIL');
+    }
+    rec('U11-breadcrumb-summary', '面包屑分组汇总', '4/4 正确', { pass: bcPass, total: breadcrumbCases.length }, bcPass === breadcrumbCases.length ? 'PASS' : 'FAIL');
+
+    // 10) keyboard focus: native Tab through sidebar / toolbar / entry cards, visible indicator
+    // Return to workbench and reset focus to document start.
+    await ev(cdp, `(async()=>{document.querySelector('[data-testid="nav-workbench"]')?.click();document.body.focus();await new Promise(r=>setTimeout(r,250))})()`);
+    const focusSamples = [];
+    const maxTabs = 40;
+    for (let i = 0; i < maxTabs; i++) {
+      await tapTab(cdp);
+      const s = await ev(cdp, `(()=>{const a=document.activeElement;if(!a||a===document.body)return {tag:a?.tagName||'none'};const cs=getComputedStyle(a);return {tag:a.tagName,text:(a.textContent||'').trim().slice(0,16),testid:a.getAttribute('data-testid')||'',label:a.getAttribute('aria-label')||'',visible:a.matches(':focus-visible'),outline:cs.outlineStyle!=='none'&&parseFloat(cs.outlineWidth)>0,ring:cs.boxShadow&&cs.boxShadow!=='none'}})()`);
+      focusSamples.push(s);
+      if (s.testid === 'context-toggle' && focusSamples.some(x => x.testid && x.testid.startsWith('entry-'))) break;
+    }
+    const has = (pred) => focusSamples.some(pred);
+    const navFocus = has(s => s.testid && s.testid.startsWith('nav-') && s.visible);
+    const toolbarFocus = has(s => s.testid === 'theme-toggle' && s.visible) && has(s => s.testid === 'context-toggle' && s.visible);
+    const entryFocus = has(s => s.testid && s.testid.startsWith('entry-') && s.visible);
+    const visibleIndicator = focusSamples.filter(s => s.visible).length > 0 && has(s => s.visible && (s.outline || s.ring));
+    const noLoss = focusSamples.filter(s => s.tag !== 'none').length === focusSamples.length;
+    rec('U12-keyboard-nav', '原生 Tab 到达导航按钮', '导航项可聚焦且 :focus-visible', { navFocus, samples: focusSamples.filter(s => s.testid && s.testid.startsWith('nav-')).slice(0,3) }, navFocus ? 'PASS' : 'FAIL');
+    rec('U13-keyboard-toolbar', '原生 Tab 到达顶部主题/上下文按钮', '两个图标按钮可聚焦', { toolbarFocus, samples: focusSamples.filter(s => s.testid === 'theme-toggle' || s.testid === 'context-toggle') }, toolbarFocus ? 'PASS' : 'FAIL');
+    rec('U14-keyboard-entry', '原生 Tab 到达工作台入口卡片', '入口卡片可聚焦且 :focus-visible', { entryFocus, samples: focusSamples.filter(s => s.testid && s.testid.startsWith('entry-')).slice(0,3) }, entryFocus ? 'PASS' : 'FAIL');
+    rec('U15-keyboard-visible', '焦点可见指示', '焦点元素有 outline 或 ring', { visibleIndicator, focusedCount: focusSamples.filter(s => s.visible).length }, visibleIndicator ? 'PASS' : 'FAIL');
+    rec('U16-keyboard-no-loss', '键盘焦点链连续', 'Tab 序列中无焦点丢失到 body', { noLoss, total: focusSamples.length, lost: focusSamples.filter(s => s.tag === 'none').length }, noLoss ? 'PASS' : 'FAIL');
 
     // 9) six screenshots: 3 sizes x light/dark
     const currentDark = await ev(cdp, `document.documentElement.classList.contains('dark')`);

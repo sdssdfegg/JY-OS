@@ -19,7 +19,7 @@ export function Toolbar({ title, groupLabel, theme, onToggleTheme, contextOpen, 
       <div className="min-w-0 flex-1">
         <nav aria-label="面包屑" className="flex items-center gap-1.5 text-jy-2xs text-jy-text-muted">
           <span>{BREADCRUMB_ROOT}</span>
-          {groupLabel && <><span aria-hidden>/</span><span>{groupLabel}</span></>}
+          {groupLabel && <><span aria-hidden>/</span><span data-testid="breadcrumb-group">{groupLabel}</span></>}
           <span aria-hidden>/</span>
         </nav>
         <h1 data-testid="page-title" className="truncate text-sm font-semibold text-jy-text">{title}</h1>

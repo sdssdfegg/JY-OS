@@ -15,7 +15,8 @@ const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const PROJ = resolve(SCRIPT_DIR, '..');
 const EVID = join(PROJ, 'evidence');
 const OUT = join(EVID, 'app00-dev-verify.jsonl');
-const PORT = 9344, VPORT = 5188;
+const VPORT = 5188;
+let PORT = 9344; // default; overridden below by an existing CDP.flag's valid port
 const NODE_EXE = process.execPath; // current Node executable, no hard-coded path
 const VITE_BIN = resolve(PROJ, 'node_modules/vite/bin/vite.js');
 const ELECTRON_EXE = resolve(PROJ, 'node_modules/electron/dist/electron.exe');
@@ -65,11 +66,17 @@ function killOwn(pid) {
   try { execSync(`taskkill /F /PID ${pid} /T`, { stdio: 'ignore' }); } catch {}
 }
 
-// CDP flag: never overwrite an existing user file; clean up only our own.
+// CDP flag: if one already exists, READ its valid port and never write/delete that file.
+// Only create (and later remove) a flag when none existed.
 const flagExisted = existsSync(FLAG);
-const priorFlag = flagExisted ? readFileSync(FLAG, 'utf8') : null;
 const createdFlag = !flagExisted;
-if (!flagExisted) writeFileSync(FLAG, String(PORT));
+if (flagExisted) {
+  const existing = String(readFileSync(FLAG, 'utf8')).trim();
+  if (/^\d+$/.test(existing)) PORT = Number(existing);
+  // existing file is left completely untouched here and in finally.
+} else {
+  writeFileSync(FLAG, String(PORT));
+}
 
 const env = { ...process.env }; delete env.ELECTRON_RUN_AS_NODE; delete env.NODE_OPTIONS;
 
@@ -135,8 +142,7 @@ const env = { ...process.env }; delete env.ELECTRON_RUN_AS_NODE; delete env.NODE
     // Only kill PIDs we spawned; never taskkill by image name.
     killOwn(electron.pid); killOwn(vite.pid);
     // Clean up only the flag we created; restore nothing if user had one.
-    if (createdFlag) { try { unlinkSync(FLAG); } catch {} }
-    else if (priorFlag !== null) { try { writeFileSync(FLAG, priorFlag); } catch {} }
+    if (createdFlag) { try { unlinkSync(FLAG); } catch {} } // only remove our own flag; never touch a pre-existing one
     const tally = results.reduce((a, r) => (a[r] = (a[r] || 0) + 1, a), {});
     const summary = { ...tally, devStdoutHasMount: stdout.includes('RENDERER_MOUNTED'), devStdoutHasPing: stdout.includes('PING_RESULT'), flagPreExisting: flagExisted };
     appendFileSync(OUT, JSON.stringify({ id: 'SUITE_RESULT', ...summary, timestamp: new Date().toISOString() }) + '\n');

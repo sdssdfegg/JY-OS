@@ -4,11 +4,11 @@
 - 基线：`44127a3ae7f25307af3844c178a6c0063eb3f68a`（main）
 - 执行日期：2026-11-28
 - 功能分支：`feat/ui-01-workbench-shell`
-- **结论：正式工作台已落地并通过真实 Electron 交互验证（UI-01 16/16 PASS、APP-00 回归 10/10 PASS）；Forge package 成功。** 打包产物运行仍为 NOT VERIFIED（当前环境限制，与已验收 WP-01 同症状），未伪造 PASS。等待负责人验收。
+- **结论：正式工作台已落地并通过真实 Electron 交互验证（UI-01 26/26 PASS、APP-00 回归 10/10 PASS）；Forge package 成功。** 打包产物运行仍为 NOT VERIFIED（当前环境限制，与已验收 WP-01 同症状），未伪造 PASS。等待负责人验收。
 
 ## 1. 实际实现内容
 
-- 左侧主导航：四组（工作区 / 创作工具 / 智能与扩展 / 资源）+ 底部设置；9 个导航项，图标统一 lucide-react；支持折叠/展开（224px ↔ 64px），折叠图标有 aria-label 与 Tooltip；点击切换页面并更新选中态。
+- 左侧主导航：四组（工作区 / 创作工具 / 智能与扩展 / 资源）+ 底部设置，**共 11 项**：工作台 1、创作工具 5（AI 画布/图像生成/视频生成/AI 换装/详情页创作）、智能与扩展 3（Agent/Skills/MCP）、资源 1（资产库）、设置 1。图标统一 lucide-react；支持折叠/展开（224px ↔ 64px），折叠图标有 aria-label 与 Tooltip；点击切换页面并更新选中态。面包屑分组从 `NAV_GROUPS` 动态查找（设置归入"系统"），非硬编码。
 - 顶部工具栏：页面标题 + 面包屑、主题切换、右侧面板显隐；高度 56px。
 - 中央工作台首页：欢迎区、创作工具入口（5）、智能能力入口（3）、真实空状态"还没有工作区"；所有未接入入口带"规划中"标记。
 - 占位页：所有未实现模块进入明确标注"该模块尚未接入，后续阶段开放。"的页面。
@@ -65,11 +65,17 @@ evidence/                                # 验证脚本、日志、9 张截图
 
 标准 Forge `pnpm start` 在当前非 TTY 环境仍未自动启动 renderer dev server（APP-00 已知症状）；验证采用任务书允许的显式 Vite server + Electron 备用路径，**未伪装成 pnpm start 通过**。
 
-## 6. 真实 Electron 交互验证（`evidence/ui01-workbench-verify.jsonl`，16/16 PASS）
+## 6. 真实 Electron 交互验证（`evidence/ui01-workbench-verify.jsonl`，26/26 PASS）
 
 工作台首屏（8 入口 + 真实空状态）、导航到占位页（标题同步/选中态/占位文案）、返回工作台、入口卡片跳转占位页、折叠（224→64）/展开（224）、上下文面板显隐、主题切换与刷新持久化、无未命名按钮、无横向溢出、APP-00 Ping 回归。
 
+**验收修正补充验证（26 项中新增 10 项）**：
+- 面包屑分组从 `NAV_GROUPS` 动态查找（不再按 id 三元硬编码）：工作台→工作区、Agent→智能与扩展、资产库→资源、设置→系统，4/4 PASS（U11）。
+- 真实 Electron 原生 Tab 键盘焦点验证（CDP `Input.dispatchKeyEvent`，非 CSS 静态检查）：导航按钮、顶部主题/上下文图标按钮、工作台入口卡片均获得焦点且 `:focus-visible` 为真；36 个焦点样本全部有可见指示（outline 或 ring）、0 次焦点丢失到 body（U12–U16）。
+
 六张真实 Electron 截图（`evidence/ui01-workbench-*.png`）：1920×1080 Light/Dark、1366×768 Light/Dark、1280×720 Light/Dark，每张记录分辨率、主题、采集方式（CDP Page.captureScreenshot on real Electron window）与 Git HEAD。
+
+`evidence/app00-dev-verify.jsonl` 10/10 PASS：脚本 CDP.flag 处理已修正——已有 flag 时读取其有效端口连接、不覆盖不删除（实测运行前后 flag 内容均为 `9344`）；无 flag 时创建自己的并在结束时只删除自己的；无 `taskkill /IM`，仅终止自身启动的 PID。
 
 ## 7. 治理文档
 

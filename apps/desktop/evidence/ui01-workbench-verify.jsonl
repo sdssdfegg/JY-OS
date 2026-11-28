@@ -1,17 +1,27 @@
-{"id":"U1-workbench","action":"工作台首屏","expected":"工作台存在/标题=工作台/入口卡片/真实空状态","actual":{"wb":true,"title":"工作台","entries":8,"empty":true},"result":"PASS","iso":"2026-11-28T15:16:36.646Z"}
-{"id":"U2-navigate-placeholder","action":"点击\"图像生成\"导航","expected":"标题同步/占位说明/选中态","actual":{"title":"图像生成","ph":"该模块尚未接入，后续阶段开放。","active":"page"},"result":"PASS","iso":"2026-11-28T15:16:36.954Z"}
-{"id":"U3-back","action":"点击\"工作台\"导航","expected":"返回工作台","actual":{"title":"工作台"},"result":"PASS","iso":"2026-11-28T15:16:37.260Z"}
-{"id":"U4-entry-to-placeholder","action":"点击工作台\"视频生成\"入口","expected":"进入对应占位页","actual":{"title":"视频生成","ph":true},"result":"PASS","iso":"2026-11-28T15:16:37.563Z"}
-{"id":"U5-collapse","action":"折叠/展开左侧导航","expected":"宽度从~224→~64后再展开","actual":{"before":224,"after":64,"label":"展开导航"},"result":"PASS","iso":"2026-11-28T15:16:38.170Z"}
-{"id":"U6-expand","action":"展开导航","expected":"宽度恢复","actual":{"width":224},"result":"PASS","iso":"2026-11-28T15:16:38.524Z"}
-{"id":"U7-context-toggle","action":"右侧面板显示/隐藏","expected":"可隐藏并恢复","actual":{"before":true,"hidden":true,"back":true},"result":"PASS","iso":"2026-11-28T15:16:39.030Z"}
-{"id":"U8-theme-toggle","action":"浅色/深色主题切换","expected":"class 切换且 localStorage 保存","actual":{"before":false,"after":true,"stored":"dark"},"result":"PASS","iso":"2026-11-28T15:16:39.283Z"}
-{"id":"U9-theme-persist","action":"刷新后主题偏好保留","expected":"dark 状态与刷新前一致","actual":{"dark":true,"expected":true},"result":"PASS","iso":"2026-11-28T15:16:40.792Z"}
-{"id":"U10-a11y-layout","action":"可访问名称与横向溢出","expected":"无未命名按钮/无横向滚动","actual":{"unlabeled":0,"overflow":false},"result":"PASS","iso":"2026-11-28T15:16:40.795Z"}
-{"id":"SHOT-ui01-workbench-1920x1080-light","action":"真实 Electron 工作台截图","expected":"PNG 已保存","actual":{"w":1920,"h":1080,"theme":"light","bytes":91909},"result":"PASS","iso":"2026-11-28T15:16:41.379Z"}
-{"id":"SHOT-ui01-workbench-1920x1080-dark","action":"真实 Electron 工作台截图","expected":"PNG 已保存","actual":{"w":1920,"h":1080,"theme":"dark","bytes":92010},"result":"PASS","iso":"2026-11-28T15:16:41.949Z"}
-{"id":"SHOT-ui01-workbench-1366x768-light","action":"真实 Electron 工作台截图","expected":"PNG 已保存","actual":{"w":1366,"h":768,"theme":"light","bytes":82012},"result":"PASS","iso":"2026-11-28T15:16:42.520Z"}
-{"id":"SHOT-ui01-workbench-1366x768-dark","action":"真实 Electron 工作台截图","expected":"PNG 已保存","actual":{"w":1366,"h":768,"theme":"dark","bytes":81851},"result":"PASS","iso":"2026-11-28T15:16:43.084Z"}
-{"id":"SHOT-ui01-workbench-1280x720-light","action":"真实 Electron 工作台截图","expected":"PNG 已保存","actual":{"w":1280,"h":720,"theme":"light","bytes":78523},"result":"PASS","iso":"2026-11-28T15:16:43.651Z"}
-{"id":"SHOT-ui01-workbench-1280x720-dark","action":"真实 Electron 工作台截图","expected":"PNG 已保存","actual":{"w":1280,"h":720,"theme":"dark","bytes":78427},"result":"PASS","iso":"2026-11-28T15:16:44.221Z"}
-{"id":"SUITE_RESULT","PASS":16,"timestamp":"2026-11-28T15:16:44.812Z"}
+{"id":"U1-workbench","action":"工作台首屏","expected":"工作台存在/标题=工作台/入口卡片/真实空状态","actual":{"wb":true,"title":"工作台","entries":8,"empty":true},"result":"PASS","iso":"2026-11-28T17:23:21.908Z"}
+{"id":"U2-navigate-placeholder","action":"点击\"图像生成\"导航","expected":"标题同步/占位说明/选中态","actual":{"title":"图像生成","ph":"该模块尚未接入，后续阶段开放。","active":"page"},"result":"PASS","iso":"2026-11-28T17:23:22.214Z"}
+{"id":"U3-back","action":"点击\"工作台\"导航","expected":"返回工作台","actual":{"title":"工作台"},"result":"PASS","iso":"2026-11-28T17:23:22.518Z"}
+{"id":"U4-entry-to-placeholder","action":"点击工作台\"视频生成\"入口","expected":"进入对应占位页","actual":{"title":"视频生成","ph":true},"result":"PASS","iso":"2026-11-28T17:23:22.821Z"}
+{"id":"U5-collapse","action":"折叠/展开左侧导航","expected":"宽度从~224→~64后再展开","actual":{"before":224,"after":64,"label":"展开导航"},"result":"PASS","iso":"2026-11-28T17:23:23.427Z"}
+{"id":"U6-expand","action":"展开导航","expected":"宽度恢复","actual":{"width":224},"result":"PASS","iso":"2026-11-28T17:23:23.782Z"}
+{"id":"U7-context-toggle","action":"右侧面板显示/隐藏","expected":"可隐藏并恢复","actual":{"before":true,"hidden":true,"back":true},"result":"PASS","iso":"2026-11-28T17:23:24.288Z"}
+{"id":"U8-theme-toggle","action":"浅色/深色主题切换","expected":"class 切换且 localStorage 保存","actual":{"before":true,"after":false,"stored":"light"},"result":"PASS","iso":"2026-11-28T17:23:24.542Z"}
+{"id":"U9-theme-persist","action":"刷新后主题偏好保留","expected":"dark 状态与刷新前一致","actual":{"dark":false,"expected":false},"result":"PASS","iso":"2026-11-28T17:23:26.051Z"}
+{"id":"U10-a11y-layout","action":"可访问名称与横向溢出","expected":"无未命名按钮/无横向滚动","actual":{"unlabeled":0,"overflow":false},"result":"PASS","iso":"2026-11-28T17:23:26.053Z"}
+{"id":"U11-breadcrumb-workbench","action":"导航到\"工作台\"检查面包屑分组","expected":"分组=工作区","actual":{"title":"工作台","group":"工作区"},"result":"PASS","iso":"2026-11-28T17:23:26.277Z"}
+{"id":"U11-breadcrumb-agent","action":"导航到\"Agent\"检查面包屑分组","expected":"分组=智能与扩展","actual":{"title":"Agent","group":"智能与扩展"},"result":"PASS","iso":"2026-11-28T17:23:26.501Z"}
+{"id":"U11-breadcrumb-assets","action":"导航到\"资产库\"检查面包屑分组","expected":"分组=资源","actual":{"title":"资产库","group":"资源"},"result":"PASS","iso":"2026-11-28T17:23:26.725Z"}
+{"id":"U11-breadcrumb-settings","action":"导航到\"设置\"检查面包屑分组","expected":"分组=系统","actual":{"title":"设置","group":"系统"},"result":"PASS","iso":"2026-11-28T17:23:26.947Z"}
+{"id":"U11-breadcrumb-summary","action":"面包屑分组汇总","expected":"4/4 正确","actual":{"pass":4,"total":4},"result":"PASS","iso":"2026-11-28T17:23:26.949Z"}
+{"id":"U12-keyboard-nav","action":"原生 Tab 到达导航按钮","expected":"导航项可聚焦且 :focus-visible","actual":{"navFocus":true,"samples":[{"tag":"BUTTON","text":"工作台","testid":"nav-workbench","label":"","visible":true,"outline":true,"ring":false},{"tag":"BUTTON","text":"AI 画布规划中","testid":"nav-canvas","label":"","visible":true,"outline":true,"ring":false},{"tag":"BUTTON","text":"图像生成规划中","testid":"nav-image","label":"","visible":true,"outline":true,"ring":false}]},"result":"PASS","iso":"2026-11-28T17:23:30.206Z"}
+{"id":"U13-keyboard-toolbar","action":"原生 Tab 到达顶部主题/上下文按钮","expected":"两个图标按钮可聚焦","actual":{"toolbarFocus":true,"samples":[{"tag":"BUTTON","text":"","testid":"theme-toggle","label":"切换到深色主题","visible":true,"outline":false,"ring":true},{"tag":"BUTTON","text":"","testid":"context-toggle","label":"隐藏上下文面板","visible":true,"outline":false,"ring":true},{"tag":"BUTTON","text":"","testid":"theme-toggle","label":"切换到深色主题","visible":true,"outline":false,"ring":true},{"tag":"BUTTON","text":"","testid":"context-toggle","label":"隐藏上下文面板","visible":true,"outline":false,"ring":true}]},"result":"PASS","iso":"2026-11-28T17:23:30.208Z"}
+{"id":"U14-keyboard-entry","action":"原生 Tab 到达工作台入口卡片","expected":"入口卡片可聚焦且 :focus-visible","actual":{"entryFocus":true,"samples":[{"tag":"BUTTON","text":"AI 画布规划中无限画布与节点式","testid":"entry-canvas","label":"","visible":true,"outline":false,"ring":true},{"tag":"BUTTON","text":"图像生成规划中文生图与图像编辑。","testid":"entry-image","label":"","visible":true,"outline":false,"ring":true},{"tag":"BUTTON","text":"视频生成规划中文生视频与视频编辑","testid":"entry-video","label":"","visible":true,"outline":false,"ring":true}]},"result":"PASS","iso":"2026-11-28T17:23:30.209Z"}
+{"id":"U15-keyboard-visible","action":"焦点可见指示","expected":"焦点元素有 outline 或 ring","actual":{"visibleIndicator":true,"focusedCount":36},"result":"PASS","iso":"2026-11-28T17:23:30.211Z"}
+{"id":"U16-keyboard-no-loss","action":"键盘焦点链连续","expected":"Tab 序列中无焦点丢失到 body","actual":{"noLoss":true,"total":36,"lost":0},"result":"PASS","iso":"2026-11-28T17:23:30.212Z"}
+{"id":"SHOT-ui01-workbench-1920x1080-light","action":"真实 Electron 工作台截图","expected":"PNG 已保存","actual":{"w":1920,"h":1080,"theme":"light","bytes":92305},"result":"PASS","iso":"2026-11-28T17:23:30.788Z"}
+{"id":"SHOT-ui01-workbench-1920x1080-dark","action":"真实 Electron 工作台截图","expected":"PNG 已保存","actual":{"w":1920,"h":1080,"theme":"dark","bytes":92415},"result":"PASS","iso":"2026-11-28T17:23:31.355Z"}
+{"id":"SHOT-ui01-workbench-1366x768-light","action":"真实 Electron 工作台截图","expected":"PNG 已保存","actual":{"w":1366,"h":768,"theme":"light","bytes":82438},"result":"PASS","iso":"2026-11-28T17:23:31.930Z"}
+{"id":"SHOT-ui01-workbench-1366x768-dark","action":"真实 Electron 工作台截图","expected":"PNG 已保存","actual":{"w":1366,"h":768,"theme":"dark","bytes":82293},"result":"PASS","iso":"2026-11-28T17:23:32.494Z"}
+{"id":"SHOT-ui01-workbench-1280x720-light","action":"真实 Electron 工作台截图","expected":"PNG 已保存","actual":{"w":1280,"h":720,"theme":"light","bytes":78929},"result":"PASS","iso":"2026-11-28T17:23:33.062Z"}
+{"id":"SHOT-ui01-workbench-1280x720-dark","action":"真实 Electron 工作台截图","expected":"PNG 已保存","actual":{"w":1280,"h":720,"theme":"dark","bytes":78855},"result":"PASS","iso":"2026-11-28T17:23:33.625Z"}
+{"id":"SUITE_RESULT","PASS":26,"timestamp":"2026-11-28T17:23:34.198Z"}

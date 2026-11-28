@@ -5,7 +5,7 @@ import { ContextPanel } from './components/shell/ContextPanel';
 import { WorkbenchPage } from './pages/WorkbenchPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 import { usePreferences } from './state/preferences';
-import { findNavItem } from './state/navigation';
+import { findNavItem, findGroupLabel } from './state/navigation';
 import type { NavItem } from './types/navigation';
 
 const INITIAL = 'workbench';
@@ -18,7 +18,8 @@ export function App() {
   React.useEffect(() => { applyTheme(theme); }, [applyTheme, theme]);
 
   const current = findNavItem(currentId);
-  const groupLabel = current?.id === 'workbench' ? '工作区' : current?.id === 'settings' ? '系统' : '创作工具';
+  // Breadcrumb group is resolved from NAV_GROUPS, never hardcoded per page id.
+  const groupLabel = findGroupLabel(currentId);
   const navigate = (id: string) => {
     if (!findNavItem(id)) return;
     setCurrentId(id);

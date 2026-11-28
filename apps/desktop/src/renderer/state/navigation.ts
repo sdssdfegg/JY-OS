@@ -50,4 +50,15 @@ export function findNavItem(id: string): NavItem | undefined {
   return ALL_ITEMS.find(i => i.id === id);
 }
 
+/** Settings lives in the sidebar footer, not in NAV_GROUPS, but still has a breadcrumb group. */
+export const SETTINGS_GROUP_LABEL = '系统';
+
+/** Resolve the breadcrumb group by searching NAV_GROUPS dynamically (no id hardcoding). */
+export function findGroupLabel(id: string): string | undefined {
+  const group = NAV_GROUPS.find(g => g.items.some(item => item.id === id));
+  if (group) return group.label;
+  if (id === SETTINGS_ITEM.id) return SETTINGS_GROUP_LABEL;
+  return undefined;
+}
+
 export const BREADCRUMB_ROOT = 'JY-OS';
