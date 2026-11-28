@@ -85,7 +85,7 @@ Node 24.22.3 / pnpm 12.23.0 / Electron 45.5.0 / Electron Forge 8.0.1 / @electron
 
 - 开工 HEAD `09ca9be…`；实现提交 `9a7ea9d2f27ef99efb01959a76fcaa81e007f79a`（`feat(app-00): 建立 apps/desktop 正式 Electron 应用骨架与最小 Ping IPC`）。
 - 提交前 `git diff --cached --stat` 已审查：20 个文件全部在 `apps/desktop/**`，无 WP-01/UI-00/根配置/无关文件。
-- 未 push 远程。最终 HEAD / status 见文末与最终回复（交付文档提交在其后）。
+- 未 push 远程。交付文档提交 `b2b51df1cbaba4b5c41ad3df3f650e74f8663611`（最终 HEAD，branch=main、`git status --porcelain` 为空、无 remote）。
 
 ## 10. 修改文件清单
 
