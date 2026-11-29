@@ -101,7 +101,7 @@ async function run() {
   log('正在启动 JY-OS 开发工作台…');
 
   forgeProcess = spawn(process.env.ComSpec || 'cmd.exe', [
-    '/d', '/s', '/c', 'pnpm start'
+    '/d', '/s', '/c', 'pnpm exec electron-forge start'
   ], {
     cwd: PROJECT_DIR,
     stdio: 'inherit',
