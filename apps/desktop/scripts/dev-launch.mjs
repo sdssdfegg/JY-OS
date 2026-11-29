@@ -1,105 +1,107 @@
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { access } from 'node:fs/promises';
 import { constants } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { setTimeout as delay } from 'node:timers/promises';
 
 const PROJECT_DIR = join(dirname(fileURLToPath(import.meta.url)), '..');
-const VITE_ENTRY = join(PROJECT_DIR, 'node_modules', 'vite', 'bin', 'vite.js');
-const ELECTRON_ENTRY = join(PROJECT_DIR, 'node_modules', 'electron', 'dist', 'electron.exe');
-const PORT = 5188;
-const DEV_SERVER_URL = `http://127.0.0.1:${PORT}/`;
-const STARTUP_TIMEOUT_MS = 30_000;
-
-let viteProcess;
-let electronProcess;
+const NODE_MINIMUM = [22, 12, 0];
+const PNPM_REQUIRED = '12.23.0';
+let forgeProcess;
 let shuttingDown = false;
 
 function log(message) {
   console.log(`[JY-OS Launcher] ${message}`);
 }
 
-async function requireFile(path, label) {
-  try {
-    await access(path, constants.R_OK);
-  } catch {
-    throw new Error(`${label}不存在：${path}\n请在项目根目录运行“启动 JY-OS.bat”，让启动器检查并安装依赖。`);
+function versionTuple(value) {
+  const match = String(value).match(/(\d+)\.(\d+)\.(\d+)/);
+  return match ? match.slice(1).map(Number) : null;
+}
+
+function atLeast(actual, minimum) {
+  for (let i = 0; i < minimum.length; i++) {
+    if (actual[i] > minimum[i]) return true;
+    if (actual[i] < minimum[i]) return false;
+  }
+  return true;
+}
+
+async function checkEnvironment() {
+  if (process.platform !== 'win32') {
+    throw new Error('此一键启动入口面向 Windows。');
+  }
+
+  const node = versionTuple(process.versions.node);
+  if (!node || !atLeast(node, NODE_MINIMUM)) {
+    throw new Error(`当前 Node.js 版本为 ${process.versions.node}。请安装 Node.js 22.12.0 或更高版本后重试。`);
+  }
+
+  const pnpm = spawnSync('pnpm.cmd', ['--version'], {
+    cwd: PROJECT_DIR,
+    encoding: 'utf8',
+    windowsHide: true,
+    shell: true
+  });
+  if (pnpm.error || pnpm.status !== 0) {
+    throw new Error('未检测到可用的 pnpm。请先安装并启用 Corepack，再重新打开终端。');
+  }
+  const actualPnpm = String(pnpm.stdout).trim();
+  if (actualPnpm !== PNPM_REQUIRED) {
+    throw new Error(`项目要求 pnpm ${PNPM_REQUIRED}，当前检测到 ${actualPnpm || '未知版本'}。请使用 Corepack 启用项目指定版本后重试。`);
+  }
+
+  const required = [
+    [join(PROJECT_DIR, 'node_modules', 'vite', 'bin', 'vite.js'), 'Vite 依赖'],
+    [join(PROJECT_DIR, 'node_modules', 'electron', 'dist', 'electron.exe'), 'Electron 依赖'],
+    [join(PROJECT_DIR, 'node_modules', '@electron-forge', 'cli'), 'Electron Forge 依赖']
+  ];
+
+  const missing = [];
+  for (const [path, label] of required) {
+    try {
+      await access(path, constants.R_OK);
+    } catch {
+      missing.push(label);
+    }
+  }
+
+  if (missing.length) {
+    log(`检测到依赖缺失：${missing.join('、')}，正在按锁文件安装依赖…`);
+    const install = spawnSync('pnpm.cmd', ['install', '--frozen-lockfile'], {
+      cwd: PROJECT_DIR,
+      stdio: 'inherit',
+      windowsHide: false,
+      shell: true
+    });
+    if (install.error || install.status !== 0) {
+      throw new Error('依赖安装失败。请检查网络和 pnpm 配置后重新启动。');
+    }
   }
 }
 
-function waitForExit(child) {
-  return new Promise((resolve, reject) => {
-    child.once('error', reject);
-    child.once('exit', (code, signal) => resolve({ code, signal }));
+function stopOwnedLauncherProcess() {
+  if (shuttingDown || !forgeProcess?.pid || forgeProcess.exitCode !== null) return;
+  shuttingDown = true;
+  log('正在停止本启动器启动的 Electron Forge 开发进程及其子进程…');
+
+  const killer = spawn('taskkill', ['/PID', String(forgeProcess.pid), '/T', '/F'], {
+    stdio: 'ignore',
+    windowsHide: true
+  });
+  killer.once('error', () => {
+    try { forgeProcess.kill(); } catch { /* process may already have exited */ }
   });
 }
 
-/** Terminate only the process tree rooted at the child spawned by this launcher. */
-async function stopOwnedProcess(child, label) {
-  if (!child || child.exitCode !== null || child.signalCode !== null || !child.pid) return;
-
-  log(`正在关闭本启动器启动的${label}进程（PID ${child.pid}）…`);
-  if (process.platform === 'win32') {
-    await new Promise(resolve => {
-      const killer = spawn('taskkill', ['/PID', String(child.pid), '/T', '/F'], {
-        stdio: 'ignore',
-        windowsHide: true
-      });
-      killer.once('error', () => resolve());
-      killer.once('exit', () => resolve());
-    });
-  } else {
-    child.kill('SIGTERM');
-  }
-}
-
-async function stopVite() {
-  await stopOwnedProcess(viteProcess, 'Vite');
-}
-
-async function shutdown(exitCode = 0) {
-  if (shuttingDown) return;
-  shuttingDown = true;
-  await stopOwnedProcess(electronProcess, 'Electron');
-  await stopVite();
-  process.exitCode = exitCode;
-}
-
-async function waitForViteReady(child) {
-  const deadline = Date.now() + STARTUP_TIMEOUT_MS;
-  while (Date.now() < deadline) {
-    if (child.exitCode !== null || child.signalCode !== null) {
-      throw new Error(`Vite 提前退出（exitCode=${child.exitCode}, signal=${child.signalCode}）。端口 ${PORT} 可能已被占用；请关闭占用该端口的程序后重试。`);
-    }
-
-    try {
-      const response = await fetch(DEV_SERVER_URL);
-      if (response.ok) return;
-    } catch {
-      // Vite is still starting; retry until the fixed deadline.
-    }
-    await delay(300);
-  }
-
-  throw new Error(`等待 Vite 超时（${STARTUP_TIMEOUT_MS / 1000} 秒）。端口 ${PORT} 可能被占用，或依赖安装不完整。`);
-}
-
 async function run() {
-  if (process.platform !== 'win32') {
-    throw new Error('此一键启动入口面向 Windows。其他平台请在 apps/desktop 目录使用对应开发命令。');
-  }
+  await checkEnvironment();
 
-  await requireFile(VITE_ENTRY, 'Vite 启动文件');
-  await requireFile(ELECTRON_ENTRY, 'Electron 程序');
+  log('环境检查通过。交由 Electron Forge 管理 Main、Preload、Vite Renderer 与 Electron 的启动/退出生命周期。');
+  log('正在启动 JY-OS 开发工作台…');
 
-  log('正在启动本地界面服务…');
-  viteProcess = spawn(process.execPath, [
-    VITE_ENTRY,
-    '--config', 'vite.renderer.config.ts',
-    '--host', '127.0.0.1',
-    '--port', String(PORT),
-    '--strictPort'
+  forgeProcess = spawn(process.env.ComSpec || 'cmd.exe', [
+    '/d', '/s', '/c', 'pnpm start'
   ], {
     cwd: PROJECT_DIR,
     stdio: 'inherit',
@@ -107,51 +109,20 @@ async function run() {
     env: { ...process.env }
   });
 
-  viteProcess.once('error', error => {
-    log(`Vite 启动失败：${error.message}`);
+  const exitCode = await new Promise((resolve, reject) => {
+    forgeProcess.once('error', reject);
+    forgeProcess.once('exit', code => resolve(code ?? 1));
   });
-
-  await waitForViteReady(viteProcess);
-  log(`界面服务已就绪：${DEV_SERVER_URL}`);
-
-  const electronEnv = {
-    ...process.env,
-    MAIN_WINDOW_VITE_DEV_SERVER_URL: DEV_SERVER_URL,
-    MAIN_WINDOW_VITE_NAME: 'main_window'
-  };
-
-  log('正在启动 JY-OS 工作台…');
-  electronProcess = spawn(ELECTRON_ENTRY, ['.'], {
-    cwd: PROJECT_DIR,
-    stdio: 'inherit',
-    windowsHide: false,
-    env: electronEnv
-  });
-
-  const electronExit = waitForExit(electronProcess);
-  const viteExit = waitForExit(viteProcess).then(result => {
-    if (!shuttingDown) {
-      throw new Error(`Vite 服务意外退出（exitCode=${result.code}, signal=${result.signal}）。`);
-    }
-    return result;
-  });
-
-  const outcome = await Promise.race([electronExit, viteExit]);
-  if (outcome && 'code' in outcome) {
-    log(`JY-OS 已退出（exitCode=${outcome.code ?? 'null'}, signal=${outcome.signal ?? 'none'}）。`);
-    return outcome.code ?? 0;
-  }
-  return 0;
+  return exitCode;
 }
 
-process.once('SIGINT', () => { void shutdown(130); });
-process.once('SIGTERM', () => { void shutdown(143); });
+process.once('SIGINT', stopOwnedLauncherProcess);
+process.once('SIGTERM', stopOwnedLauncherProcess);
 
 try {
-  const exitCode = await run();
-  await stopVite();
-  process.exitCode = exitCode;
+  process.exitCode = await run();
+  log('JY-OS 开发进程已结束。');
 } catch (error) {
   log(error instanceof Error ? error.message : String(error));
-  await shutdown(1);
+  process.exitCode = 1;
 }
