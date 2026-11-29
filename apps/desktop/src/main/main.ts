@@ -88,7 +88,7 @@ function isTrustedSender(event: Electron.IpcMainInvokeEvent): boolean {
 function installCsp(): void {
   const isDev = !app.isPackaged;
   const devOrigin = (() => {
-    try { return new URL(process.env['MAIN_WINDOW_VITE_DEV_SERVER_URL'] || '').origin; }
+    try { return new URL(MAIN_WINDOW_VITE_DEV_SERVER_URL || '').origin; }
     catch { return 'http://127.0.0.1:5188'; }
   })();
   const devWs = devOrigin.replace(/^http/, 'ws');
@@ -145,9 +145,9 @@ function createWindow(): void {
     log('DID_FINISH_LOAD', { elapsed_ms: Date.now() - START_TS });
   });
 
-  const devUrl = process.env['MAIN_WINDOW_VITE_DEV_SERVER_URL'];
+  const devUrl = MAIN_WINDOW_VITE_DEV_SERVER_URL;
   const rendererHtml = app.isPackaged
-    ? path.join(__dirname, `../renderer/${process.env['MAIN_WINDOW_VITE_NAME'] ?? 'main_window'}/index.html`)
+    ? path.join(__dirname, `../renderer/${MAIN_WINDOW_VITE_NAME}/index.html`)
     : path.join(app.getAppPath(), 'index.html');
   if (devUrl) {
     void mainWindow.loadURL(devUrl);
