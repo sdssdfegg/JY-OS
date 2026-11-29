@@ -10,6 +10,11 @@ import { IPC_PING, type PingResult } from '../shared/contracts';
  * No test hooks, no utility worker, no arbitrary file/shell capability.
  */
 
+// Electron Forge VitePlugin replaces these identifiers at build time.
+// They are compile-time globals, not process.env entries.
+declare const MAIN_WINDOW_VITE_DEV_SERVER_URL: string | undefined;
+declare const MAIN_WINDOW_VITE_NAME: string;
+
 const START_TS = Date.now();
 let mainWindow: BrowserWindow | null = null;
 let mainWebContentsId: number | null = null;
@@ -39,7 +44,7 @@ function allowedOrigins(): Set<string> {
   if (app.isPackaged) {
     set.add('file://');
   } else {
-    const devUrl = process.env['MAIN_WINDOW_VITE_DEV_SERVER_URL'];
+    const devUrl = MAIN_WINDOW_VITE_DEV_SERVER_URL;
     if (devUrl) {
       try { set.add(new URL(devUrl).origin); } catch { /* ignore */ }
     }
@@ -57,7 +62,7 @@ function isOwnFileUrl(url: string): boolean {
       return s;
     };
     const incoming = norm(new URL(url).pathname);
-    const own = norm(path.join(__dirname, `../renderer/${process.env['MAIN_WINDOW_VITE_NAME'] ?? 'main_window'}/index.html`));
+    const own = norm(path.join(__dirname, `../renderer/${MAIN_WINDOW_VITE_NAME}/index.html`));
     return incoming === own;
   } catch { return false; }
 }
