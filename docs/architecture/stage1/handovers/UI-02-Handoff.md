@@ -20,7 +20,7 @@
 2. 新增 `apps/desktop/scripts/dev-launch.mjs`：
    - 检查 Windows 平台、Node.js >= 22.12.0、pnpm 12.23.0。
    - 检查 Vite、Electron、Electron Forge 依赖；缺失时按 pnpm lockfile 执行 `pnpm install --frozen-lockfile`。
-   - 通过 `process.execPath` 启动 Node 子进程入口，并调用 `pnpm exec electron-forge start`。
+   - 由 BAT 调用当前 PATH 中的 Node.js 执行启动脚本，再调用 `pnpm exec electron-forge start`。
    - 由 Electron Forge Vite 插件负责 Main、Preload、Renderer 的构建与生命周期，避免启动器绕过 Forge 构建流程。
    - 收到中断信号时，只对本启动器创建的 Forge 进程 PID 执行树级终止，不按进程名称结束其他程序。
 3. 更新 `apps/desktop/package.json`：`pnpm start` 接入启动检查。
