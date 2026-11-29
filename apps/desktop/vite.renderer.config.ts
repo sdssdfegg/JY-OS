@@ -31,5 +31,10 @@ const prodCspPlugin = {
 
 export default defineConfig({
   // UI-00 design system: official Tailwind v4 Vite plugin; tokens.css is the single source.
+  server: {
+    host: '127.0.0.1',
+    port: 5188,
+    strictPort: true
+  },
   plugins: [react(), tailwindcss(), prodCspPlugin]
 });
