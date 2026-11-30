@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Application, Container, Graphics, Text, TextStyle } from 'pixi.js';
 import type { EngineProps } from './contracts';
-import type { CanvasNode } from '../domain/model';
 
 export function PixiEngine(props: EngineProps & { onEditText: (id: string, text: string) => void }) {
   const host = useRef<HTMLDivElement>(null);
@@ -27,7 +26,7 @@ export function PixiEngine(props: EngineProps & { onEditText: (id: string, text:
   useEffect(() => {
     const current = api.current;
     if (!current) return;
-    const { app, layer } = current;
+    const { layer } = current;
     layer.removeChildren();
     current.nodes.clear();
     const scale = props.viewport.zoom;
