@@ -1,122 +1,158 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { ChangeEvent } from 'react';
 import { XyflowEngine } from './engines/XyflowEngine';
 import { PixiEngine } from './engines/PixiEngine';
 import { HybridEngine } from './engines/HybridEngine';
 import { createFixture, type CanvasDocument, type NodeKind, type SceneKind } from './domain/model';
-import { exportDocument, useCanvasStore, useDebouncedSave, usePerformanceSampler } from './domain/store';
+import { exportDocument, snapshotKey, useCanvasStore, useFrameMetrics } from './domain/store';
 
 type Engine = 'xyflow' | 'pixi' | 'hybrid';
 const engines: { id: Engine; name: string; note: string }[] = [
-  { id: 'xyflow', name: '@xyflow/react', note: 'DOM 节点 + React Flow 关系层' },
-  { id: 'pixi', name: 'PixiJS', note: 'Canvas/WebGL 自主绘制与命中' },
-  { id: 'hybrid', name: 'DOM + PixiJS', note: 'Pixi 背景/关系 + DOM 富交互' },
+  { id: 'xyflow', name: '@xyflow/react', note: 'React Flow 节点、端口与 DOM 编辑' },
+  { id: 'pixi', name: 'PixiJS', note: 'WebGL 节点、纹理与空间交互' },
+  { id: 'hybrid', name: 'DOM + PixiJS', note: 'Pixi 背景/关系 + DOM 节点交互' },
 ];
 const kinds: { id: NodeKind; label: string }[] = [
   { id: 'text', label: '文本' }, { id: 'image', label: '图片' }, { id: 'reference', label: '参考' },
   { id: 'modelTask', label: 'Mock 任务' }, { id: 'output', label: '输出' }, { id: 'group', label: '分组' },
 ];
+declare global {
+  interface Window { __canvasSpike?: { getDocument: () => CanvasDocument; getSelection: () => string[] }; }
+}
 
 export default function App() {
   const [engine, setEngine] = useState<Engine>('xyflow');
   const [count, setCount] = useState(100);
   const [scene, setScene] = useState<SceneKind>('mixed');
-  const [seed] = useState(20261130);
-  const [revision, setRevision] = useState(0);
   const [renderedObjects, setRenderedObjects] = useState(0);
   const [renderer, setRenderer] = useState('初始化中');
-  const [notice, setNotice] = useState('节点可独立存在；连线只是可选关系，不会自动执行');
-  const initial = useMemo(() => createFixture(count, scene, seed), [count, scene, seed, revision]);
+  const [notice, setNotice] = useState('节点可以独立存在；连线只是可选关系，不会自动执行');
+  const initial = useMemo(() => createFixture(count, scene, 20261130), [count, scene]);
   const store = useCanvasStore(initial);
-  useEffect(() => { store.replace(createFixture(count, scene, seed)); }, [count, scene, seed]);
-  const storageKey = 'jyos-canvas-spike:' + count + ':' + scene + ':' + seed;
-  useDebouncedSave(store.document, storageKey);
-  const performance = usePerformanceSampler(store.document, engine, renderedObjects);
-  const updateNode = useCallback((id: string, update: (node: CanvasDocument['nodes'][number]) => CanvasDocument['nodes'][number]) => {
-    store.setDocument((current) => ({ ...current, nodes: current.nodes.map((node) => node.id === id ? update(node) : node) }));
-  }, [store.setDocument]);
-  const editText = useCallback((id: string, text: string) => updateNode(id, (node) => ({ ...node, text })), [updateNode]);
+  const metrics = useFrameMetrics(engine);
+  const stats = useMemo(() => store.document.nodes.reduce<Record<string, number>>((acc, node) => { acc[node.kind] = (acc[node.kind] ?? 0) + 1; return acc; }, {}), [store.document.nodes]);
+  const onReady = useCallback((info: { renderedObjects: number; renderer: string }) => { setRenderedObjects(info.renderedObjects); setRenderer(info.renderer); }, []);
+  const editText = useCallback((id: string, text: string) => store.editText(id, text), [store.editText]);
   const runTask = useCallback((id: string) => {
     const node = store.document.nodes.find((item) => item.id === id);
     if (!node?.taskStatus) return;
-    store.runTask(id);
-    setNotice('Mock Task：' + node.taskStatus + ' → 本地状态推进；未调用 Provider');
+    store.runTask(id); setNotice('Mock Task：' + node.taskStatus + ' → 本地状态推进；未调用 Provider');
   }, [store.document.nodes, store.runTask]);
-  const onReady = useCallback((info: { renderedObjects: number; renderer: string }) => { setRenderedObjects(info.renderedObjects); setRenderer(info.renderer); }, []);
+  const connect = useCallback((source: string, target: string) => {
+    try { store.connect(source, target); setNotice('关系已创建：' + source + ' → ' + target + '（不执行工作流）'); }
+    catch (error) { setNotice(error instanceof Error ? error.message : '连接失败'); }
+  }, [store.connect]);
   const engineProps = {
     document: store.document, selection: store.selection, viewport: store.document.viewport,
     onSelect: (nodeIds: string[]) => store.setSelection({ nodeIds: [...new Set(nodeIds)], edgeId: null }),
     onSelectEdge: (edgeId: string | null) => store.setSelection({ nodeIds: [], edgeId }),
-    onMoveNodes: store.moveNodes,
-    onResizeNode: (id: string, width: number, height: number) => updateNode(id, (node) => ({ ...node, width, height })),
-    onViewportChange: (viewport: CanvasDocument['viewport']) => store.setDocument((current) => ({ ...current, viewport })),
-    onConnect: (source: string, target: string) => { try { store.connect(source, target); setNotice('已创建关系连线（不会执行工作流）'); } catch (error) { setNotice(error instanceof Error ? error.message : '连接失败'); } },
-    onDeleteEdge: (id: string) => store.setDocument((current) => ({ ...current, edges: current.edges.filter((edge) => edge.id !== id) })),
-    onReady,
+    onBeginGesture: store.beginGesture, onEndGesture: store.endGesture, onEditStart: store.beginGesture, onEditEnd: store.endGesture,
+    onMoveNodes: store.moveNodes, onResizeNode: store.resizeNode, onViewportChange: store.setViewport,
+    onConnect: connect, onDeleteEdge: store.deleteEdge, onDeleteNodes: store.deleteNodes,
+    onEditText: editText, onTask: runTask, onReady,
   };
-  const importFixture = () => {
-    store.replace(createFixture(count, scene, seed));
-    setNotice('已从同一固定 seed 重新加载 Fixture');
+  const reloadFixture = () => { store.replace(createFixture(count, scene, 20261130)); setNotice('已按固定 seed 重载 Fixture'); };
+  const restoreSnapshot = () => {
+    try {
+      const raw = localStorage.getItem(snapshotKey(store.document.id));
+      if (!raw) { setNotice('当前 Fixture 尚无已保存快照'); return; }
+      const saved = JSON.parse(raw) as CanvasDocument;
+      if (saved.schemaVersion !== 1 || !Array.isArray(saved.nodes) || !Array.isArray(saved.edges) || !saved.viewport) throw new Error('快照结构不正确');
+      store.replace(saved); setNotice('已从 localStorage 恢复：' + saved.nodes.length + ' 节点 / ' + saved.edges.length + ' 连线');
+    } catch (error) { setNotice(error instanceof Error ? '恢复失败：' + error.message : '恢复失败'); }
   };
-  const connectSample = () => {
-    const source = store.document.nodes.find((node) => node.kind === 'text');
-    const task = store.document.nodes.find((node) => node.kind === 'modelTask');
-    if (source && task) engineProps.onConnect(source.id, task.id);
+  const importJson = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      const value = JSON.parse(await file.text()) as CanvasDocument;
+      if (value.schemaVersion !== 1 || !Array.isArray(value.nodes) || !Array.isArray(value.edges) || !value.viewport) throw new Error('JSON 不是兼容的 CanvasDocument');
+      store.replace(value); setNotice('已导入文档：' + value.nodes.length + ' 个节点');
+    } catch (error) { setNotice(error instanceof Error ? error.message : '导入失败'); }
+    event.target.value = '';
   };
-  const resetViewport = () => store.setDocument((current) => ({ ...current, viewport: { x: 150, y: 105, zoom: 0.82 } }));
-  const moveViewport = (dx: number, dy: number) => store.setDocument((current) => ({ ...current, viewport: { ...current.viewport, x: current.viewport.x + dx, y: current.viewport.y + dy } }));
-  const zoomViewport = (factor: number) => store.setDocument((current) => ({ ...current, viewport: { ...current.viewport, zoom: Math.max(.2, Math.min(2, current.viewport.zoom * factor)) } }));
-  const stats = useMemo(() => {
-    const kindsCount = store.document.nodes.reduce<Record<string, number>>((acc, node) => { acc[node.kind] = (acc[node.kind] ?? 0) + 1; return acc; }, {});
-    return kindsCount;
-  }, [store.document.nodes]);
-  return <main className="app-shell">
+  const fitView = () => {
+    const nodes = store.document.nodes;
+    if (!nodes.length) return;
+    const left = Math.min(...nodes.map((node) => node.x)), top = Math.min(...nodes.map((node) => node.y));
+    const right = Math.max(...nodes.map((node) => node.x + node.width)), bottom = Math.max(...nodes.map((node) => node.y + node.height));
+    const rect = document.querySelector('.engine-surface')?.getBoundingClientRect(), width = rect?.width ?? 1000, height = rect?.height ?? 700;
+    const zoom = Math.max(.15, Math.min(1.3, Math.min((width - 90) / Math.max(1, right - left), (height - 90) / Math.max(1, bottom - top))));
+    store.setViewport({ x: (width - (right - left) * zoom) / 2 - left * zoom, y: (height - (bottom - top) * zoom) / 2 - top * zoom, zoom });
+  };
+  const zoomViewport = (factor: number) => store.setViewport({ ...store.document.viewport, zoom: store.document.viewport.zoom * factor });
+  const moveViewport = (dx: number, dy: number) => store.setViewport({ ...store.document.viewport, x: store.document.viewport.x + dx, y: store.document.viewport.y + dy });
+
+  useEffect(() => {
+    window.__canvasSpike = { getDocument: () => store.document, getSelection: () => store.selection.nodeIds };
+    return () => { delete window.__canvasSpike; };
+  }, [store.document, store.selection]);
+  useEffect(() => {
+    const keydown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === 'TEXTAREA' || target.tagName === 'INPUT' || target.isContentEditable)) return;
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') { event.preventDefault(); if (event.shiftKey) store.redo(); else store.undo(); }
+      else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'y') { event.preventDefault(); store.redo(); }
+      else if (event.key === 'Delete' || event.key === 'Backspace') {
+        event.preventDefault(); if (store.selection.edgeId) store.deleteEdge(store.selection.edgeId); else store.deleteSelected();
+      }
+    };
+    window.addEventListener('keydown', keydown);
+    return () => window.removeEventListener('keydown', keydown);
+  }, [store.undo, store.redo, store.selection.edgeId, store.deleteEdge, store.deleteSelected]);
+
+  return <main className="app-shell" data-testid="canvas-app">
     <header className="topbar">
       <div className="brand"><div className="brand-mark">JY</div><div><strong>画布引擎技术验证</strong><small>自由创作 × 可选节点关系</small></div></div>
       <div className="top-meta"><span className="live-dot" /> 离线 Fixture <span className="divider-v" /> Mock Provider</div>
-      <button className="quiet-button" onClick={() => exportDocument(store.document)}>导出 JSON</button>
+      <label className="quiet-button import-button">导入 JSON<input type="file" accept="application/json,.json" onChange={importJson} /></label>
+      <button className="quiet-button" data-testid="export-json" onClick={() => exportDocument(store.document)}>导出 JSON</button>
     </header>
     <section className="toolbar">
-      <div className="tool-group"><span className="tool-label">渲染路线</span>{engines.map((item) => <button key={item.id} className={'engine-tab ' + (engine === item.id ? 'active' : '')} onClick={() => setEngine(item.id)}>{item.name}</button>)}</div>
-      <div className="tool-group"><span className="tool-label">数据规模</span>{[100, 500, 1000].map((value) => <button key={value} className={'chip ' + (count === value ? 'active' : '')} onClick={() => { setCount(value); setRevision((n) => n + 1); }}>{value}</button>)}</div>
-      <div className="tool-group"><span className="tool-label">场景</span><select value={scene} onChange={(event) => { setScene(event.target.value as SceneKind); setRevision((n) => n + 1); }}><option value="free">自由创作</option><option value="relationship">关系表达</option><option value="media-dense">媒体密集</option><option value="mixed">混合场景</option></select></div>
-      <button className="quiet-button" onClick={importFixture}>重载数据</button>
+      <div className="tool-group"><span className="tool-label">渲染路线</span>{engines.map((item) => <button key={item.id} data-testid={'engine-' + item.id} className={'engine-tab ' + (engine === item.id ? 'active' : '')} onClick={() => setEngine(item.id)}>{item.name}</button>)}</div>
+      <div className="tool-group"><span className="tool-label">数据规模</span>{[100, 500, 1000].map((value) => <button key={value} data-testid={'size-' + value} className={'chip ' + (count === value ? 'active' : '')} onClick={() => setCount(value)}>{value}</button>)}</div>
+      <div className="tool-group"><span className="tool-label">场景</span><select data-testid="scene-select" value={scene} onChange={(event) => setScene(event.target.value as SceneKind)}><option value="free">自由创作</option><option value="relationship">关系表达</option><option value="media-dense">媒体密集</option><option value="mixed">混合场景</option></select></div>
+      <button className="quiet-button" data-testid="reload-fixture" onClick={reloadFixture}>重载 Fixture</button>
+      <button className="quiet-button" data-testid="restore-snapshot" onClick={restoreSnapshot}>恢复本地快照</button>
     </section>
     <section className="workspace">
       <aside className="left-panel">
         <div className="panel-heading"><span>添加内容</span><small>自由放置</small></div>
-        {kinds.map((kind) => <button className="add-node" key={kind.id} onClick={() => store.addNode(kind.id)}><span className={'kind-icon kind-' + kind.id}>{kind.id === 'text' ? 'T' : kind.id === 'image' ? '▧' : kind.id === 'reference' ? '⌁' : kind.id === 'modelTask' ? '✳' : kind.id === 'output' ? '↗' : '▦'}</span>{kind.label}<span>＋</span></button>)}
+        {kinds.map((kind) => <button className="add-node" data-testid={'add-' + kind.id} key={kind.id} onClick={() => store.addNode(kind.id)}><span className={'kind-icon kind-' + kind.id}>{kind.id === 'text' ? 'T' : kind.id === 'image' ? '▧' : kind.id === 'reference' ? '⌁' : kind.id === 'modelTask' ? '✳' : kind.id === 'output' ? '↗' : '▦'}</span>{kind.label}<span>＋</span></button>)}
         <div className="panel-separator" />
-        <div className="panel-heading"><span>视口</span><small>{Math.round(store.document.viewport.zoom * 100)}%</small></div>
-        <div className="viewport-controls"><button onClick={() => zoomViewport(1.15)}>＋</button><button onClick={() => zoomViewport(.87)}>−</button><button onClick={resetViewport}>适配</button></div>
+        <div className="panel-heading"><span>视口操作</span><small>{Math.round(store.document.viewport.zoom * 100)}%</small></div>
+        <div className="viewport-controls"><button onClick={() => zoomViewport(1.12)}>＋</button><button onClick={() => zoomViewport(.89)}>−</button><button data-testid="fit-view" onClick={fitView}>适配视图</button></div>
         <div className="viewport-controls"><button onClick={() => moveViewport(90, 0)}>←</button><button onClick={() => moveViewport(-90, 0)}>→</button><button onClick={() => moveViewport(0, 90)}>↑</button><button onClick={() => moveViewport(0, -90)}>↓</button></div>
         <div className="panel-separator" />
-        <div className="panel-heading"><span>编辑历史</span><small>Command</small></div>
-        <div className="viewport-controls"><button disabled={!store.canUndo} onClick={store.undo}>撤销</button><button disabled={!store.canRedo} onClick={store.redo}>重做</button></div>
-        <button className="danger-button" disabled={!store.selection.nodeIds.length} onClick={store.deleteSelected}>删除所选节点</button>
+        <div className="panel-heading"><span>编辑历史</span><small>语义操作</small></div>
+        <div className="viewport-controls"><button data-testid="undo" disabled={!store.canUndo} onClick={store.undo}>撤销</button><button data-testid="redo" disabled={!store.canRedo} onClick={store.redo}>重做</button></div>
+        <button className="danger-button" data-testid="delete-selected" disabled={!store.selection.nodeIds.length} onClick={store.deleteSelected}>删除所选节点</button>
         <div className="panel-separator" />
-        <div className="panel-heading"><span>关系验证</span><small>可选</small></div>
-        <button className="secondary-button" onClick={connectSample}>连接示例 Text → Task</button>
-        <p className="panel-note">连接只表达输入 / 引用 / 任务关系，不会自动运行整张画布。</p>
+        <div className="panel-heading"><span>关系说明</span><small>可选增强</small></div>
+        <p className="panel-note">通过节点输出端口 → 输入端口建立关系。连线不执行工作流。无连接节点仍可以独立编辑、移动和保存。</p>
+        <div className="panel-heading"><span>已有关系</span><small>{store.document.edges.length}</small></div>
+        <div className="edge-list">{store.document.edges.slice(-6).map((edge) => <button type="button" key={edge.id} data-testid={'select-edge-' + edge.id} className={store.selection.edgeId === edge.id ? 'edge-item active' : 'edge-item'} onClick={() => store.setSelection({ nodeIds: [], edgeId: edge.id })}>{edge.source} → {edge.target}</button>)}</div>
+        <button className="danger-button" data-testid="delete-selected-edge" disabled={!store.selection.edgeId} onClick={() => store.selection.edgeId && store.deleteEdge(store.selection.edgeId)}>删除所选关系</button>
+        <p className="panel-note">快捷键：Delete 删除所选，Ctrl+Z 撤销，Ctrl+Y 重做；空白区域拖动框选，空格/中键拖动画布。</p>
       </aside>
       <section className="canvas-column">
-        <div className="canvas-caption"><div><strong>{store.document.title}</strong><span>{engines.find((item) => item.id === engine)?.note}</span></div><span className="canvas-counter">{store.document.nodes.length} 节点 · {store.document.edges.length} 连线</span></div>
-        {engine === 'xyflow' ? <XyflowEngine {...engineProps} onEditText={editText} onTask={runTask} /> : engine === 'pixi' ? <PixiEngine {...engineProps} onEditText={editText} /> : <HybridEngine {...engineProps} onEditText={editText} onTask={runTask} />}
-        <div className="canvas-footer"><span>{notice}</span><span>seed {seed} · SHA {store.hash}</span></div>
+        <div className="canvas-caption"><div><strong>{store.document.title}</strong><span>{engines.find((item) => item.id === engine)?.note}</span></div><span className="canvas-counter" data-testid="canvas-count">{store.document.nodes.length} 节点 · {store.document.edges.length} 连线 · 已选 {store.selection.nodeIds.length}</span></div>
+        {engine === 'xyflow' ? <XyflowEngine {...engineProps} /> : engine === 'pixi' ? <PixiEngine {...engineProps} /> : <HybridEngine {...engineProps} />}
+        <div className="canvas-footer"><span data-testid="status-notice">{notice}</span><span data-testid="fixture-hash">seed {store.document.seed} · SHA {store.hash}</span></div>
       </section>
       <aside className="right-panel">
-        <div className="panel-heading"><span>验证观测</span><small>Live metrics</small></div>
-        <div className="metric-grid"><div><small>节点数</small><strong>{performance.nodeCount}</strong></div><div><small>连线数</small><strong>{store.document.edges.length}</strong></div><div><small>渲染对象</small><strong>{renderedObjects}</strong></div><div><small>长帧数</small><strong>{performance.longFrames}</strong></div></div>
-        <div className="metric-row"><span>Frame P50</span><strong>{performance.frameP50?.toFixed(2) ?? '—'} ms</strong></div>
-        <div className="metric-row"><span>Frame P95</span><strong>{performance.frameP95?.toFixed(2) ?? '—'} ms</strong></div>
+        <div className="panel-heading"><span>验证观测</span><small>低频刷新</small></div>
+        <div className="metric-grid"><div><small>节点数</small><strong>{store.document.nodes.length}</strong></div><div><small>连线数</small><strong>{store.document.edges.length}</strong></div><div><small>渲染对象</small><strong>{renderedObjects}</strong></div><div><small>长帧数</small><strong>{metrics.longFrames}</strong></div></div>
+        <div className="metric-row"><span>Frame P50</span><strong>{metrics.frameP50.toFixed(2)} ms</strong></div>
+        <div className="metric-row"><span>Frame P95</span><strong>{metrics.frameP95.toFixed(2)} ms</strong></div>
+        <div className="metric-row"><span>交互下一帧 P95</span><strong>{metrics.interactionP95.toFixed(2)} ms</strong></div>
+        <div className="metric-row"><span>帧样本</span><strong>{metrics.sampleCount}</strong></div>
         <div className="metric-row"><span>渲染器</span><strong>{renderer}</strong></div>
         <div className="metric-row"><span>文档摘要</span><strong>{store.hash}</strong></div>
         <div className="panel-separator" />
-        <div className="panel-heading"><span>节点分布</span><small>Fixture</small></div>
-        {kinds.map((kind) => <div className="distribution-row" key={kind.id}><span>{kind.label}</span><strong>{stats[kind.id] ?? 0}</strong><div><i style={{ width: ((stats[kind.id] ?? 0) / count * 100) + '%' }} /></div></div>)}
-        <div className="panel-separator" />
-        <div className="panel-heading"><span>交互说明</span><small>快捷键</small></div>
-        <p className="panel-note">React Flow：Shift 多选，拖动画布平移，Delete 删除。Pixi / 混合：通过面板控制视口，点击节点选择；文本可在混合路线中编辑。</p>
-        <p className="panel-note">本地自动保存：400ms 防抖 · 刷新后恢复相同 Fixture。所有任务状态均为 Mock。</p>
+        <div className="panel-heading"><span>节点精确配额</span><small>Fixture</small></div>
+        {kinds.map((kind) => <div className="distribution-row" key={kind.id}><span>{kind.label}</span><strong data-testid={'count-' + kind.id}>{stats[kind.id] ?? 0}</strong><div><i style={{ width: ((stats[kind.id] ?? 0) / count * 100) + '%' }} /></div></div>)}
+        <p className="panel-note">本地自动保存：300ms 防抖；按文档 ID 从 localStorage 恢复。图片使用仓库内合成 SVG，Mock Task 不访问网络服务。</p>
       </aside>
     </section>
   </main>;

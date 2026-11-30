@@ -1,51 +1,59 @@
 @echo off
 chcp 65001 >nul
-setlocal
+setlocal EnableExtensions
 cd /d "%~dp0"
+set "FEEDBACK=UI-04-TECH-R1-本机测试反馈.txt"
+set "STAGE=启动"
+set "EXIT_CODE=0"
+> "%FEEDBACK%" echo [UI-04-TECH-R1 本机验证反馈]
+>> "%FEEDBACK%" echo 开始时间：%DATE% %TIME%
+>> "%FEEDBACK%" echo 目录：%CD%
+>> "%FEEDBACK%" echo.
 echo.
 echo ================================================
-echo       JY-OS 画布引擎技术验证（UI-04-TECH）
+echo       JY-OS 画布引擎技术验证（UI-04-TECH-R1）
 echo ================================================
 echo.
+set "STAGE=检查 Node.js"
 where node >nul 2>nul
-if errorlevel 1 (
-  echo [环境不足] 未检测到 Node.js。请先安装 Node.js 22 LTS，再重新双击本文件。
-  pause
-  exit /b 2
-)
+if errorlevel 1 (set "EXIT_CODE=2"&goto :failed)
 node -e "const v=process.versions.node.split('.').map(Number);if(v[0]<22||(v[0]===22&&v[1]<12))process.exit(1)"
-if errorlevel 1 (
-  echo [环境不足] 需要 Node.js 22.12 或更高版本。脚本不会自动安装或修改系统环境。
-  pause
-  exit /b 2
-)
+if errorlevel 1 (set "EXIT_CODE=2"&goto :failed)
+for /f "delims=" %%V in ('node --version') do set "NODE_VERSION=%%V"
+set "STAGE=检查 Corepack"
 where corepack >nul 2>nul
-if errorlevel 1 (
-  echo [环境不足] 未检测到 Corepack。请安装带 Corepack 的 Node.js 22，再重新运行。
-  pause
-  exit /b 2
-)
-call corepack pnpm --version >nul 2>nul
-if errorlevel 1 (
-  echo [环境不足] Corepack 无法取得 pnpm。请检查网络或按 README 手动准备 pnpm 12.23.0。
-  pause
-  exit /b 2
-)
-echo [1/3] 安装独立原型依赖（不会修改正式应用依赖）...
-call corepack pnpm install --no-frozen-lockfile
-if errorlevel 1 goto :failed
+if errorlevel 1 (set "EXIT_CODE=2"&goto :failed)
+set "STAGE=检查 pnpm"
+call corepack pnpm --version
+if errorlevel 1 (set "EXIT_CODE=2"&goto :failed)
+set "STAGE=冻结锁文件安装"
+echo [1/3] 按 pnpm-lock.yaml 冻结安装依赖...
+call corepack pnpm install --frozen-lockfile
+if errorlevel 1 (set "EXIT_CODE=%ERRORLEVEL%"&goto :failed)
+set "STAGE=安装 Playwright Chromium"
 echo [2/3] 安装 Playwright Chromium...
 call corepack pnpm exec playwright install chromium
-if errorlevel 1 goto :failed
-echo [3/3] 执行类型检查、Lint、单元测试、构建与交互测试...
+if errorlevel 1 (set "EXIT_CODE=%ERRORLEVEL%"&goto :failed)
+set "STAGE=执行 Typecheck Lint Unit Build Playwright"
+echo [3/3] 执行类型检查、Lint、单元测试、构建和交互测试...
 call corepack pnpm exec node scripts/run-validation.mjs
-set RESULT=%ERRORLEVEL%
+set "EXIT_CODE=%ERRORLEVEL%"
+if not "%EXIT_CODE%"=="0" goto :failed
 echo.
-if exist "UI-04-TECH-本机测试反馈.txt" echo 已生成反馈文件：UI-04-TECH-本机测试反馈.txt
+echo 验证结束。反馈文件：%FEEDBACK%
+echo 详细日志：artifacts\ui04-tech-run.log
 pause
-exit /b %RESULT%
+exit /b 0
+
 :failed
+>> "%FEEDBACK%" echo 失败时间：%DATE% %TIME%
+>> "%FEEDBACK%" echo 失败阶段：%STAGE%
+>> "%FEEDBACK%" echo Exit Code：%EXIT_CODE%
+>> "%FEEDBACK%" echo Node：%NODE_VERSION%
+>> "%FEEDBACK%" echo 状态：FAIL；尚未执行的检查不会标记为 PASS。
+>> "%FEEDBACK%" echo.
 echo.
-echo [验证失败] 请检查上方错误信息。未执行的项目不会标记为通过。
+echo [验证失败] 阶段：%STAGE%
+echo 已生成反馈文件：%FEEDBACK%
 pause
-exit /b 1
+exit /b %EXIT_CODE%
