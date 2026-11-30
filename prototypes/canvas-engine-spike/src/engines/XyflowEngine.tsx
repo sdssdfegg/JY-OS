@@ -136,8 +136,10 @@ export function XyflowEngine(props: EngineProps) {
         const ids = selectedNodes.map((node) => node.id);
         const current = latest.current.selection.nodeIds;
         if (ids.length !== current.length || ids.some((id, index) => id !== current[index])) props.onSelect(ids);
-        const edgeId = selectedEdges[0]?.id ?? null;
-        if (edgeId !== latest.current.selection.edgeId) props.onSelectEdge(edgeId);
+        // Empty edge selection must not override a domain edge selection made
+        // from the shared relationship list. Pane/node handlers clear it explicitly.
+        const selectedEdgeId = selectedEdges[0]?.id;
+        if (selectedEdgeId && selectedEdgeId !== latest.current.selection.edgeId) props.onSelectEdge(selectedEdgeId);
       }}
       onNodeDragStart={(_, node, draggedNodes) => {
         props.onBeginGesture();
