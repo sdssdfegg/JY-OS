@@ -41,3 +41,11 @@
 
 .react-flow__node-canvas[data-id^="group-"] .node-card>header{pointer-events:auto;cursor:grab}
 .hybrid-node.hybrid-group{pointer-events:none}.hybrid-node.hybrid-group .node-card>header{pointer-events:auto;cursor:grab}
+
+/* Group containers stay spatially visible, but blank surfaces remain selectable. */
+.xyflow-node-shell>.node-card.node-group{pointer-events:none}
+.xyflow-node-shell>.node-card.node-group header,
+.xyflow-node-shell>.node-card.node-group .resize-corner{pointer-events:auto}
+.hybrid-surface .hybrid-node.hybrid-group{pointer-events:none}
+.hybrid-surface .hybrid-node.hybrid-group .node-card header,
+.hybrid-surface .hybrid-node.hybrid-group .resize-corner{pointer-events:auto}

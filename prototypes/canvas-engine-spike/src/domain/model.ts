@@ -131,7 +131,7 @@ export function hashDocument(document: CanvasDocument): string {
   return (hash >>> 0).toString(16).padStart(8, '0');
 }
 export function nextTaskStatus(status: TaskStatus): TaskStatus {
-  const next: Record<TaskStatus, TaskStatus> = { idle: 'queued', queued: 'running', running: 'succeeded', succeeded: 'idle', failed: 'queued', cancelled: 'queued' };
+  const next: Record<TaskStatus, TaskStatus> = { idle: 'queued', queued: 'running', running: 'succeeded', succeeded: 'failed', failed: 'cancelled', cancelled: 'idle' };
   return next[status];
 }
 export function getVisibleNodeCount(document: CanvasDocument, viewport: CanvasViewport, width: number, height: number): number {

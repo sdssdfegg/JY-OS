@@ -40,6 +40,14 @@ export function XyflowEngine(props: EngineProps) {
       nodes={nodes} edges={edges} nodeTypes={nodeTypes} onConnect={onConnect}
       onNodesDelete={(deleted) => props.onDeleteNodes(deleted.map((node) => node.id))}
       onEdgesDelete={(deleted) => deleted.forEach((edge) => props.onDeleteEdge(edge.id))}
+      onNodeClick={(event, node) => {
+        const current = props.selection.nodeIds;
+        const next = event.shiftKey
+          ? (current.includes(node.id) ? current.filter((id) => id !== node.id) : [...current, node.id])
+          : [node.id];
+        props.onSelect(next);
+      }}
+      onPaneClick={() => props.onSelect([])}
       onSelectionChange={({ nodes: selectedNodes, edges: selectedEdges }) => {
         props.onSelect(selectedNodes.map((node) => node.id));
         props.onSelectEdge(selectedEdges[0]?.id ?? null);

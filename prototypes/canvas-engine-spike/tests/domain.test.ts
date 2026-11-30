@@ -52,7 +52,8 @@ describe('shared canvas domain and deterministic fixtures', () => {
     expect(nextTaskStatus('idle')).toBe('queued');
     expect(nextTaskStatus('queued')).toBe('running');
     expect(nextTaskStatus('running')).toBe('succeeded');
-    expect(nextTaskStatus('failed')).toBe('queued');
-    expect(nextTaskStatus('cancelled')).toBe('queued');
+    expect(nextTaskStatus('succeeded')).toBe('failed');
+    expect(nextTaskStatus('failed')).toBe('cancelled');
+    expect(nextTaskStatus('cancelled')).toBe('idle');
   });
 });

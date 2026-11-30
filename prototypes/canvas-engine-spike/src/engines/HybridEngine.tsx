@@ -16,11 +16,13 @@ export function HybridEngine(props: EngineProps) {
   const marqueeRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    let disposed = false;
+    let disposed = false, initialized = false, destroyed = false;
     const app = new Application();
+    const destroyApp = () => { if (!initialized || destroyed) return; destroyed = true; app.destroy(true, { children: true, texture: false }); };
     void (async () => {
       await app.init({ background: '#f7f8fc', antialias: true, autoDensity: true, resolution: Math.min(window.devicePixelRatio || 1, 2), resizeTo: host.current ?? undefined, preference: 'webgl' });
-      if (disposed || !host.current) { app.destroy(true, { children: true, texture: false }); return; }
+      initialized = true;
+      if (disposed || !host.current) { destroyApp(); return; }
       const world = new Container(), grid = new Graphics(), edges = new Container();
       for (let x = -20000; x <= 20000; x += 48) grid.moveTo(x, -20000).lineTo(x, 20000);
       for (let y = -20000; y <= 20000; y += 48) grid.moveTo(-20000, y).lineTo(20000, y);
@@ -35,7 +37,7 @@ export function HybridEngine(props: EngineProps) {
     window.addEventListener('keydown', keyDown); window.addEventListener('keyup', keyUp);
     return () => {
       disposed = true; window.removeEventListener('keydown', keyDown); window.removeEventListener('keyup', keyUp);
-      appRef.current = null; worldRef.current = null; edgesRef.current = null; app.destroy(true, { children: true, texture: false });
+      appRef.current = null; worldRef.current = null; edgesRef.current = null; destroyApp();
     };
   }, []);
 

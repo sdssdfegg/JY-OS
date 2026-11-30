@@ -3,7 +3,6 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
 import type { CanvasDocument } from '../src/domain/model';
-type ProbeNode = CanvasDocument['nodes'][number];
 type ProbeDocument = CanvasDocument;
 declare global {
   interface Window { __canvasSpike?: { getDocument: () => CanvasDocument; getSelection: () => string[] }; }
@@ -73,7 +72,9 @@ async function clickNode(page: Page, engine: typeof engines[number]['id'], id: s
     await page.locator('.hybrid-node[data-node-id="' + id + '"] header').click({ modifiers: shift ? ['Shift'] : [] });
   } else {
     const point = await nodePoint(page, id, 'header');
-    await page.mouse.click(point.x, point.y, { modifiers: shift ? ['Shift'] : [] });
+    if (shift) await page.keyboard.down('Shift');
+    await page.mouse.click(point.x, point.y);
+    if (shift) await page.keyboard.up('Shift');
   }
 }
 async function blankCanvasPoint(page: Page, engine: typeof engines[number]['id']) {
@@ -131,27 +132,33 @@ async function selectionGestures(page: Page, engine: typeof engines[number]['id'
   const doc = await documentState(page);
   const first = doc.nodes.find((node) => node.kind === 'text')!;
   const second = doc.nodes.find((node) => node.kind === 'image')!;
-  await clickNode(page, engine, first.id);
-  await clickNode(page, engine, second.id, true);
-  await expect.poll(async () => (await page.evaluate(() => window.__canvasSpike?.getSelection().length ?? 0))).toBe(2);
-  const region = await page.evaluate(({ids}) => {
+  const blank = await blankCanvasPoint(page, engine);
+  await page.mouse.click(blank.x, blank.y);
+  await expect.poll(async () => page.evaluate(() => window.__canvasSpike?.getSelection().length ?? 0)).toBe(0);
+  const region = await page.evaluate(({ ids }) => {
     const api = window.__canvasSpike, surface = document.querySelector('.engine-surface');
     if (!api || !surface) throw new Error('Canvas surface unavailable');
-    const doc = api.getDocument(), rect = surface.getBoundingClientRect(), v = doc.viewport;
-    const nodes = ids.map((id) => doc.nodes.find((node) => node.id === id)!);
+    const value = api.getDocument(), rect = surface.getBoundingClientRect(), v = value.viewport;
+    const nodes = ids.map((id) => value.nodes.find((node) => node.id === id)!);
     const left = Math.min(...nodes.map((node) => v.x + node.x * v.zoom));
     const top = Math.min(...nodes.map((node) => v.y + node.y * v.zoom));
     const right = Math.max(...nodes.map((node) => v.x + (node.x + node.width) * v.zoom));
     const bottom = Math.max(...nodes.map((node) => v.y + (node.y + node.height) * v.zoom));
     return { startX: rect.left + left - 12, startY: rect.top + top - 12, endX: rect.left + right + 12, endY: rect.top + bottom + 12 };
-  }, {ids:[first.id,second.id]});
+  }, { ids: [first.id, second.id] });
   await page.mouse.move(region.startX, region.startY);
   if (engine === 'xyflow') await page.keyboard.down('Shift');
   await page.mouse.down();
   await page.mouse.move(region.endX, region.endY, { steps: 8 });
   await page.mouse.up();
   if (engine === 'xyflow') await page.keyboard.up('Shift');
-  await expect.poll(async () => (await page.evaluate(() => window.__canvasSpike?.getSelection().length ?? 0))).toBeGreaterThanOrEqual(2);
+  await expect.poll(async () => page.evaluate(({ ids }) => {
+    const selected = window.__canvasSpike?.getSelection() ?? [];
+    return ids.every((id) => selected.includes(id));
+  }, { ids: [first.id, second.id] })).toBe(true);
+  await clickNode(page, engine, first.id);
+  await clickNode(page, engine, second.id, true);
+  await expect.poll(async () => page.evaluate(() => window.__canvasSpike?.getSelection().length ?? 0)).toBe(2);
 }
 
 async function editTextNode(page: Page, engine: typeof engines[number]['id'], id: string) {
