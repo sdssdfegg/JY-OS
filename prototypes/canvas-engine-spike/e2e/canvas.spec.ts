@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import type { CanvasDocument } from '../src/domain/model';
 type ProbeDocument = CanvasDocument;
 declare global {
-  interface Window { __canvasSpike?: { getDocument: () => CanvasDocument; getSelection: () => string[] }; }
+  interface Window { __canvasSpike?: { getDocument: () => CanvasDocument; getSelection: () => string[]; getPerformanceSamples: () => { frameIntervalsMs: number[]; interactionNextFrameMs: number[] } }; }
 }
 const engines = [
   { id: 'xyflow', label: '@xyflow/react' },
@@ -175,21 +175,48 @@ async function editTextNode(page: Page, engine: typeof engines[number]['id'], id
   await page.waitForTimeout(400);
   await expect.poll(async () => (await documentState(page)).nodes.find((node) => node.id === id)?.text).toContain('R1 交互测试');
 }
-async function collectPerf(page: Page, engine: string, count: number) {
+async function collectPerf(page: Page, engine: typeof engines[number]['id'], count: number) {
+  // One real blank-canvas pointer input per sample window is captured as
+  // event-to-next-rAF response; it is not physical input-to-display latency.
+  const point = await blankCanvasPoint(page, engine);
+  await page.mouse.click(point.x, point.y);
   await page.waitForTimeout(1050);
   const doc = await documentState(page);
   const counts = doc.nodes.reduce<Record<string, number>>((result, node) => { result[node.kind] = (result[node.kind] ?? 0) + 1; return result; }, {});
-  const metrics = await page.locator('.right-panel .metric-row').allTextContents();
-  const rendered = await page.evaluate(() => ({
-    userAgent: navigator.userAgent,
-    hardwareConcurrency: navigator.hardwareConcurrency ?? null,
-    deviceMemory: (navigator as Navigator & {deviceMemory?: number}).deviceMemory ?? null,
-    fixtureHash: document.querySelector('[data-testid="fixture-hash"]')?.textContent ?? null,
-    renderedNodes: document.querySelector('[data-testid="engine-surface"]')?.getAttribute('data-rendered-node-count') ?? String(document.querySelectorAll('.react-flow__node').length),
-    renderedGroups: document.querySelector('[data-testid="engine-surface"]')?.getAttribute('data-rendered-group-count') ?? String(document.querySelectorAll('.react-flow__node[data-id^="group-"]').length),
-    textureCount: document.querySelector('[data-testid="engine-surface"]')?.getAttribute('data-loaded-textures') ?? null,
-  }));
-  return { engine, count, seed: doc.seed, scene: doc.scene, typeCounts: counts, edgeCount: doc.edges.length, fixtureHash: rendered.fixtureHash, metrics, environment: rendered };
+  const captured = await page.evaluate(() => {
+    if (!window.__canvasSpike) throw new Error('Performance sample probe is not ready');
+    return {
+      samples: window.__canvasSpike.getPerformanceSamples(),
+      environment: {
+        userAgent: navigator.userAgent,
+        hardwareConcurrency: navigator.hardwareConcurrency ?? null,
+        deviceMemory: (navigator as Navigator & {deviceMemory?: number}).deviceMemory ?? null,
+        fixtureHash: document.querySelector('[data-testid="fixture-hash"]')?.textContent ?? null,
+        renderedNodes: document.querySelector('[data-testid="engine-surface"]')?.getAttribute('data-rendered-node-count') ?? String(document.querySelectorAll('.react-flow__node').length),
+        renderedGroups: document.querySelector('[data-testid="engine-surface"]')?.getAttribute('data-rendered-group-count') ?? String(document.querySelectorAll('.react-flow__node[data-id^="group-"]').length),
+        textureCount: document.querySelector('[data-testid="engine-surface"]')?.getAttribute('data-loaded-textures') ?? null,
+      },
+    };
+  });
+  const percentile = (values: number[], ratio: number) => {
+    const sorted = [...values].sort((a, b) => a - b);
+    return sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor((sorted.length - 1) * ratio))] : null;
+  };
+  const frames = captured.samples.frameIntervalsMs;
+  const interactions = captured.samples.interactionNextFrameMs;
+  const performanceData = {
+    frameSampleCount: frames.length,
+    frameIntervalsMs: frames,
+    frameP50Ms: percentile(frames, .5),
+    frameP95Ms: percentile(frames, .95),
+    longFrameCountOver33_3ms: frames.filter((value) => value > 33.3).length,
+    interactionSampleCount: interactions.length,
+    interactionNextFrameMs: interactions,
+    interactionNextFrameP95Ms: percentile(interactions, .95),
+  };
+  expect(performanceData.frameSampleCount).toBeGreaterThan(0);
+  expect(performanceData.interactionSampleCount).toBeGreaterThan(0);
+  return { engine, count, seed: doc.seed, scene: doc.scene, typeCounts: counts, edgeCount: doc.edges.length, fixtureHash: captured.environment.fixtureHash, performance: performanceData, environment: captured.environment };
 }
 
 test('A/B/C use identical fixtures and record 100/500/1000 renderer samples', async ({ page }, testInfo) => {

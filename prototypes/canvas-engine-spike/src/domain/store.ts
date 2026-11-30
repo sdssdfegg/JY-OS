@@ -90,10 +90,17 @@ export function useCanvasStore(initial: CanvasDocument) {
   }, [document]);
   return { document, selection, setSelection, beginGesture, endGesture, moveNodes, resizeNode, addNode, deleteNodes, deleteSelected, connect, deleteEdge, editText, runTask, setViewport, undo, redo, replace, canUndo: past.current.length > 0, canRedo: future.current.length > 0, historyRevision, hash: hashDocument(document) };
 }
-export function useFrameMetrics(renderer: string) {
+export function useFrameMetrics(resetKey: string) {
   const frames = useRef<number[]>([]), interactions = useRef<number[]>([]);
   const [summary, setSummary] = useState({ frameP50: 0, frameP95: 0, longFrames: 0, sampleCount: 0, interactionP95: 0 });
+  const getSamples = useCallback(() => ({
+    frameIntervalsMs: [...frames.current],
+    interactionNextFrameMs: [...interactions.current],
+  }), []);
   useEffect(() => {
+    frames.current = [];
+    interactions.current = [];
+    setSummary({ frameP50: 0, frameP95: 0, longFrames: 0, sampleCount: 0, interactionP95: 0 });
     let frame = 0, previous = performance.now();
     const tick = () => {
       const now = performance.now(); frames.current.push(now - previous); previous = now;
@@ -112,8 +119,8 @@ export function useFrameMetrics(renderer: string) {
     frame = requestAnimationFrame(tick); const timer = window.setInterval(refresh, 1000);
     document.addEventListener('pointerdown', capture, true); document.addEventListener('keydown', capture, true);
     return () => { cancelAnimationFrame(frame); clearInterval(timer); document.removeEventListener('pointerdown', capture, true); document.removeEventListener('keydown', capture, true); };
-  }, [renderer]);
-  return summary;
+  }, [resetKey]);
+  return { ...summary, getSamples };
 }
 export function exportDocument(document: CanvasDocument) {
   const blob = new Blob([JSON.stringify(document, null, 2)], { type: 'application/json' });

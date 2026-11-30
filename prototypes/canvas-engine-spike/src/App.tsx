@@ -17,7 +17,7 @@ const kinds: { id: NodeKind; label: string }[] = [
   { id: 'modelTask', label: 'Mock 任务' }, { id: 'output', label: '输出' }, { id: 'group', label: '分组' },
 ];
 declare global {
-  interface Window { __canvasSpike?: { getDocument: () => CanvasDocument; getSelection: () => string[] }; }
+  interface Window { __canvasSpike?: { getDocument: () => CanvasDocument; getSelection: () => string[]; getPerformanceSamples: () => { frameIntervalsMs: number[]; interactionNextFrameMs: number[] } }; }
 }
 
 export default function App() {
@@ -29,7 +29,7 @@ export default function App() {
   const [notice, setNotice] = useState('节点可以独立存在；连线只是可选关系，不会自动执行');
   const initial = useMemo(() => createFixture(count, scene, 20261130), [count, scene]);
   const store = useCanvasStore(initial);
-  const metrics = useFrameMetrics(engine);
+  const metrics = useFrameMetrics(engine + ':' + count + ':' + scene);
   const stats = useMemo(() => store.document.nodes.reduce<Record<string, number>>((acc, node) => { acc[node.kind] = (acc[node.kind] ?? 0) + 1; return acc; }, {}), [store.document.nodes]);
   const onReady = useCallback((info: { renderedObjects: number; renderer: string }) => { setRenderedObjects(info.renderedObjects); setRenderer(info.renderer); }, []);
   const editText = useCallback((id: string, text: string) => store.editText(id, text), [store.editText]);
@@ -95,9 +95,9 @@ export default function App() {
   const moveViewport = (dx: number, dy: number) => store.setViewport({ ...store.document.viewport, x: store.document.viewport.x + dx, y: store.document.viewport.y + dy });
 
   useEffect(() => {
-    window.__canvasSpike = { getDocument: () => store.document, getSelection: () => store.selection.nodeIds };
+    window.__canvasSpike = { getDocument: () => store.document, getSelection: () => store.selection.nodeIds, getPerformanceSamples: metrics.getSamples };
     return () => { delete window.__canvasSpike; };
-  }, [store.document, store.selection]);
+  }, [store.document, store.selection, metrics.getSamples]);
   useEffect(() => {
     const keydown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
@@ -154,10 +154,10 @@ export default function App() {
       <aside className="right-panel">
         <div className="panel-heading"><span>验证观测</span><small>低频刷新</small></div>
         <div className="metric-grid"><div><small>节点数</small><strong>{store.document.nodes.length}</strong></div><div><small>连线数</small><strong>{store.document.edges.length}</strong></div><div><small>渲染对象</small><strong>{renderedObjects}</strong></div><div><small>长帧数</small><strong>{metrics.longFrames}</strong></div></div>
-        <div className="metric-row"><span>Frame P50</span><strong>{metrics.frameP50.toFixed(2)} ms</strong></div>
-        <div className="metric-row"><span>Frame P95</span><strong>{metrics.frameP95.toFixed(2)} ms</strong></div>
-        <div className="metric-row"><span>交互下一帧 P95</span><strong>{metrics.interactionP95.toFixed(2)} ms</strong></div>
-        <div className="metric-row"><span>帧样本</span><strong>{metrics.sampleCount}</strong></div>
+        <div className="metric-row"><span>Frame P50</span><strong data-testid="metric-frame-p50">{metrics.frameP50.toFixed(2)}</strong><span>ms</span></div>
+        <div className="metric-row"><span>Frame P95</span><strong data-testid="metric-frame-p95">{metrics.frameP95.toFixed(2)}</strong><span>ms</span></div>
+        <div className="metric-row"><span>交互下一帧 P95</span><strong data-testid="metric-interaction-p95">{metrics.interactionP95.toFixed(2)}</strong><span>ms</span></div>
+        <div className="metric-row"><span>帧样本</span><strong data-testid="metric-frame-samples">{metrics.sampleCount}</strong></div>
         <div className="metric-row"><span>渲染器</span><strong>{renderer}</strong></div>
         <div className="metric-row"><span>文档摘要</span><strong>{store.hash}</strong></div>
         <div className="panel-separator" />
