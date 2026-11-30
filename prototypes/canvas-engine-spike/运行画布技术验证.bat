@@ -54,6 +54,7 @@ if not "%EXIT_CODE%"=="0" goto :failed
 echo.
 echo 验证结束。反馈文件：%FEEDBACK%
 echo 详细日志：artifacts\ui04-tech-run.log
+if defined GITHUB_ACTIONS exit /b 0
 if defined CI exit /b 0
 pause
 exit /b 0
@@ -69,6 +70,7 @@ if /i "%STAGE%"=="模拟失败路径自测" >> "%FEEDBACK%" echo 自测：主动
 echo.
 echo [验证失败] 阶段：%STAGE%
 echo 已生成反馈文件：%FEEDBACK%
+if defined GITHUB_ACTIONS exit /b %EXIT_CODE%
 if defined CI exit /b %EXIT_CODE%
 pause
 exit /b %EXIT_CODE%

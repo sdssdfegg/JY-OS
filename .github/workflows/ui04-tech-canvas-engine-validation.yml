@@ -88,7 +88,8 @@ jobs:
         continue-on-error: true
         shell: pwsh
         run: |
-          & '.\\运行画布技术验证.bat'
+          $env:CI = 'true'
+          & '.\运行画布技术验证.bat'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Self-test batch failure feedback path
@@ -97,8 +98,9 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path artifacts | Out-Null
+          $env:CI = 'true'
           $env:UI04_FEEDBACK_FILE = 'artifacts/ui04-tech-r1-failure-path-selftest.txt'
-          & '.\\运行画布技术验证.bat' '--self-test-failure'
+          & '.\运行画布技术验证.bat' '--self-test-failure'
           if ($LASTEXITCODE -eq 0) { throw 'Expected the simulated failure entry to return non-zero.' }
           $content = Get-Content $env:UI04_FEEDBACK_FILE -Raw
           if ($content -notmatch '模拟失败路径自测') { throw 'Failure feedback file did not contain the simulated failure stage.' }
