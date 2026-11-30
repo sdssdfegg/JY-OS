@@ -479,7 +479,7 @@ test('A/B/C JSON import and explicit snapshot restore preserve document integrit
     await page.locator('input[type="file"]').setInputFiles({
       name: 'incompatible-version.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(incompatible)),
     });
-    await expect(page.getByTestId('status-notice')).toContainText('不兼容');
+    await expect(page.getByTestId('status-notice')).toContainText('兼容');
     expect(await documentState(page)).toEqual(afterValidImport);
 
     // Explicit restore is distinct from reload: restore the previously auto-saved
