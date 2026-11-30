@@ -88,7 +88,21 @@ export function PixiEngine(props: EngineProps) {
         const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); latest.current.onEndGesture(); };
         window.addEventListener('pointermove', move); window.addEventListener('pointerup', up, { once: true });
       });
-      root.on('pointertap', (event) => { if (node.kind === 'text' && (event.nativeEvent as MouseEvent).detail > 1) setEditingId(node.id); });
+      root.on('pointertap', (event) => {
+        const native = event.nativeEvent as PointerEvent;
+        const selected = latest.current.selection.nodeIds;
+        if (native.shiftKey) {
+          latest.current.onSelect(selected.includes(node.id)
+            ? selected.filter((id) => id !== node.id)
+            : [...selected, node.id]);
+        } else {
+          // Pointer-down preserves the current multi-selection so dragging one
+          // selected node moves the full group. A completed tap, however,
+          // collapses selection to the tapped node just like A/C.
+          latest.current.onSelect([node.id]);
+        }
+        if (node.kind === 'text' && native.detail > 1) setEditingId(node.id);
+      });
       view.inputPort.eventMode = 'static'; view.inputPort.cursor = 'crosshair';
       view.inputPort.on('pointerdown', (event) => {
         event.stopPropagation(); (event.nativeEvent as PointerEvent).stopPropagation();
