@@ -189,7 +189,7 @@ async function editTextNode(page: Page, engine: typeof engines[number]['id'], id
   const editor = engine === 'pixi'
     ? page.locator('.pixi-text-editor')
     : page.locator('[data-node-id="' + id + '"] textarea').first();
-  await editor.waitFor();
+  await editor.waitFor({ state: 'visible', timeout: 5000 });
   await editor.fill('R1 交互测试：自由创作文本，可不连接任何节点。');
   await page.locator('.canvas-caption strong').click();
   await page.waitForTimeout(400);

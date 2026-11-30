@@ -15,6 +15,7 @@ export function PixiEngine(props: EngineProps) {
   const spacePressed = useRef(false);
   const [ready, setReady] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const lastTextTap = useRef<{ nodeId: string; at: number } | null>(null);
   const [pickerId, setPickerId] = useState('');
   const editingNode = props.document.nodes.find((node) => node.id === editingId);
 
@@ -93,7 +94,19 @@ export function PixiEngine(props: EngineProps) {
         // pointerdown already applies Shift-additive selection. Do not toggle
         // again here; only a completed non-Shift tap collapses a multi-selection.
         if (!native.shiftKey) latest.current.onSelect([node.id]);
-        if (node.kind === 'text' && native.detail > 1) setEditingId(node.id);
+        if (node.kind === 'text') {
+          // Pixi's native pointer event detail is not a reliable click count.
+          // Detect two completed taps on the same text node instead, independent
+          // of canvas zoom and React/Pixi view reconstruction between taps.
+          const now = performance.now();
+          const previous = lastTextTap.current;
+          if (previous?.nodeId === node.id && now - previous.at <= 420) {
+            setEditingId(node.id);
+            lastTextTap.current = null;
+          } else {
+            lastTextTap.current = { nodeId: node.id, at: now };
+          }
+        }
       });
       view.inputPort.eventMode = 'static'; view.inputPort.cursor = 'crosshair';
       view.inputPort.on('pointerdown', (event) => {
