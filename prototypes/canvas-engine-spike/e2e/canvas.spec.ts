@@ -293,6 +293,10 @@ test('A/B/C use identical fixtures and record 100/500/1000 renderer samples', as
 });
 
 test('A/B/C complete the same core editing and relation interactions', async ({ page }) => {
+  // This single parity test deliberately executes the complete interaction
+  // matrix three times (XYFlow, Pixi, Hybrid) on the same Windows runner.
+  // Keep every assertion; give the combined route matrix its own time budget.
+  test.setTimeout(420_000);
   for (const engine of engines) {
     await page.goto('/');
     await page.evaluate(() => localStorage.clear());
