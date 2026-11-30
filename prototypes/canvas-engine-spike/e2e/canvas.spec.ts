@@ -392,7 +392,7 @@ test('A/B/C complete the same core editing and relation interactions', async ({ 
     if (engine.id === 'xyflow') {
       await page.locator('.react-flow__node[data-id="' + taskNode.id + '"] .task-row button').click();
     } else if (engine.id === 'hybrid') {
-      await page.locator('.hybrid-node[data-node-id="' + taskNode.id + '"] button:not(.dom-port)').click();
+      await page.locator('.hybrid-node[data-node-id="' + taskNode.id + '"] .task-row button').click();
     } else {
       const taskPoint = await nodePoint(page, taskNode.id, 'task');
       await page.mouse.click(taskPoint.x, taskPoint.y);
