@@ -1,5 +1,5 @@
-import { useMemo, useRef } from 'react';
-import { Background, BackgroundVariant, Controls, MiniMap, ReactFlow, type Node, type Edge, type NodeChange, type OnConnect, applyNodeChanges, addEdge } from '@xyflow/react';
+import { useMemo } from 'react';
+import { Background, BackgroundVariant, Controls, MiniMap, ReactFlow, type Node, type Edge, type NodeChange, type OnConnect } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import type { CanvasNode, CanvasViewport } from '../domain/model';
 import { NodeCard } from './NodeCard';
@@ -10,7 +10,6 @@ const nodeTypes = {
 };
 
 export function XyflowEngine(props: EngineProps & { onEditText: (id: string, text: string) => void; onTask: (id: string) => void }) {
-  const drag = useRef<Map<string, { x: number; y: number }>>(new Map());
   const nodes: Node[] = useMemo(() => props.document.nodes.filter((node) => node.kind !== 'group').map((node) => ({
     id: node.id, type: 'canvas', position: { x: node.x, y: node.y }, width: node.width, height: node.height, zIndex: node.zIndex, selected: props.selection.nodeIds.includes(node.id), data: { node, onEdit: (text: string) => props.onEditText(node.id, text), onTask: () => props.onTask(node.id) },
   })), [props.document.nodes, props.selection.nodeIds, props.onEditText, props.onTask]);
