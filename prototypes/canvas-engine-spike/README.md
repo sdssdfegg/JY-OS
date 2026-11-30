@@ -103,9 +103,9 @@ corepack pnpm exec node scripts/run-validation.mjs
 
 ## 指标解释与限制
 
-性能 JSON 记录每个引擎在 100/500/1000 档的节点配额、Fixture Hash、Runner 浏览器环境、页面规模切换耗时，以及应用采集的 Frame Time P50/P95 和“输入事件到下一 requestAnimationFrame”的响应近似值。
+性能 JSON 对每个引擎 × 节点规模 × 场景单独重置采样缓冲，记录 100/500/1000 档的节点配额、Fixture Hash、Runner 浏览器环境、页面规模切换耗时、原始 Frame Time 间隔数组、P50/P95、>33.3ms 长帧数、帧样本数，以及“输入事件到下一 requestAnimationFrame”的响应近似值。每个采样窗口会执行一次真实空白画布点击以采集交互样本。
 
-这些 JS 指标不是物理输入到显示器发光延迟，也不等价于独立操作系统进程 CPU/内存采样。GPU 利用率、显存和进程级 CPU/内存如果没有可靠系统采集器，必须标记 NOT AVAILABLE。GitHub Hosted Runner 性能数据不能替代负责人 R1 参考机实测。
+这些 JS 指标不是物理输入到显示器发光延迟，也不等价于独立操作系统进程 CPU/内存采样。单次 Hosted Runner 运行的数据只用于复现实验和识别问题，不能直接当作真实设备长期性能承诺。GPU 利用率、显存和进程级 CPU/内存如果没有可靠系统采集器，必须标记 NOT AVAILABLE。GitHub Hosted Runner 性能数据不能替代负责人 R1 参考机实测。
 
 ## 许可证和安全边界
 
