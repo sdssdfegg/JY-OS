@@ -69,17 +69,29 @@ export function HybridEngine(props: EngineProps) {
   const beginNodeDrag = (event: ReactPointerEvent<HTMLDivElement>, nodeId: string) => {
     if ((event.target as HTMLElement).closest('textarea,button')) return;
     event.stopPropagation();
-    const selected = latest.current.selection.nodeIds, ids = selected.includes(nodeId) ? [...selected] : [nodeId];
-    latest.current.onSelect(event.shiftKey ? [...new Set([...selected, nodeId])] : ids);
+    const selected = latest.current.selection.nodeIds, shift = event.shiftKey;
+    const ids = selected.includes(nodeId) ? [...selected] : [nodeId];
+    latest.current.onSelect(shift ? [...new Set([...selected, nodeId])] : ids);
     latest.current.onBeginGesture();
     const startX = event.clientX, startY = event.clientY, zoom = latest.current.viewport.zoom;
-    let lastX = 0, lastY = 0;
+    let lastX = 0, lastY = 0, moved = false;
     const move = (e: PointerEvent) => {
-      const dx = (e.clientX - startX) / zoom, dy = (e.clientY - startY) / zoom;
+      const screenDx = e.clientX - startX, screenDy = e.clientY - startY;
+      if (Math.abs(screenDx) + Math.abs(screenDy) > 3) moved = true;
+      if (!moved) return;
+      const dx = screenDx / zoom, dy = screenDy / zoom;
       latest.current.onMoveNodes(ids, dx - lastX, dy - lastY); lastX = dx; lastY = dy;
     };
-    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); latest.current.onEndGesture(); };
-    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up, { once: true });
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      // A plain click collapses a marquee/multi-selection; only a real drag
+      // preserves the group, while Shift-click keeps the additive selection.
+      if (!moved && !shift) latest.current.onSelect([nodeId]);
+      latest.current.onEndGesture();
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up, { once: true });
   };
   const beginResize = (event: ReactPointerEvent<HTMLButtonElement>, nodeId: string, width: number, height: number) => {
     event.stopPropagation(); latest.current.onBeginGesture();
