@@ -1,0 +1,35 @@
+{
+  "name": "jyos-canvas-engine-spike",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "description": "隔离的 JY-OS Canvas A/B/C 技术验证原型，不是正式产品代码。",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint src tests e2e scripts",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "build": "vite build",
+    "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e"
+  },
+  "dependencies": {
+    "@xyflow/react": "13.0.3",
+    "pixi.js": "8.23.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "22.20.7",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@types/web": "0.0.367",
+    "@vitejs/plugin-react": "6.3.0",
+    "oxlint": "1.95.0",
+    "typescript": "7.0.2",
+    "vite": "8.3.8",
+    "vitest": "5.1.2"
+  }
+}
