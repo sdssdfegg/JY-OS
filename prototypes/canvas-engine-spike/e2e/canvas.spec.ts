@@ -382,7 +382,7 @@ test('A/B/C complete the same core editing and relation interactions', async ({ 
     // Mock Task advances locally; no remote provider is involved.
     const statusBefore = taskNode.taskStatus;
     if (engine.id === 'xyflow') {
-      await page.locator('.react-flow__node[data-id="' + taskNode.id + '"] button').click();
+      await page.locator('.react-flow__node[data-id="' + taskNode.id + '"] .task-row button').click();
     } else if (engine.id === 'hybrid') {
       await page.locator('.hybrid-node[data-node-id="' + taskNode.id + '"] button:not(.dom-port)').click();
     } else {
