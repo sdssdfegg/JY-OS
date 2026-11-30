@@ -54,6 +54,7 @@ if not "%EXIT_CODE%"=="0" goto :failed
 echo.
 echo 验证结束。反馈文件：%FEEDBACK%
 echo 详细日志：artifacts\ui04-tech-run.log
+if defined CI exit /b 0
 pause
 exit /b 0
 
