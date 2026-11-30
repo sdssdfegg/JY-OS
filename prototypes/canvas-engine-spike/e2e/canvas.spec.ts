@@ -185,8 +185,8 @@ async function collectPerf(page: Page, engine: string, count: number) {
     hardwareConcurrency: navigator.hardwareConcurrency ?? null,
     deviceMemory: (navigator as Navigator & {deviceMemory?: number}).deviceMemory ?? null,
     fixtureHash: document.querySelector('[data-testid="fixture-hash"]')?.textContent ?? null,
-    renderedNodes: document.querySelector('[data-testid="engine-surface"]')?.getAttribute('data-rendered-node-count') ?? null,
-    renderedGroups: document.querySelector('[data-testid="engine-surface"]')?.getAttribute('data-rendered-group-count') ?? null,
+    renderedNodes: document.querySelector('[data-testid="engine-surface"]')?.getAttribute('data-rendered-node-count') ?? String(document.querySelectorAll('.react-flow__node').length),
+    renderedGroups: document.querySelector('[data-testid="engine-surface"]')?.getAttribute('data-rendered-group-count') ?? String(document.querySelectorAll('.react-flow__node[data-id^="group-"]').length),
     textureCount: document.querySelector('[data-testid="engine-surface"]')?.getAttribute('data-loaded-textures') ?? null,
   }));
   return { engine, count, seed: doc.seed, scene: doc.scene, typeCounts: counts, edgeCount: doc.edges.length, fixtureHash: rendered.fixtureHash, metrics, environment: rendered };

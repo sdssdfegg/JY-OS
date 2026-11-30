@@ -101,10 +101,12 @@ jobs:
           $env:CI = 'true'
           $env:UI04_FEEDBACK_FILE = 'artifacts/ui04-tech-r1-failure-path-selftest.txt'
           & '.\运行画布技术验证.bat' '--self-test-failure'
-          if ($LASTEXITCODE -eq 0) { throw 'Expected the simulated failure entry to return non-zero.' }
-          $content = Get-Content $env:UI04_FEEDBACK_FILE -Raw
-          if ($content -notmatch '模拟失败路径自测') { throw 'Failure feedback file did not contain the simulated failure stage.' }
-          if ($content -notmatch 'Exit Code：42') { throw 'Failure feedback file did not preserve the exit code.' }
+          $failureExitCode = $LASTEXITCODE
+          if ($failureExitCode -ne 42) { throw ('Expected self-test exit code 42, got ' + $failureExitCode) }
+          $content = [System.IO.File]::ReadAllText((Resolve-Path $env:UI04_FEEDBACK_FILE))
+          if (-not $content.Contains('模拟失败路径自测')) { throw 'Failure feedback file did not contain the simulated failure stage.' }
+          if (-not $content.Contains('SELFTEST_EXIT_CODE=42')) { throw 'Failure feedback file did not preserve its self-test exit code marker.' }
+          if (-not $content.Contains('Exit Code')) { throw 'Failure feedback file did not preserve the exit code field.' }
 
       - name: Write complete Windows result and failure feedback
         id: summary

@@ -5,18 +5,19 @@ cd /d "%~dp0"
 set "FEEDBACK=%UI04_FEEDBACK_FILE%"
 if not defined FEEDBACK set "FEEDBACK=UI-04-TECH-R1-本机测试反馈.txt"
 set "NODE_VERSION=NOT CHECKED"
+set "PNPM_VERSION=NOT CHECKED"
 set "PNPM_CMD=pnpm"
-if /i "%~1"=="--self-test-failure" (
-  set "STAGE=模拟失败路径自测"
-  set "EXIT_CODE=42"
-  goto :failed
-)
 set "STAGE=启动"
 set "EXIT_CODE=0"
 > "%FEEDBACK%" echo [UI-04-TECH-R1 本机验证反馈]
 >> "%FEEDBACK%" echo 开始时间：%DATE% %TIME%
 >> "%FEEDBACK%" echo 目录：%CD%
 >> "%FEEDBACK%" echo.
+if /i "%~1"=="--self-test-failure" (
+  set "STAGE=模拟失败路径自测"
+  set "EXIT_CODE=42"
+  goto :failed
+)
 echo.
 echo ================================================
 echo       JY-OS 画布引擎技术验证（UI-04-TECH-R1）
@@ -36,7 +37,7 @@ if errorlevel 1 (
   if errorlevel 1 (set "EXIT_CODE=2"&goto :failed)
   set "PNPM_CMD=corepack pnpm"
 )
-call %PNPM_CMD% --version
+for /f "delims=" %%V in ('call %PNPM_CMD% --version') do set "PNPM_VERSION=%%V"
 if errorlevel 1 (set "EXIT_CODE=2"&goto :failed)
 set "STAGE=冻结锁文件安装"
 echo [1/3] 按 pnpm-lock.yaml 冻结安装依赖...
@@ -64,7 +65,10 @@ exit /b 0
 >> "%FEEDBACK%" echo 失败阶段：%STAGE%
 >> "%FEEDBACK%" echo Exit Code：%EXIT_CODE%
 >> "%FEEDBACK%" echo Node：%NODE_VERSION%
-if /i "%STAGE%"=="模拟失败路径自测" >> "%FEEDBACK%" echo 自测：主动强制进入失败分支，非真实依赖或测试故障。
+>> "%FEEDBACK%" echo pnpm：%PNPM_VERSION%
+if /i "%STAGE%"=="模拟失败路径自测" (
+  >> "%FEEDBACK%" echo SELFTEST_EXIT_CODE=42
+)
 >> "%FEEDBACK%" echo 状态：FAIL；尚未执行的检查不会标记为 PASS。
 >> "%FEEDBACK%" echo.
 echo.
