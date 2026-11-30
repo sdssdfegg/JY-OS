@@ -6,12 +6,17 @@ set "FEEDBACK=%UI04_FEEDBACK_FILE%"
 if not defined FEEDBACK set "FEEDBACK=UI-04-TECH-R1-本机测试反馈.txt"
 set "NODE_VERSION=NOT CHECKED"
 set "PNPM_VERSION=NOT CHECKED"
+set "WINDOWS_VERSION=NOT CHECKED"
+for /f "delims=" %%V in ('ver') do set "WINDOWS_VERSION=%%V"
+set "WINDOWS_ARCH=%PROCESSOR_ARCHITECTURE%"
 set "PNPM_CMD=pnpm"
 set "STAGE=启动"
 set "EXIT_CODE=0"
 > "%FEEDBACK%" echo [UI-04-TECH-R1 本机验证反馈]
 >> "%FEEDBACK%" echo 开始时间：%DATE% %TIME%
 >> "%FEEDBACK%" echo 目录：%CD%
+>> "%FEEDBACK%" echo Windows：%WINDOWS_VERSION%
+>> "%FEEDBACK%" echo 架构：%WINDOWS_ARCH%
 >> "%FEEDBACK%" echo.
 if /i "%~1"=="--self-test-failure" (
   set "STAGE=模拟失败路径自测"
@@ -66,6 +71,8 @@ exit /b 0
 >> "%FEEDBACK%" echo Exit Code：%EXIT_CODE%
 >> "%FEEDBACK%" echo Node：%NODE_VERSION%
 >> "%FEEDBACK%" echo pnpm：%PNPM_VERSION%
+>> "%FEEDBACK%" echo Windows：%WINDOWS_VERSION%
+>> "%FEEDBACK%" echo 架构：%WINDOWS_ARCH%
 if /i "%STAGE%"=="模拟失败路径自测" (
   >> "%FEEDBACK%" echo SELFTEST_EXIT_CODE=42
 )

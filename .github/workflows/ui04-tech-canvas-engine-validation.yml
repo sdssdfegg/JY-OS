@@ -107,6 +107,8 @@ jobs:
           if (-not $content.Contains('模拟失败路径自测')) { throw 'Failure feedback file did not contain the simulated failure stage.' }
           if (-not $content.Contains('SELFTEST_EXIT_CODE=42')) { throw 'Failure feedback file did not preserve its self-test exit code marker.' }
           if (-not $content.Contains('Exit Code')) { throw 'Failure feedback file did not preserve the exit code field.' }
+          if (-not $content.Contains('Windows：')) { throw 'Failure feedback file did not preserve the Windows version.' }
+          if (-not $content.Contains('架构：')) { throw 'Failure feedback file did not preserve the platform architecture.' }
           exit 0
 
       - name: Write complete Windows result and failure feedback
