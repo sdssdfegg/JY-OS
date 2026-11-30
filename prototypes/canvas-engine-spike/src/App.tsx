@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { XyflowEngine } from './engines/XyflowEngine';
 import { PixiEngine } from './engines/PixiEngine';
 import { HybridEngine } from './engines/HybridEngine';
@@ -20,13 +20,14 @@ export default function App() {
   const [engine, setEngine] = useState<Engine>('xyflow');
   const [count, setCount] = useState(100);
   const [scene, setScene] = useState<SceneKind>('mixed');
-  const [seed, setSeed] = useState(20261130);
+  const [seed] = useState(20261130);
   const [revision, setRevision] = useState(0);
   const [renderedObjects, setRenderedObjects] = useState(0);
   const [renderer, setRenderer] = useState('初始化中');
   const [notice, setNotice] = useState('节点可独立存在；连线只是可选关系，不会自动执行');
   const initial = useMemo(() => createFixture(count, scene, seed), [count, scene, seed, revision]);
   const store = useCanvasStore(initial);
+  useEffect(() => { store.replace(createFixture(count, scene, seed)); }, [count, scene, seed]);
   const storageKey = 'jyos-canvas-spike:' + count + ':' + scene + ':' + seed;
   useDebouncedSave(store.document, storageKey);
   const performance = usePerformanceSampler(store.document, engine, renderedObjects);
