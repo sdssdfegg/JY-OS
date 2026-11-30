@@ -90,17 +90,9 @@ export function PixiEngine(props: EngineProps) {
       });
       root.on('pointertap', (event) => {
         const native = event.nativeEvent as PointerEvent;
-        const selected = latest.current.selection.nodeIds;
-        if (native.shiftKey) {
-          latest.current.onSelect(selected.includes(node.id)
-            ? selected.filter((id) => id !== node.id)
-            : [...selected, node.id]);
-        } else {
-          // Pointer-down preserves the current multi-selection so dragging one
-          // selected node moves the full group. A completed tap, however,
-          // collapses selection to the tapped node just like A/C.
-          latest.current.onSelect([node.id]);
-        }
+        // pointerdown already applies Shift-additive selection. Do not toggle
+        // again here; only a completed non-Shift tap collapses a multi-selection.
+        if (!native.shiftKey) latest.current.onSelect([node.id]);
         if (node.kind === 'text' && native.detail > 1) setEditingId(node.id);
       });
       view.inputPort.eventMode = 'static'; view.inputPort.cursor = 'crosshair';
