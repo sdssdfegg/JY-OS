@@ -59,7 +59,11 @@ async function dragNode(page: Page, engine: typeof engines[number]['id'], id: st
   } else if (engine === 'hybrid') {
     const box = await page.locator('.hybrid-node[data-node-id="' + id + '"] header').boundingBox();
     if (!box) throw new Error('Hybrid node header is not visible');
-    start = { x: box.x + Math.min(70, box.width / 2), y: box.y + 14 };
+    // Hybrid DOM nodes are transformed by the canvas zoom. At 23% zoom,
+    // header height is only ~4px; a fixed +14px offset lands in the textarea,
+    // whose pointer handler intentionally stops propagation. Start inside the
+    // measured visible header instead of using a world-space pixel constant.
+    start = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   } else start = await nodePoint(page, id, 'header');
   await page.mouse.move(start.x, start.y);
   await page.mouse.down();
