@@ -4,7 +4,7 @@ import { XyflowEngine } from './engines/XyflowEngine';
 import { PixiEngine } from './engines/PixiEngine';
 import { HybridEngine } from './engines/HybridEngine';
 import { createFixture, type CanvasDocument, type NodeKind, type SceneKind } from './domain/model';
-import { exportDocument, snapshotKey, useCanvasStore, useFrameMetrics } from './domain/store';
+import { exportDocument, readActiveDocument, snapshotKey, useCanvasStore, useFrameMetrics } from './domain/store';
 
 type Engine = 'xyflow' | 'pixi' | 'hybrid';
 const engines: { id: Engine; name: string; note: string }[] = [
@@ -21,13 +21,17 @@ declare global {
 }
 
 export default function App() {
+  const [startupDocument] = useState(() => readActiveDocument());
   const [engine, setEngine] = useState<Engine>('xyflow');
-  const [count, setCount] = useState(100);
-  const [scene, setScene] = useState<SceneKind>('mixed');
+  const [count, setCount] = useState(startupDocument?.nodes.length ?? 100);
+  const [scene, setScene] = useState<SceneKind>(startupDocument?.scene ?? 'mixed');
   const [renderedObjects, setRenderedObjects] = useState(0);
   const [renderer, setRenderer] = useState('初始化中');
   const [notice, setNotice] = useState('节点可以独立存在；连线只是可选关系，不会自动执行');
-  const initial = useMemo(() => createFixture(count, scene, 20261130), [count, scene]);
+  const initial = useMemo(() => {
+    if (startupDocument && startupDocument.nodes.length === count && startupDocument.scene === scene) return startupDocument;
+    return createFixture(count, scene, 20261130);
+  }, [count, scene, startupDocument]);
   const store = useCanvasStore(initial);
   const metrics = useFrameMetrics(engine + ':' + count + ':' + scene);
   const stats = useMemo(() => store.document.nodes.reduce<Record<string, number>>((acc, node) => { acc[node.kind] = (acc[node.kind] ?? 0) + 1; return acc; }, {}), [store.document.nodes]);

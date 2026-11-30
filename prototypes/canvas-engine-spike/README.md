@@ -45,7 +45,7 @@ media-dense 场景将 Image + Reference 配额提高到 60%；mixed 为 36%。�
 - 连接校验：拒绝端口类型不兼容、重复、自连接及形成循环的关系。
 - 语义操作：新增、移动、尺寸调整、删除、连接、断开、文本编辑、Mock Task 状态推进均写回 CanvasDocument。
 - 拖动和尺寸调整使用手势事务；连续 pointermove 合并为一个 Undo 项。
-- 每个文档以 ID 作为 localStorage 快照键，300ms 防抖保存；初次加载实际从已有快照 rehydrate。可导出 JSON，也可导入兼容的 CanvasDocument。
+- 每个文档以 ID 作为 localStorage 快照键，300ms 防抖保存；另有 active-document 指针记录最后活动文档。启动时先读取该指针，恢复节点数量/场景与对应快照，再完整 rehydrate 节点、边和视口。可导出 JSON，也可导入兼容的 CanvasDocument。
 - 键盘：DOM 节点有可见 focus ring；Enter/Space 选中焦点节点；Delete 删除所选；Ctrl+Z/Ctrl+Y 撤销/重做。Pixi 另提供当前可见节点的键盘选择器。Group 的可拖动命中区域限于标题栏，容器背景不会遮挡画布空白区域的框选和视口操作。
 
 ## 工具链与锁文件

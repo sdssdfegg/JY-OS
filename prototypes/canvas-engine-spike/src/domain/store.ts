@@ -8,7 +8,14 @@ function readSnapshot(key: string): CanvasDocument | null {
     return value;
   } catch { return null; }
 }
+export const ACTIVE_DOCUMENT_KEY = 'jyos-canvas-spike:active-document';
 export function snapshotKey(id: string): string { return 'jyos-canvas-spike:snapshot:' + id; }
+export function readActiveDocument(): CanvasDocument | null {
+  try {
+    const activeId = localStorage.getItem(ACTIVE_DOCUMENT_KEY);
+    return activeId ? readSnapshot(snapshotKey(activeId)) : null;
+  } catch { return null; }
+}
 export function useCanvasStore(initial: CanvasDocument) {
   const [document, setDocumentState] = useState(() => typeof localStorage === 'undefined' ? initial : readSnapshot(snapshotKey(initial.id)) ?? initial);
   const documentRef = useRef(document), past = useRef<CanvasDocument[]>([]), future = useRef<CanvasDocument[]>([]);
@@ -85,7 +92,12 @@ export function useCanvasStore(initial: CanvasDocument) {
   }, [publish, syncHistory]);
   useEffect(() => { if (documentRef.current.id !== initial.id) replace(readSnapshot(snapshotKey(initial.id)) ?? initial); }, [initial.id, initial, replace]);
   useEffect(() => {
-    const timer = window.setTimeout(() => { try { localStorage.setItem(snapshotKey(document.id), JSON.stringify(document)); } catch { /* Quota errors are recorded by validation logs. */ } }, 300);
+    const timer = window.setTimeout(() => {
+      try {
+        localStorage.setItem(snapshotKey(document.id), JSON.stringify(document));
+        localStorage.setItem(ACTIVE_DOCUMENT_KEY, document.id);
+      } catch { /* Quota errors are reported by the runner. */ }
+    }, 300);
     return () => window.clearTimeout(timer);
   }, [document]);
   return { document, selection, setSelection, beginGesture, endGesture, moveNodes, resizeNode, addNode, deleteNodes, deleteSelected, connect, deleteEdge, editText, runTask, setViewport, undo, redo, replace, canUndo: past.current.length > 0, canRedo: future.current.length > 0, historyRevision, hash: hashDocument(document) };
