@@ -199,102 +199,95 @@ async function editTextNode(page: Page, engine: typeof engines[number]['id'], id
   await page.waitForTimeout(400);
   await expect.poll(async () => (await documentState(page)).nodes.find((node) => node.id === id)?.text).toContain('R1 交互测试');
 }
-async function collectPerf(page: Page, engine: typeof engines[number]['id'], count: number) {
-  // One real blank-canvas pointer input per sample window is captured as
-  // event-to-next-rAF response; it is not physical input-to-display latency.
+async function collectIndependentPerfSample(page: Page, engine: typeof engines[number]['id'], repetition: number) {
   const point = await blankCanvasPoint(page, engine);
+  const before = await page.evaluate(() => window.__canvasSpike!.getPerformanceSamples());
+  const startedAt = new Date().toISOString();
   await page.mouse.click(point.x, point.y);
   await page.waitForTimeout(1050);
-  const doc = await documentState(page);
-  const counts = doc.nodes.reduce<Record<string, number>>((result, node) => { result[node.kind] = (result[node.kind] ?? 0) + 1; return result; }, {});
-  const captured = await page.evaluate(() => {
-    if (!window.__canvasSpike) throw new Error('Performance sample probe is not ready');
-    return {
-      samples: window.__canvasSpike.getPerformanceSamples(),
-      environment: {
-        userAgent: navigator.userAgent,
-        hardwareConcurrency: navigator.hardwareConcurrency ?? null,
-        deviceMemory: (navigator as Navigator & {deviceMemory?: number}).deviceMemory ?? null,
-        fixtureHash: document.querySelector('[data-testid="fixture-hash"]')?.textContent ?? null,
-        renderedNodes: document.querySelector('[data-testid="engine-surface"]')?.getAttribute('data-rendered-node-count') ?? String(document.querySelectorAll('.react-flow__node').length),
-        renderedGroups: document.querySelector('[data-testid="engine-surface"]')?.getAttribute('data-rendered-group-count') ?? String(document.querySelectorAll('.react-flow__node[data-id^="group-"]').length),
-        textureCount: document.querySelector('[data-testid="engine-surface"]')?.getAttribute('data-loaded-textures') ?? null,
-      },
-    };
-  });
+  const captured = await page.evaluate(() => ({
+    document: window.__canvasSpike!.getDocument(),
+    samples: window.__canvasSpike!.getPerformanceSamples(),
+    environment: {
+      userAgent: navigator.userAgent,
+      hardwareConcurrency: navigator.hardwareConcurrency ?? null,
+      deviceMemory: (navigator as Navigator & {deviceMemory?: number}).deviceMemory ?? null,
+      fixtureHash: document.querySelector('[data-testid="fixture-hash"]')?.textContent ?? null,
+      renderedNodes: document.querySelector('[data-testid="engine-surface"]')?.getAttribute('data-rendered-node-count') ?? String(document.querySelectorAll('.react-flow__node').length),
+      renderedGroups: document.querySelector('[data-testid="engine-surface"]')?.getAttribute('data-rendered-group-count') ?? String(document.querySelectorAll('.react-flow__node[data-id^="group-"]').length),
+      textureCount: document.querySelector('[data-testid="engine-surface"]')?.getAttribute('data-loaded-textures') ?? null,
+    },
+  }));
+  const frames = captured.samples.frameIntervalsMs.slice(before.frameIntervalsMs.length);
+  const interactions = captured.samples.interactionNextFrameMs.slice(before.interactionNextFrameMs.length);
   const percentile = (values: number[], ratio: number) => {
     const sorted = [...values].sort((a, b) => a - b);
     return sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor((sorted.length - 1) * ratio))] : null;
   };
-  const frames = captured.samples.frameIntervalsMs;
-  const interactions = captured.samples.interactionNextFrameMs;
-  const performanceData = {
-    frameSampleCount: frames.length,
-    frameIntervalsMs: frames,
-    frameP50Ms: percentile(frames, .5),
-    frameP95Ms: percentile(frames, .95),
+  if (!frames.length || !interactions.length) throw new Error('Independent sample ' + repetition + ' has no frame or interaction observations');
+  const endedAt = new Date().toISOString();
+  return {
+    sampleRunId: engine + '-' + captured.document.scene + '-' + captured.document.nodes.length + '-' + String(repetition).padStart(2, '0'),
+    repetition, engine, scene: captured.document.scene, nodeCount: captured.document.nodes.length,
+    seed: captured.document.seed, fixtureHash: captured.environment.fixtureHash,
+    runner: 'GitHub Actions Windows Hosted Runner',
+    browser: captured.environment.userAgent,
+    environment: captured.environment,
+    startedAt, endedAt,
+    frameSampleCount: frames.length, frameIntervalsMs: frames,
+    frameP50Ms: percentile(frames, .5), frameP95Ms: percentile(frames, .95),
     longFrameCountOver33_3ms: frames.filter((value) => value > 33.3).length,
-    interactionSampleCount: interactions.length,
-    interactionNextFrameMs: interactions,
+    longFrameRatio: frames.filter((value) => value > 33.3).length / frames.length,
+    interactionSampleCount: interactions.length, interactionNextFrameMs: interactions,
+    interactionNextFrameP50Ms: percentile(interactions, .5),
     interactionNextFrameP95Ms: percentile(interactions, .95),
   };
-  expect(performanceData.frameSampleCount).toBeGreaterThan(0);
-  expect(performanceData.interactionSampleCount).toBeGreaterThan(0);
-  return { engine, count, seed: doc.seed, scene: doc.scene, typeCounts: counts, edgeCount: doc.edges.length, fixtureHash: captured.environment.fixtureHash, performance: performanceData, environment: captured.environment };
 }
 
-test('A/B/C use identical fixtures and record 100/500/1000 renderer samples', async ({ page }, testInfo) => {
-  const samples: unknown[] = [];
-  await page.goto('/');
-  await page.evaluate(() => localStorage.clear());
-  await page.reload();
-  for (const engine of engines) {
-    if (engine.id !== 'xyflow') await page.getByTestId('engine-' + engine.id).click();
-    else await page.getByTestId('engine-xyflow').click();
-    await page.getByTestId('scene-select').selectOption('mixed');
-    await page.getByTestId('size-100').click();
-    await expect(page.getByTestId('engine-surface')).toBeVisible();
-    if (engine.id !== 'xyflow') await expect(page.getByTestId('engine-surface')).toHaveAttribute('data-engine-ready','true');
-    for (const count of [100, 500, 1000]) {
-      const start = await page.evaluate(() => performance.now());
-      await page.getByTestId('size-' + count).click();
-      await expect(page.getByTestId('canvas-count')).toContainText(count + ' 节点');
-      if (engine.id !== 'xyflow') await expect(page.getByTestId('engine-surface')).toHaveAttribute('data-engine-ready','true');
-      await expect.poll(async () => (await documentState(page)).nodes.length).toBe(count);
-      const rendered = await page.evaluate((started) => performance.now() - started, start);
-      const sample = await collectPerf(page, engine.id, count);
-      samples.push({ ...sample, selectionChangeToReadyMs: rendered });
-      const nodeTotal = Object.values(sample.typeCounts as Record<string, number>).reduce((a,b)=>a+b,0);
-      expect(nodeTotal).toBe(count);
-      for (const kind of ['group','text','image','reference','modelTask','output']) expect(sample.typeCounts).toHaveProperty(kind);
-    }
-    await page.getByTestId('size-100').click();
-    await page.getByTestId('scene-select').selectOption('media-dense');
+const performanceCells = engines.flatMap((engine) =>
+  (['free', 'relationship', 'media-dense', 'mixed'] as const).flatMap((scene) =>
+    ([100, 500, 1000] as const).map((count) => ({ engine, scene, count })),
+  ),
+);
+
+for (const cell of performanceCells) {
+  test('performance 30 independent samples: ' + cell.engine.id + ' / ' + cell.scene + ' / ' + cell.count, async ({ page }, testInfo) => {
+    test.setTimeout(180_000);
+    await page.goto('/');
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    await page.getByTestId('engine-' + cell.engine.id).click();
+    await page.getByTestId('scene-select').selectOption(cell.scene);
+    await page.getByTestId('size-' + cell.count).click();
+    await expect(page.getByTestId('canvas-count')).toContainText(cell.count + ' 节点');
+    if (cell.engine.id !== 'xyflow') await expect(page.getByTestId('engine-surface')).toHaveAttribute('data-engine-ready','true');
+    await expect.poll(async () => (await documentState(page)).nodes.length).toBe(cell.count);
     const doc = await documentState(page);
-    const mediaCount = doc.nodes.filter((node) => node.kind === 'image' || node.kind === 'reference').length;
-    expect(mediaCount / doc.nodes.length).toBeGreaterThanOrEqual(.55);
-    if (engine.id === 'pixi') {
-      await expect(page.getByTestId('engine-surface')).toHaveAttribute('data-loaded-textures','4');
-      await expect(page.getByTestId('engine-surface')).toHaveAttribute('data-rendered-group-count','8');
-    } else {
-      expect(await page.locator('.node-card.node-group').count()).toBeGreaterThan(0);
-      expect(await page.locator('.node-image').count()).toBeGreaterThan(0);
+    expect(doc.scene).toBe(cell.scene);
+    expect(doc.seed).toBe(20261130);
+    const expectedHash = await page.locator('[data-testid="fixture-hash"]').textContent();
+    // A fresh engine/fixture is warmed for two seconds; warmup and route switching are excluded.
+    await page.waitForTimeout(2000);
+    const samples = [];
+    for (let repetition = 1; repetition <= 30; repetition += 1) {
+      const sample = await collectIndependentPerfSample(page, cell.engine.id, repetition);
+      expect(sample.nodeCount).toBe(cell.count);
+      expect(sample.scene).toBe(cell.scene);
+      expect(sample.fixtureHash).toBe(expectedHash);
+      samples.push(sample);
     }
-  }
-  const artifact = {
-    suite: 'UI-04-TECH-R1',
-    capturedAt: new Date().toISOString(),
-    runner: 'GitHub Actions Windows Hosted Runner',
-    browser: await page.evaluate(() => navigator.userAgent),
-    sampleDefinition: '100/500/1000 nodes; same seed 20261130; mixed scene; Frame P50/P95 and interaction-next-frame samples are UI-side summaries, not physical input-to-paint latency.',
-    samples,
-    unavailable: ['GPU utilization','GPU memory','OS process CPU/memory breakdown','physical input-to-paint latency'],
-  };
-  const path = resolve(process.cwd(), 'artifacts', 'ui04-tech-performance.json');
-  await mkdir(resolve(process.cwd(), 'artifacts'), { recursive: true });
-  await writeFile(path, JSON.stringify(artifact, null, 2), 'utf8');
-  await testInfo.attach('ui04-tech-performance.json', { path, contentType: 'application/json' });
-});
+    expect(samples).toHaveLength(30);
+    const path = resolve(process.cwd(), 'artifacts', 'performance-samples', cell.engine.id + '-' + cell.scene + '-' + cell.count + '.json');
+    await mkdir(resolve(process.cwd(), 'artifacts', 'performance-samples'), { recursive: true });
+    await writeFile(path, JSON.stringify({
+      suite: 'UI-04-TECH-R1-EVIDENCE-02', cell, seed: 20261130,
+      fixtureHash: expectedHash, warmupMs: 2000, independentRepetitions: samples.length,
+      statisticDefinition: 'Each repetition is a separate pointer interaction and 1050ms measurement window; RAF frame intervals are within-run observations and are not counted as repetitions.',
+      samples,
+    }, null, 2), 'utf8');
+    await testInfo.attach('performance-' + cell.engine.id + '-' + cell.scene + '-' + cell.count + '.json', { path, contentType: 'application/json' });
+  });
+}
 
 test('A/B/C complete the same core editing and relation interactions', async ({ page }) => {
   // This single parity test deliberately executes the complete interaction
@@ -448,5 +441,76 @@ test('A/B/C complete the same core editing and relation interactions', async ({ 
     expect(download.suggestedFilename()).toContain('.json');
     await page.reload();
     await expect.poll(async () => JSON.stringify(await documentState(page))).toBe(snapshotHash);
+  }
+});
+
+
+test('A/B/C JSON import and explicit snapshot restore preserve document integrity', async ({ page }) => {
+  test.setTimeout(300_000);
+  for (const engine of engines) {
+    await page.goto('/');
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    await page.getByTestId('engine-' + engine.id).click();
+    if (engine.id !== 'xyflow') await expect(page.getByTestId('engine-surface')).toHaveAttribute('data-engine-ready','true');
+    const original = await documentState(page);
+    const imported = structuredClone(original);
+    imported.nodes[0].x += 123;
+    imported.nodes[0].width += 17;
+    imported.viewport = { x: 211, y: 137, zoom: 0.91 };
+    const importedText = JSON.stringify(imported);
+    await page.locator('input[type="file"]').setInputFiles({
+      name: 'valid-canvas-document.json', mimeType: 'application/json', buffer: Buffer.from(importedText),
+    });
+    await expect.poll(async () => JSON.stringify(await documentState(page))).toBe(importedText);
+    const afterValidImport = await documentState(page);
+    expect(afterValidImport.nodes.map((node) => node.id)).toEqual(imported.nodes.map((node) => node.id));
+    expect(afterValidImport.edges.map((edge) => edge.id)).toEqual(imported.edges.map((edge) => edge.id));
+    expect(afterValidImport.nodes.map((node) => node.kind)).toEqual(imported.nodes.map((node) => node.kind));
+    expect(afterValidImport.viewport).toEqual(imported.viewport);
+
+    await page.locator('input[type="file"]').setInputFiles({
+      name: 'invalid-json.json', mimeType: 'application/json', buffer: Buffer.from('{ definitely not json'),
+    });
+    await expect(page.getByTestId('status-notice')).toContainText('JSON');
+    expect(await documentState(page)).toEqual(afterValidImport);
+
+    const incompatible = { ...imported, schemaVersion: 999 };
+    await page.locator('input[type="file"]').setInputFiles({
+      name: 'incompatible-version.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(incompatible)),
+    });
+    await expect(page.getByTestId('status-notice')).toContainText('不兼容');
+    expect(await documentState(page)).toEqual(afterValidImport);
+
+    // Explicit restore is distinct from reload: restore the previously auto-saved
+    // snapshot after replacing the in-memory document with a fresh fixture.
+    await page.waitForTimeout(450);
+    const savedSnapshot = await documentState(page);
+    await page.getByTestId('reload-fixture').click();
+    await expect.poll(async () => JSON.stringify(await documentState(page))).not.toBe(JSON.stringify(savedSnapshot));
+    await page.getByTestId('restore-snapshot').click();
+    await expect.poll(async () => JSON.stringify(await documentState(page))).toBe(JSON.stringify(savedSnapshot));
+
+    // A corrupted snapshot must be rejected without replacing the current document.
+    const beforeCorruptRestore = await documentState(page);
+    await page.evaluate((id) => localStorage.setItem('jyos-canvas-spike:snapshot:' + id, '{broken'), beforeCorruptRestore.id);
+    await page.getByTestId('restore-snapshot').click();
+    await expect(page.getByTestId('status-notice')).toContainText('恢复失败');
+    expect(await documentState(page)).toEqual(beforeCorruptRestore);
+
+    // Save two different fixture documents and switch between their IDs.
+    await page.waitForTimeout(450);
+    const docA = await documentState(page);
+    await page.getByTestId('size-500').click();
+    await expect(page.getByTestId('canvas-count')).toContainText('500 节点');
+    await page.waitForTimeout(450);
+    const docB = await documentState(page);
+    expect(docB.id).not.toBe(docA.id);
+    await page.getByTestId('size-100').click();
+    await expect.poll(async () => (await documentState(page)).id).toBe(docA.id);
+    expect(await documentState(page)).toEqual(docA);
+    await page.getByTestId('size-500').click();
+    await expect.poll(async () => (await documentState(page)).id).toBe(docB.id);
+    expect(await documentState(page)).toEqual(docB);
   }
 });
