@@ -50,7 +50,7 @@
 | @playwright/test | 1.65.1 | Apache-2.0 | E2E |
 | oxlint | 1.95.0 | MIT | Lint |
 
-来源为 npm 包元数据。<Cite refs={["turn361175search1","turn361175search0","turn361175search2","turn361175search3"]} />
+来源：[@xyflow/react npm](https://www.npmjs.com/package/%40xyflow/react)、[pixi.js npm](https://www.npmjs.com/package/pixi.js)、[@playwright/test npm](https://www.npmjs.com/package/%40playwright/test)、[vitest npm](https://www.npmjs.com/package/vitest)。
 
 **重要：当前 pnpm-lock.yaml 只有格式骨架和空 importers，不是完整解析锁文件。** CI/Windows 入口使用 --no-frozen-lockfile 尝试生成解析结果，但没有实际安装证据。依赖安装和锁文件完整性均 NOT VERIFIED，需先生成并提交真实锁文件。
 
