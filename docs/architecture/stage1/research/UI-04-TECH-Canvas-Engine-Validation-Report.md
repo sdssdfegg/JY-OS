@@ -1,96 +1,146 @@
 # UI-04-TECH Canvas Engine 技术验证报告
 
 - 日期：2026-11-30
-- 基线：e9c4b1f2f9b973c8cada890ad253145f92e33493
-- 目标分支：spike/ui-04-tech-canvas-engine-validation
-- 状态：部分完成；未完成候选路线功能对等及真实自动化验证
-- 性质：隔离技术验证原型，不是正式产品实现，不冻结技术决策
+- 工作包：UI-04-TECH / UI-04-TECH-R1
+- 目标分支：`spike/ui-04-tech-canvas-engine-validation`
+- 修复基线：`f7534eb31cd897bbbf5fdae6976c9c0bc7a0dbd4`
+- 本次验证最终 HEAD：`e9d175d78a9b9a96b5b744e2e94b512e62b5f4c0`
+- Windows Workflow： [Run 46433014452](https://github.com/sdssdfegg/JY-OS/actions/runs/46433014452)
+- Artifact： [ui04-tech-r1-windows-evidence / ID 15387420958](https://github.com/sdssdfegg/JY-OS/actions/runs/46433014452/artifacts/15387420958)
+- 状态：**完成待验收（Windows Hosted Runner 自动化 PASS；负责人 R1 实机性能证据仍待补）**
+- 性质：隔离技术验证原型，不是正式产品实现，不冻结最终技术路线。
 
-## 1. 产品交互模型
-遵循负责人确认的 C：自由创作基础 + 可选节点关系增强。所有节点可独立存在、自由组织；连线仅表达输入/引用/任务关系，不执行工作流。Fixture 包含 Text、Image、Reference、ModelTask、Output、Group。Mock Task 只推进本地状态，不访问 Provider。
+## 1. 负责人已确认的产品交互方向
 
-## 2. A/B/C 实现矩阵
-状态：IMPLEMENTED=源码有实现；PARTIAL=部分实现；NOT VERIFIED=没有运行证据。
+本原型遵循“自由创作是基础，节点关系是可选增强”。Text、Image、Reference、ModelTask、Output、Group 节点可在同一画布中独立存在和自由组织；用户需要时才通过端口和连线表达输入/任务结果关系。Group 是空间容器，不是流程步骤。连线不触发工作流，不访问 Provider，也不产生费用。
 
-| 能力 | A @xyflow/react | B PixiJS | C DOM + PixiJS |
+## 2. 三路线实现与共同交互验收
+
+三路线均使用同一份 `CanvasDocument`、`CanvasNode`、`CanvasEdge`、`Port`、`CanvasViewport`、`SelectionState`、共享 Store、Fixture 和资产 ID。React Flow Node、Pixi DisplayObject 与 DOM 元素都不是持久化格式。
+
+| 验收能力 | A：@xyflow/react | B：PixiJS | C：DOM + PixiJS |
 |---|---|---|---|
-| 共享领域模型/Fixture | 是 | 是 | 是 |
-| 自由节点独立存在 | 是 | 是 | 是 |
-| 视口平移缩放 | React Flow | 面板控制 | 面板控制 |
-| 节点拖动 | React Flow | Pointer 部分实现 | 未实现 |
-| 单选 | 是 | Pointer | DOM Pointer |
-| 多选/框选 | 部分/React Flow | 未实现 | 未实现 |
-| 六种节点呈现 | Group 当前过滤 | 图元 | Group 图元 |
-| 文本编辑 | DOM | 未实现 | DOM |
-| 图片素材 | SVG 预览 | 颜色占位图元 | SVG 预览 |
-| Group 容器 | 未完整呈现 | 图元 | Pixi 背景图元 |
-| 端口连接/删除 | React Flow Handle | 未实现 | 未实现 |
-| 类型/重复/自连接/循环校验 | 共享领域函数 | 共享领域函数 | 共享领域函数 |
-| Undo/Redo | 共享 Store，有限 | 共享 Store，有限 | 共享 Store，有限 |
-| Mock Task 操作 | DOM 按钮 | 缺少操作按钮 | DOM 按钮 |
-| JSON 导出 | 共享领域快照 | 共享领域快照 | 共享领域快照 |
-| localStorage 快照 | 是 | 是 | 是 |
-| 键盘焦点 | DOM | 未验证 | DOM 部分可用 |
+| 六类节点与同一领域 Fixture | PASS | PASS | PASS |
+| 自由节点、Group 空间容器 | PASS | PASS | PASS |
+| 实际画布平移、滚轮缩放、适配视图 | PASS | PASS | PASS |
+| 单选、多选、框选、取消选择 | PASS | PASS | PASS |
+| 普通单击收敛选择、Shift 加选 | PASS | PASS | PASS |
+| 节点拖动、尺寸调整 | PASS | PASS | PASS |
+| 一次拖动合并为一个 Undo 操作 | PASS | PASS | PASS |
+| Text 编辑 | PASS | PASS | PASS |
+| Image / Reference 素材呈现 | PASS | PASS（真实 Pixi SVG 纹理） | PASS |
+| 端口连接与边选择/删除 | PASS | PASS | PASS |
+| 不兼容端口拒绝 | PASS | PASS | PASS |
+| Mock Task 本地状态推进 | PASS | PASS | PASS |
+| DOM 焦点或可操作键盘替代入口 | PASS | PASS（可见节点键盘选择器） | PASS |
+| Delete、Ctrl+Z、Ctrl+Y | PASS | PASS | PASS |
+| JSON 导出与 localStorage 实际恢复 | PASS | PASS | PASS |
 
-**结论：三路线尚未达到任务书要求的完整功能对等。** B 缺少真实图片纹理、完整视口手势、多选/框选、端口连接和删除；C 缺少节点拖动及端口连线；A 的 Group 呈现不完整。当前不能称为完整三路线对比测试。
+**证据范围：** Windows Playwright 的共同交互用例按 A/B/C 逐条路线执行，全部通过。覆盖视口平移/缩放/适配、文本新建与编辑、节点拖动、尺寸调整、拖动与尺寸调整撤销/重做、框选、多选、端口关系创建、无效连接拦截、边删除与撤销、Mock Task 状态变化、Group、键盘焦点/选择、删除/撤销/重做、JSON 下载以及浏览器 reload 后对完整领域快照进行一致性比对。Pixi 的键盘路径使用可见节点选择器，其余两路线使用 DOM 焦点入口。
 
-## 3. 共享模型与 Fixture
-源码：prototypes/canvas-engine-spike/src/domain/model.ts、store.ts。结构包含 CanvasDocument、CanvasNode、CanvasEdge、Port、CanvasViewport、SelectionState、schemaVersion、Asset ID、Mock Task ID。固定 seed=20261130；档位 100/500/1000；场景 free、relationship、media-dense、mixed。素材为本目录四张合成 SVG。生成器确定性，但节点类型并非严格等比例配额，最后一组可能缺少部分类型。
+共享领域单测为 1 个测试文件、7 项断言组，覆盖固定 seed 与精确配额、free 场景无边、media-dense 图片/参考占比、端口类型、重复连接、自连接、循环连接以及 Mock Task 六态推进。
 
-## 4. 依赖和许可证快照
-截至 2026-11-30，npm 元数据核对：
-| 包 | 版本 | 许可证 | 用途 |
-|---|---:|---|---|
-| @xyflow/react | 13.0.3 | MIT | A |
-| pixi.js | 8.23.0 | MIT | B/C |
-| react / react-dom | 19.3.1 | MIT | UI |
-| vite | 8.3.8 | MIT | 构建 |
-| typescript | 7.0.2 | Apache-2.0 | 类型检查 |
-| vitest | 5.1.2 | MIT | 单测 |
-| @playwright/test | 1.65.1 | Apache-2.0 | E2E |
-| oxlint | 1.95.0 | MIT | Lint |
+## 3. 固定 Fixture 与素材
 
-来源：[@xyflow/react npm](https://www.npmjs.com/package/%40xyflow/react)、[pixi.js npm](https://www.npmjs.com/package/pixi.js)、[@playwright/test npm](https://www.npmjs.com/package/%40playwright/test)、[vitest npm](https://www.npmjs.com/package/vitest)。
+- Seed：`20261130`；强制节点规模：100 / 500 / 1000；可选 3000 未运行。
+- mixed 场景类型配额：
 
-**重要：当前 pnpm-lock.yaml 只有格式骨架和空 importers，不是完整解析锁文件。** CI/Windows 入口使用 --no-frozen-lockfile 尝试生成解析结果，但没有实际安装证据。依赖安装和锁文件完整性均 NOT VERIFIED，需先生成并提交真实锁文件。
+| 节点类型 | 100 | 500 | 1000 |
+|---|---:|---:|---:|
+| Group | 8 | 40 | 80 |
+| Text | 18 | 90 | 180 |
+| Image | 20 | 100 | 200 |
+| Reference | 16 | 80 | 160 |
+| ModelTask | 19 | 95 | 190 |
+| Output | 19 | 95 | 190 |
+| **合计** | **100** | **500** | **1000** |
 
-## 5. 自动化测试与云端执行
-新增 Vitest 领域测试，覆盖固定 seed、100/500/1000 数量、free 场景无边、连线约束。新增 Playwright 测试，尝试切换 A/B/C 并覆盖 100/500/1000 和共享新增/撤销/重做/导出。新增 Windows GitHub Actions workflow，执行安装、typecheck、lint、unit、build、Playwright 和 artifact 上传。
+对应边数量为 16 / 80 / 160。Fixture Hash 分别为 `ca982c94`、`d2e3e4d9`、`095a787a`。media-dense 场景另外将 Image + Reference 比例提升到 60%；mixed 为 36%。仓库内四张合成 SVG 用作统一素材；Pixi 读取为真实纹理，不以纯色占位图替代。
 
-| 项目 | 状态 | 说明 |
-|---|---|---|
-| 任务书/AGENTS 读取 | PASS | 完整远程读取 |
-| 基线分支关系 | PASS | merge-base 为指定基线 |
-| npm 版本/许可证元数据 | PASS | 官方元数据核对 |
-| pnpm install | NOT RUN | 当前执行环境无项目工作副本/依赖 |
-| typecheck / lint | NOT RUN | 未执行 |
-| Vitest / build / Playwright | NOT RUN | 未执行 |
-| GitHub Actions | NOT VERIFIED | 未取得 run/job/artifact 记录 |
-| R1 本机 | NOT RUN | 未取得实机反馈 |
+## 4. 依赖、许可证与锁文件
 
-## 6. 性能方案和结果
-界面采样代码包含 requestAnimationFrame 间隔、P50/P95、>33.3ms 长帧计数、节点/边/渲染对象数；未执行前不能作为性能证据。100/500/1000 强制档和 3000 可选档目前全部 NOT RUN。
+原型独立管理 `package.json` 与 `pnpm-lock.yaml`，不属于根 workspace，不修改 `apps/desktop`。当前固定工具链及候选依赖见原型 README：Node.js 22.16.0、pnpm 12.23.0、React 19.3.1、@xyflow/react 13.0.3、pixi.js 8.23.0、Vite 8.3.8、TypeScript 7.0.2、Vitest 5.1.2、Playwright 1.65.1、oxlint 1.95.0。许可证快照为 MIT / Apache-2.0，逐项见 README；此快照只服务本次原型，不是正式产品依赖决策。
 
-后续每路线每档至少采集 30 次：首次载入、平移/缩放、单/多节点拖动、框选、文本编辑、图片预览、连线/删除/非法连接、Undo/Redo、Mock Task、导出重载和 5 分钟持续视口移动。记录输入到绘制延迟、Frame Time、P50/P95、长帧比例、CPU、进程内存、加载/导出耗时、可见/渲染对象数。GPU/显存无法可靠读取时 NOT AVAILABLE，不估算。
+本次 frozen-lockfile install 实际通过。锁文件：57,342 bytes；SHA256：`E9D958E610839F2C65CF973CC4A86CC0A19AC3F8985D8E67A451F7CC4040AAC3`。
 
-## 7. 键盘/焦点和复杂度
-A 可利用 React Flow 原生交互，但仍需验证自定义节点键盘和屏幕阅读器。B 的 Pixi 图元不等同 DOM 控件，焦点、文本输入和无障碍需要自行建设。C 保留 DOM 表单/焦点，但增加 DOM/Pixi 坐标、事件、层级同步成本。以上是源码分析，不是辅助技术实测。
+## 5. Windows 自动化验证结果
 
-## 8. 推荐与置信度
-**当前不建议冻结任何引擎，决策置信度低。** A 可能最快达到编辑器交互，但需测 DOM/React 更新成本；B 视觉场景控制力强，但交互/无障碍成本最高；C 结合两层能力，但同步复杂度可能抵消性能收益。先补齐三路线对等功能、真实锁文件、Windows CI 和 R1 统一实测后再裁决。
+最终 Windows Hosted Runner 环境：Windows `10.0.26100`、x64、PowerShell `7.6.10`、Node `v22.16.0`、pnpm `12.23.0`、HeadlessChrome `159.0.8154.6`。最终 Run 的 HEAD 与本报告代码 HEAD 一致。
 
-## 9. 未采集指标
-GPU/显存 NOT AVAILABLE；CPU/内存、输入延迟、帧时间、图片解码/纹理、所有节点档位性能 NOT RUN；Windows Runner 与 R1 对照 NOT VERIFIED。
+| 验证步骤 | 最终结果 |
+|---|---|
+| Checkout / pinned pnpm / Node setup | PASS |
+| Frozen lockfile install | PASS |
+| Playwright Chromium 安装 | PASS |
+| Typecheck | PASS |
+| Lint | PASS（0 warning / 0 error） |
+| Vitest | PASS（7 tests） |
+| Vite production build | PASS |
+| Playwright 性能与共同交互 | PASS（2 tests；三路线共同交互测试覆盖 A/B/C） |
+| 中文 BAT 一键验证入口（重复完整检查） | PASS |
+| 失败反馈路径自测 | PASS（预期退出码 42、反馈文件和环境字段均核验） |
+| 汇总与 Artifact 上传 | PASS |
 
-## 10. 安全和边界
-本原型是 Vite 浏览器应用，不使用 Electron，不创建 IPC。未接真实模型、Provider、MCP、中转站、密钥或付费服务。素材为合成 SVG。未 import 到 apps/desktop，未修改正式应用依赖、冻结原型、治理文件或 main。
+BAT 重复验证的 `ui04-tech-run.json` 记录 Typecheck、Lint、Unit、Build、E2E 全部 exit code 0，`runnerError=null`。一键反馈文件记录全部 checkout/setup/install/browser/test/self-test 步骤成功、最终结论 PASS。反馈文件、JSON、日志和 Playwright HTML 报告位于本次 Artifact。
 
-## 11. 后续建议
-1. 生成并提交真实 pnpm lockfile。
-2. 补齐 B/C 真实素材纹理、平移/缩放、拖动、多选/框选、端口连接/删除、Undo/Redo；补齐 A Group。
-3. 三路线采用同一 Playwright 操作脚本和每档 30 次性能采样。
-4. 运行 Windows Hosted Runner 全套检查并保存 artifacts。
-5. 负责人通过中文一键入口在 R1 实机集中测试。
-6. 独立 QA 复核后由负责人裁决。
+## 6. Windows Hosted Runner 性能样本
 
-本报告不宣称正式 Canvas 已实现，也不冻结任何候选引擎。
+以下数字来自本次最终 HEAD 的 `artifacts/ui04-tech-performance.json`，环境为 GitHub Actions Windows Hosted Runner + HeadlessChrome 159；场景为 mixed，seed 与 Fixture Hash 相同。Frame P50/P95 是浏览器帧间隔样本，不是物理输入到显示器发光延迟。
+
+| 路线 | 节点数 | Frame 样本数 | Frame P50 | Frame P95 | >33.3ms 长帧 | 交互下一帧样本 | 切换到 Ready* |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| XYFlow | 100 | 82 | 16.7ms | 19.5ms | 2/82 | 4 | 92ms |
+| XYFlow | 500 | 86 | 16.8ms | 26.7ms | 4/86 | 2 | 511ms |
+| XYFlow | 1000 | 104 | 17.0ms | 40.6ms | 10/104 | 2 | 931ms |
+| PixiJS | 100 | 82 | 73.5ms | 83.9ms | 82/82 | 3 | 1,914ms |
+| PixiJS | 500 | 47 | 90.2ms | 110.5ms | 46/47 | 2 | 2,711ms |
+| PixiJS | 1000 | 44 | 111.4ms | 140.5ms | 43/44 | 2 | 3,143ms |
+| Hybrid | 100 | 93 | 20.7ms | 26.9ms | 5/93 | 3 | 350ms |
+| Hybrid | 500 | 86 | 20.9ms | 42.6ms | 12/86 | 2 | 838ms |
+| Hybrid | 1000 | 115 | 22.2ms | 67.5ms | 20/115 | 2 | 1,151ms |
+
+*“切换到 Ready”是测试中切换节点规模后等到渲染器/页面进入 ready 的耗时近似值，不等于冷启动时间或单一 API 延迟。
+
+**性能观察：** 本轮 Hosted Runner 结果中，XYFlow 的帧间隔最低；Hybrid 居中，在 1000 节点下 P95 与长帧比例上升；纯 PixiJS 三档 Frame P50 为 73.5–111.4ms，长帧接近全部样本，且切换到 ready 耗时较高。这是明显的候选风险，需要特别审查 Pixi 的渲染/更新策略和目标机器 GPU 条件；但 Hosted Runner/headless GPU 环境无法代表负责人 R1 设备，不能据此单次冻结或淘汰引擎。
+
+**统计限制：** 每个规模桶只有 44–115 个帧间隔样本（大约 1 秒级窗口），交互下一帧只有 2–4 个样本，不满足关键交互至少 30 次重复采样的高置信统计要求。数字适合发现风险和规划下一轮，不适合作为长期性能承诺。
+
+GPU 利用率、GPU 显存、操作系统进程级 CPU/内存、物理输入到显示器发光延迟均为 `NOT AVAILABLE`。交互下一帧 rAF 只代表浏览器内注入事件到下一帧回调的近似响应，不能称为物理 input-to-paint。
+
+## 7. 代码修复记录
+
+- Pixi 普通 tap 收敛到单选，Shift 加选只在 pointerdown 处理，避免 pointerdown / pointertap 双重 toggle。
+- Pixi Text 双击采用同一文本节点连续 tap 时间窗识别，不依赖不稳定的原生 `PointerEvent.detail`。
+- 三路线全量交互测试获得独立 420 秒预算；保留全部原有断言。
+- Hybrid 轻点在 pointerup 收敛为单选，真实拖动则继续移动完整所选组，Shift 点击仍加选。
+- Hybrid 测试拖动起点按缩放后的实际 Header 盒体定位，避免低缩放时固定偏移落入 Textarea。
+- Hybrid Mock Task 测试选择器收窄到 `.task-row button`，不再与尺寸按钮冲突。
+- Mock Task、端口关系、Undo/Redo、快照恢复等行为仍由共享领域数据与 Store 驱动。
+
+## 8. 键盘、焦点和复杂度观察
+
+A / React Flow 与 C / Hybrid 的富文本、按钮和焦点主要由 DOM 承担；B / Pixi 场景图使用明确的可见节点键盘选择器，再将键盘操作映射回领域选择。三路线共同 Playwright 用例验证了焦点/选择、删除与撤销快捷键，但这不等于屏幕阅读器或辅助技术专项审计。C 有 DOM/Pixi 坐标与事件协调成本；B 需自行维护场景节点、文本编辑叠层和键盘替代入口；A 借助现成 React Flow 交互基础，但仍需确保领域模型是最终数据源。
+
+## 9. 未运行 / 未采集 / 待验证
+
+- 负责人 R1 参考机实测：`NOT RUN`。本次 BAT 和一键反馈运行于 GitHub Hosted Windows Runner，不代表用户自己的 R1 机器。
+- 3000 节点档：可选探索，`NOT RUN`。
+- 4 个场景的全部性能组合：未全部测量。性能表是 mixed 的 100/500/1000；另在测试中检查 media-dense 素材呈现，不把它说成完整性能矩阵。
+- 关键交互 30 次重复采样：`NOT DONE`，交互样本仅 2–4 次/桶。
+- GPU / VRAM / OS 进程级 CPU、内存：`NOT AVAILABLE`。
+- 物理输入到显示器延迟：`NOT AVAILABLE`。
+- 真实模型、Provider、MCP、数据库与正式 Electron IPC：本包禁止接入，未运行。
+
+## 10. 候选路线建议（非最终裁决）
+
+当前证据足以确认 A/B/C 已达到这轮定义的最低共同交互并完成 Windows 自动化闭环，但还不足以冻结生产引擎。Hosted Runner 性能样本显示 XYFlow 帧间隔表现最好，Hybrid 次之，PixiJS 纯画布性能风险突出；Hybrid 同样在 1000 节点下出现明显长帧，需优化与实机复测。建议项目负责人将 XYFlow 与 Hybrid 保留在下一轮实机/架构评审候选中，把纯 PixiJS 标为高性能风险候选，不在本报告中作正式淘汰或定案。
+
+## 11. 安全与架构边界
+
+本原型未连接真实 Provider、模型 API、中转站、MCP、用户密钥或远程生成服务，不产生费用；不使用 Electron，不建立正式 IPC、数据库或 Provider 通道；不 import 到 `apps/desktop`。测试素材为本目录合成 SVG。
+
+## 12. 结论与停止声明
+
+UI-04-TECH-R1 的隔离原型、共同交互修复、Windows 自动化和原始证据已达到“完成待验收”。负责人 R1 实机性能验证、更多重复样本和独立架构审查仍待完成。此报告不是正式 Canvas 上线验收，不冻结最终引擎，不构成 ADR，不授权接入 `apps/desktop`。
+
+本工作包到此停止。等待 ChatGPT 项目负责人独立审查并书面授权下一工作包；不得自行进入 UI-04-DOMAIN、正式 Canvas 开发或合并 main。
