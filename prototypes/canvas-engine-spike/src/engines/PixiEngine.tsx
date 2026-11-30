@@ -1,9 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Application, Container, Graphics, Text, TextStyle } from 'pixi.js';
 import type { EngineProps } from './contracts';
 
 export function PixiEngine(props: EngineProps & { onEditText: (id: string, text: string) => void }) {
   const host = useRef<HTMLDivElement>(null);
+  const [ready, setReady] = useState(false);
   const api = useRef<{ app: Application; layer: Container; nodes: Map<string, Container> } | null>(null);
   const callbacks = useRef(props);
   callbacks.current = props;
@@ -18,6 +19,7 @@ export function PixiEngine(props: EngineProps & { onEditText: (id: string, text:
       const layer = new Container();
       app.stage.addChild(layer);
       api.current = { app, layer, nodes: new Map() };
+      setReady(true);
       callbacks.current.onReady({ renderedObjects: 0, renderer: 'PixiJS WebGL' });
     })();
     return () => { disposed = true; api.current = null; app.destroy(true, { children: true, texture: false }); };
@@ -77,11 +79,13 @@ export function PixiEngine(props: EngineProps & { onEditText: (id: string, text:
         const worldY = (point.y - callbacks.current.viewport.y) / callbacks.current.viewport.zoom;
         const additive = event.shiftKey;
         callbacks.current.onSelect(additive ? [...callbacks.current.selection.nodeIds, node.id] : [node.id]);
-        const startX = point.x, startY = point.y, startNodeX = node.x, startNodeY = node.y;
+        const startX = point.x, startY = point.y;
+        let previousDx = 0, previousDy = 0;
         const move = (moveEvent: { global: { x: number; y: number } }) => {
           const dx = (moveEvent.global.x - startX) / callbacks.current.viewport.zoom;
           const dy = (moveEvent.global.y - startY) / callbacks.current.viewport.zoom;
-          callbacks.current.onMoveNodes([node.id], startNodeX + dx - node.x, startNodeY + dy - node.y);
+          callbacks.current.onMoveNodes([node.id], dx - previousDx, dy - previousDy);
+          previousDx = dx; previousDy = dy;
         };
         const up = () => { app.stage.off('pointermove', move); app.stage.off('pointerup', up); app.stage.off('pointerupoutside', up); };
         app.stage.on('pointermove', move); app.stage.on('pointerup', up); app.stage.on('pointerupoutside', up);
@@ -91,7 +95,7 @@ export function PixiEngine(props: EngineProps & { onEditText: (id: string, text:
       current.nodes.set(node.id, group);
     }
     callbacks.current.onReady({ renderedObjects: layer.children.length, renderer: 'PixiJS WebGL' });
-  }, [props.document, props.selection, props.viewport]);
+  }, [ready, props.document, props.selection, props.viewport]);
 
   return <div className="engine-surface pixi-surface" ref={host} aria-label="PixiJS 自由画布"><div className="engine-help">拖动节点 · 滚轮缩放 · 空白处拖动平移由统一视口控制栏操作</div></div>;
 }
