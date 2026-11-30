@@ -23,7 +23,7 @@ async function readyEngine(page: Page, engine: typeof engines[number]['id']) {
   await page.getByTestId('engine-surface').waitFor();
   if (engine !== 'xyflow') await expect(page.getByTestId('engine-surface')).toHaveAttribute('data-engine-ready', 'true');
 }
-async function nodePoint(page: Page, id: string, point: 'center' | 'header' | 'input' | 'output' | 'task'): Promise<{x:number;y:number}> {
+async function nodePoint(page: Page, id: string, point: 'center' | 'header' | 'input' | 'output' | 'task' | 'resize'): Promise<{x:number;y:number}> {
   return page.evaluate(({id,point}) => {
     const api = window.__canvasSpike;
     const surface = document.querySelector('.engine-surface');
@@ -36,6 +36,7 @@ async function nodePoint(page: Page, id: string, point: 'center' | 'header' | 'i
     if (point === 'input') { x = node.x + 2; y = node.y + node.height / 2; }
     if (point === 'output') { x = node.x + node.width - 2; y = node.y + node.height / 2; }
     if (point === 'task') { x = node.x + node.width - 56; y = node.y + node.height - 22; }
+    if (point === 'resize') { x = node.x + node.width - 8; y = node.y + node.height - 8; }
     return { x: rect.left + v.x + x * zoom, y: rect.top + v.y + y * zoom };
   }, {id,point});
 }
@@ -63,6 +64,25 @@ async function dragNode(page: Page, engine: typeof engines[number]['id'], id: st
   await page.mouse.move(start.x, start.y);
   await page.mouse.down();
   await page.mouse.move(start.x + 88, start.y + 52, { steps: 8 });
+  await page.mouse.up();
+}
+async function resizeNode(page: Page, engine: typeof engines[number]['id'], id: string) {
+  let start: {x:number;y:number};
+  if (engine === 'xyflow') {
+    const handle = page.locator('.react-flow__node[data-id="' + id + '"] .react-flow__resize-control').last();
+    const box = await handle.boundingBox();
+    if (!box) throw new Error('React Flow resize control is not visible');
+    start = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  } else if (engine === 'hybrid') {
+    const box = await page.locator('.hybrid-node[data-node-id="' + id + '"] button.resize-corner').boundingBox();
+    if (!box) throw new Error('Hybrid DOM resize control is not visible');
+    start = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  } else {
+    start = await nodePoint(page, id, 'resize');
+  }
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(start.x + 44, start.y + 32, { steps: 8 });
   await page.mouse.up();
 }
 async function clickNode(page: Page, engine: typeof engines[number]['id'], id: string, shift = false) {
@@ -306,6 +326,20 @@ test('A/B/C complete the same core editing and relation interactions', async ({ 
     }).toBeLessThan(1);
     await page.getByTestId('redo').click();
 
+    // Resize controls in all routes write back to the same domain dimensions.
+    const beforeResize = (await documentState(page)).nodes.find((node) => node.id === textNode!.id)!;
+    await resizeNode(page, engine.id, textNode!.id);
+    await expect.poll(async () => {
+      const node = (await documentState(page)).nodes.find((item) => item.id === textNode!.id)!;
+      return node.width + node.height;
+    }).toBeGreaterThan(beforeResize.width + beforeResize.height + 15);
+    await page.getByTestId('undo').click();
+    await expect.poll(async () => {
+      const node = (await documentState(page)).nodes.find((item) => item.id === textNode!.id)!;
+      return node.width === beforeResize.width && node.height === beforeResize.height;
+    }).toBe(true);
+    await page.getByTestId('redo').click();
+
     // Blank-canvas drag marquee selects more than one node in all renderers.
     const surfaceBox = await page.getByTestId('engine-surface').boundingBox();
     if (!surfaceBox) throw new Error('Canvas surface bounds unavailable');
@@ -368,11 +402,34 @@ test('A/B/C complete the same core editing and relation interactions', async ({ 
     // Node removal and undo are domain commands in all three routes.
     await page.getByTestId('add-group').click();
     doc = await documentState(page);
+    const newGroup = doc.nodes.filter((node) => node.id.startsWith('user-') && node.kind === 'group').at(-1)!;
     const countBeforeDelete = doc.nodes.length;
-    await page.getByTestId('delete-selected').click();
+
+    // Keyboard focus/selection is native DOM for A/C and an explicit accessible
+    // visible-node picker for Pixi's non-DOM scene graph.
+    if (engine.id === 'pixi') {
+      const picker = page.getByLabel('键盘选择可见节点');
+      await picker.selectOption(newGroup.id);
+      const selectButton = page.locator('.pixi-node-picker button');
+      await selectButton.focus();
+      await page.keyboard.press('Enter');
+    } else {
+      const card = engine.id === 'xyflow'
+        ? page.locator('.react-flow__node[data-id="' + newGroup.id + '"] .node-card')
+        : page.locator('.hybrid-node[data-node-id="' + newGroup.id + '"] .node-card');
+      await card.focus();
+      await expect(card).toBeFocused();
+      await page.keyboard.press('Enter');
+    }
+    await expect.poll(async () => (await page.evaluate(() => window.__canvasSpike?.getSelection() ?? []))).toContain(newGroup.id);
+
+    // Delete, Ctrl+Z and Ctrl+Y must operate on the same domain command.
+    await page.keyboard.press('Delete');
     await expect.poll(async () => (await documentState(page)).nodes.length).toBe(countBeforeDelete - 1);
-    await page.getByTestId('undo').click();
+    await page.keyboard.press('Control+z');
     await expect.poll(async () => (await documentState(page)).nodes.length).toBe(countBeforeDelete);
+    await page.keyboard.press('Control+y');
+    await expect.poll(async () => (await documentState(page)).nodes.length).toBe(countBeforeDelete - 1);
 
     // Export, localStorage persistence, and actual rehydration after browser reload.
     const snapshotHash = JSON.stringify(await documentState(page));
