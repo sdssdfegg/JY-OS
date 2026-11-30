@@ -6,13 +6,26 @@ import { XyflowNode } from './XyflowNode';
 const nodeTypes = { canvas: XyflowNode };
 export function XyflowEngine(props: EngineProps) {
   const dragPositions = useRef<Map<string, { x: number; y: number }>>(new Map());
+  const pendingSource = useRef<string | null>(null);
+  const portClick = useCallback((nodeId: string, direction: 'input' | 'output') => {
+    if (direction === 'output') {
+      pendingSource.current = nodeId;
+      props.onSelect([nodeId]);
+      return;
+    }
+    if (pendingSource.current) {
+      props.onConnect(pendingSource.current, nodeId);
+      pendingSource.current = null;
+    }
+  }, [props.onSelect, props.onConnect]);
   const nodes: Node[] = useMemo(() => props.document.nodes.map((node) => ({
     id: node.id, type: 'canvas', position: { x: node.x, y: node.y }, width: node.width, height: node.height,
     zIndex: node.kind === 'group' ? 0 : node.zIndex, selected: props.selection.nodeIds.includes(node.id),
     style: { pointerEvents: node.kind === 'group' ? 'none' : 'auto' },
     data: {
       node, onEditText: props.onEditText, onTask: props.onTask, onResizeNode: props.onResizeNode,
-      onEditStart: props.onBeginGesture, onEditEnd: props.onEndGesture, onFocusNode: props.onSelect,
+      onEditStart: props.onBeginGesture, onEditEnd: props.onEndGesture,
+      onFocusNode: (nodeId: string) => props.onSelect([nodeId]), onPortClick: portClick,
     },
     draggable: true, selectable: true,
   })), [props.document.nodes, props.selection.nodeIds, props.onEditText, props.onTask, props.onResizeNode, props.onBeginGesture, props.onEndGesture, props.onSelect, portClick]);
@@ -28,19 +41,25 @@ export function XyflowEngine(props: EngineProps) {
       onNodesDelete={(deleted) => props.onDeleteNodes(deleted.map((node) => node.id))}
       onEdgesDelete={(deleted) => deleted.forEach((edge) => props.onDeleteEdge(edge.id))}
       onSelectionChange={({ nodes: selectedNodes, edges: selectedEdges }) => {
-        props.onSelect(selectedNodes.map((node) => node.id)); props.onSelectEdge(selectedEdges[0]?.id ?? null);
+        props.onSelect(selectedNodes.map((node) => node.id));
+        props.onSelectEdge(selectedEdges[0]?.id ?? null);
       }}
       onNodeDragStart={(_, node, draggedNodes) => {
-        props.onBeginGesture(); const moving = draggedNodes.length ? draggedNodes : [node];
+        props.onBeginGesture();
+        const moving = draggedNodes.length ? draggedNodes : [node];
         dragPositions.current = new Map(moving.map((item) => [item.id, { x: item.position.x, y: item.position.y }]));
       }}
       onNodeDrag={(_, node, draggedNodes) => {
-        const moving = draggedNodes.length ? draggedNodes : [node], previous = dragPositions.current.get(node.id);
+        const moving = draggedNodes.length ? draggedNodes : [node];
+        const previous = dragPositions.current.get(node.id);
         if (!previous) return;
         const dx = node.position.x - previous.x, dy = node.position.y - previous.y;
         if (dx || dy) {
           props.onMoveNodes(moving.map((item) => item.id), dx, dy);
-          for (const item of moving) { const old = dragPositions.current.get(item.id); if (old) dragPositions.current.set(item.id, { x: old.x + dx, y: old.y + dy }); }
+          for (const item of moving) {
+            const old = dragPositions.current.get(item.id);
+            if (old) dragPositions.current.set(item.id, { x: old.x + dx, y: old.y + dy });
+          }
         }
       }}
       onNodeDragStop={() => { dragPositions.current.clear(); props.onEndGesture(); }}

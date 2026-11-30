@@ -153,7 +153,8 @@ async function selectionGestures(page: Page, engine: typeof engines[number]['id'
   if (engine === 'xyflow') await page.keyboard.up('Shift');
   await expect.poll(async () => (await page.evaluate(() => window.__canvasSpike?.getSelection().length ?? 0))).toBeGreaterThanOrEqual(2);
 }
-\nasync function editTextNode(page: Page, engine: typeof engines[number]['id'], id: string) {
+
+async function editTextNode(page: Page, engine: typeof engines[number]['id'], id: string) {
   if (engine === 'pixi') {
     const point = await nodePoint(page, id, 'header');
     await page.mouse.dblclick(point.x, point.y);

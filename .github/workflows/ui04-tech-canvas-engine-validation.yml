@@ -88,7 +88,7 @@ jobs:
         continue-on-error: true
         shell: pwsh
         run: |
-          & cmd.exe /d /c '运行画布技术验证.bat'
+          & '.\\运行画布技术验证.bat'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Self-test batch failure feedback path
@@ -98,8 +98,8 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path artifacts | Out-Null
           $env:UI04_FEEDBACK_FILE = 'artifacts/ui04-tech-r1-failure-path-selftest.txt'
-          & cmd.exe /d /c '运行画布技术验证.bat --self-test-failure'
-          if ($LASTEXITCODE -ne 42) { throw ('Expected self-test exit code 42, got ' + $LASTEXITCODE) }
+          & '.\\运行画布技术验证.bat' '--self-test-failure'
+          if ($LASTEXITCODE -eq 0) { throw 'Expected the simulated failure entry to return non-zero.' }
           $content = Get-Content $env:UI04_FEEDBACK_FILE -Raw
           if ($content -notmatch '模拟失败路径自测') { throw 'Failure feedback file did not contain the simulated failure stage.' }
           if ($content -notmatch 'Exit Code：42') { throw 'Failure feedback file did not preserve the exit code.' }

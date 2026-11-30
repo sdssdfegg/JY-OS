@@ -5,6 +5,7 @@ cd /d "%~dp0"
 set "FEEDBACK=%UI04_FEEDBACK_FILE%"
 if not defined FEEDBACK set "FEEDBACK=UI-04-TECH-R1-本机测试反馈.txt"
 set "NODE_VERSION=NOT CHECKED"
+set "PNPM_CMD=pnpm"
 if /i "%~1"=="--self-test-failure" (
   set "STAGE=模拟失败路径自测"
   set "EXIT_CODE=42"
@@ -27,23 +28,27 @@ if errorlevel 1 (set "EXIT_CODE=2"&goto :failed)
 node -e "const v=process.versions.node.split('.').map(Number);if(v[0]<22||(v[0]===22&&v[1]<12))process.exit(1)"
 if errorlevel 1 (set "EXIT_CODE=2"&goto :failed)
 for /f "delims=" %%V in ('node --version') do set "NODE_VERSION=%%V"
-set "STAGE=检查 Corepack"
-where corepack >nul 2>nul
-if errorlevel 1 (set "EXIT_CODE=2"&goto :failed)
 set "STAGE=检查 pnpm"
-call corepack pnpm --version
+where pnpm >nul 2>nul
+if errorlevel 1 (
+  set "STAGE=检查 Corepack"
+  where corepack >nul 2>nul
+  if errorlevel 1 (set "EXIT_CODE=2"&goto :failed)
+  set "PNPM_CMD=corepack pnpm"
+)
+call %PNPM_CMD% --version
 if errorlevel 1 (set "EXIT_CODE=2"&goto :failed)
 set "STAGE=冻结锁文件安装"
 echo [1/3] 按 pnpm-lock.yaml 冻结安装依赖...
-call corepack pnpm install --frozen-lockfile
+call %PNPM_CMD% install --frozen-lockfile
 if errorlevel 1 (set "EXIT_CODE=%ERRORLEVEL%"&goto :failed)
 set "STAGE=安装 Playwright Chromium"
 echo [2/3] 安装 Playwright Chromium...
-call corepack pnpm exec playwright install chromium
+call %PNPM_CMD% exec playwright install chromium
 if errorlevel 1 (set "EXIT_CODE=%ERRORLEVEL%"&goto :failed)
 set "STAGE=执行 Typecheck Lint Unit Build Playwright"
 echo [3/3] 执行类型检查、Lint、单元测试、构建和交互测试...
-call corepack pnpm exec node scripts/run-validation.mjs
+call %PNPM_CMD% exec node scripts/run-validation.mjs
 set "EXIT_CODE=%ERRORLEVEL%"
 if not "%EXIT_CODE%"=="0" goto :failed
 echo.
