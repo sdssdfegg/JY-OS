@@ -1,4 +1,5 @@
 name: UI-04-TECH Canvas Engine Validation
+
 on:
   push:
     branches:
@@ -7,46 +8,75 @@ on:
       - 'prototypes/canvas-engine-spike/**'
       - '.github/workflows/ui04-tech-canvas-engine-validation.yml'
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   validate:
+    name: Windows canvas validation
     runs-on: windows-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: prototypes/canvas-engine-spike
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      # pnpm must exist before setup-node tries to configure its pnpm cache.
+      - name: Install pnpm with pinned version
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.23.0
+          run_install: false
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: '22.16.0'
           cache: pnpm
           cache-dependency-path: prototypes/canvas-engine-spike/pnpm-lock.yaml
-      - name: Enable pnpm
-        run: corepack enable
-      - name: Install
-        run: pnpm install --no-frozen-lockfile
+
+      - name: Record toolchain
+        run: |
+          node --version
+          pnpm --version
+
+      # Bootstrap this one-time lockfile from the isolated prototype package.
+      - name: Generate complete pnpm lockfile
+        run: pnpm install --lockfile-only --no-frozen-lockfile
+
+      - name: Verify frozen lockfile installation
+        run: pnpm install --frozen-lockfile
+
       - name: Install Playwright browser
         run: pnpm exec playwright install chromium
+
       - name: Typecheck
         run: pnpm typecheck
+
       - name: Lint
         run: pnpm lint
+
       - name: Unit tests
         run: pnpm test
+
       - name: Build
         run: pnpm build
+
       - name: Browser interaction tests
         run: pnpm test:e2e
-      - name: Upload evidence
+
+      - name: Upload Windows validation evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ui04-tech-windows-runner-evidence
           path: |
+            prototypes/canvas-engine-spike/pnpm-lock.yaml
             prototypes/canvas-engine-spike/artifacts/
-            prototypes/canvas-engine-spike/UI-04-TECH-本机测试反馈.txt
+            prototypes/canvas-engine-spike/UI-04-TECH-R1-本机测试反馈.txt
+            prototypes/canvas-engine-spike/playwright-report/
+            prototypes/canvas-engine-spike/test-results/
           if-no-files-found: warn
