@@ -2,11 +2,9 @@ import * as React from 'react';
 import { Sidebar } from './components/shell/Sidebar';
 import { Toolbar } from './components/shell/Toolbar';
 import { ContextPanel } from './components/shell/ContextPanel';
-import { WorkbenchPage } from './pages/WorkbenchPage';
-import { PlaceholderPage } from './pages/PlaceholderPage';
+import { ModuleHost } from './components/shell/ModuleHost';
 import { usePreferences } from './state/preferences';
 import { findNavItem, findGroupLabel } from './state/navigation';
-import type { NavItem } from './types/navigation';
 
 const INITIAL = 'workbench';
 
@@ -18,7 +16,6 @@ export function App() {
   React.useEffect(() => { applyTheme(theme); }, [applyTheme, theme]);
 
   const current = findNavItem(currentId);
-  // Breadcrumb group is resolved from NAV_GROUPS, never hardcoded per page id.
   const groupLabel = findGroupLabel(currentId);
   const navigate = (id: string) => {
     if (!findNavItem(id)) return;
@@ -38,9 +35,7 @@ export function App() {
           contextOpen={contextOpen} onToggleContext={() => setContextOpen(!contextOpen)} />
 
         <main data-testid="main-area" className="min-h-0 min-w-0 flex-1 overflow-y-auto">
-          {current?.kind === 'workbench'
-            ? <WorkbenchPage onNavigate={navigate} />
-            : current ? <PlaceholderPage item={current as NavItem} /> : null}
+          <ModuleHost moduleId={currentId} onNavigate={navigate} />
         </main>
       </div>
 

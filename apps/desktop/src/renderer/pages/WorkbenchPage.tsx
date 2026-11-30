@@ -1,16 +1,7 @@
 import { ArrowUpRight, FolderOpen, Sparkles } from 'lucide-react';
 import { Badge } from '../components/ui/primitives';
-import { NAV_GROUPS } from '../state/navigation';
-import type { NavItem } from '../types/navigation';
-
-interface WorkbenchPageProps {
-  onNavigate: (id: string) => void;
-}
-
-const ENTRY_GROUPS = [
-  { group: NAV_GROUPS[1], title: '创作工具', hint: '从想法到可交付内容的创作链路' },
-  { group: NAV_GROUPS[2], title: '智能能力', hint: '扩展与自动化工作流' }
-];
+import { WORKBENCH_ENTRY_GROUPS } from '../state/navigation';
+import type { ModulePageProps, NavItem } from '../types/navigation';
 
 function EntryCard({ item, onNavigate }: { item: NavItem; onNavigate: (id: string) => void }) {
   const Icon = item.icon;
@@ -36,7 +27,7 @@ function EntryCard({ item, onNavigate }: { item: NavItem; onNavigate: (id: strin
   );
 }
 
-export function WorkbenchPage({ onNavigate }: WorkbenchPageProps) {
+export function WorkbenchPage({ onNavigate }: ModulePageProps) {
   return (
     <div data-testid="workbench" className="mx-auto w-full max-w-jy-content px-6 py-7">
       {/* Welcome */}
@@ -52,9 +43,9 @@ export function WorkbenchPage({ onNavigate }: WorkbenchPageProps) {
         </p>
       </section>
 
-      {/* Entry groups */}
+      {/* Entry groups — labels, hints and members all come from the module registry. */}
       <div className="mt-8 flex flex-col gap-8">
-        {ENTRY_GROUPS.map(({ group, title, hint }) => (
+        {WORKBENCH_ENTRY_GROUPS.map(({ group, title, hint }) => (
           <section key={group.id} aria-labelledby={`group-${group.id}`}>
             <div className="mb-3 flex items-baseline gap-3">
               <h3 id={`group-${group.id}`} className="text-sm font-semibold text-jy-text">{title}</h3>

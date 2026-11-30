@@ -11,7 +11,8 @@
     "package": "electron-forge package",
     "make": "electron-forge make",
     "lint": "oxlint src",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "verify:ui03": "node --experimental-strip-types evidence/ui03-registry-verify.mjs"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",

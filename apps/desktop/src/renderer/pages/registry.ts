@@ -1,0 +1,12 @@
+import { PlaceholderPage } from './PlaceholderPage';
+import { WorkbenchPage } from './WorkbenchPage';
+import type { PageRegistry } from '../state/pageResolver';
+
+/**
+ * Explicit static page registrations. New modules add metadata to the module
+ * registry and a pageKey/component entry here; no shell-level switch is needed.
+ */
+export const PAGE_REGISTRY = {
+  workbench: WorkbenchPage,
+  placeholder: PlaceholderPage
+} satisfies PageRegistry;
