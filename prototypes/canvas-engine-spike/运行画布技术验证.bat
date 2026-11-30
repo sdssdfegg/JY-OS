@@ -2,7 +2,14 @@
 chcp 65001 >nul
 setlocal EnableExtensions
 cd /d "%~dp0"
-set "FEEDBACK=UI-04-TECH-R1-本机测试反馈.txt"
+set "FEEDBACK=%UI04_FEEDBACK_FILE%"
+if not defined FEEDBACK set "FEEDBACK=UI-04-TECH-R1-本机测试反馈.txt"
+set "NODE_VERSION=NOT CHECKED"
+if /i "%~1"=="--self-test-failure" (
+  set "STAGE=模拟失败路径自测"
+  set "EXIT_CODE=42"
+  goto :failed
+)
 set "STAGE=启动"
 set "EXIT_CODE=0"
 > "%FEEDBACK%" echo [UI-04-TECH-R1 本机验证反馈]
@@ -50,10 +57,12 @@ exit /b 0
 >> "%FEEDBACK%" echo 失败阶段：%STAGE%
 >> "%FEEDBACK%" echo Exit Code：%EXIT_CODE%
 >> "%FEEDBACK%" echo Node：%NODE_VERSION%
+if /i "%STAGE%"=="模拟失败路径自测" >> "%FEEDBACK%" echo 自测：主动强制进入失败分支，非真实依赖或测试故障。
 >> "%FEEDBACK%" echo 状态：FAIL；尚未执行的检查不会标记为 PASS。
 >> "%FEEDBACK%" echo.
 echo.
 echo [验证失败] 阶段：%STAGE%
 echo 已生成反馈文件：%FEEDBACK%
+if defined CI exit /b %EXIT_CODE%
 pause
 exit /b %EXIT_CODE%

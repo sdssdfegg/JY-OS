@@ -6,6 +6,8 @@ on:
       - spike/ui-04-tech-canvas-engine-validation
     paths:
       - 'prototypes/canvas-engine-spike/**'
+      - 'docs/architecture/stage1/research/UI-04-TECH-Canvas-Engine-Validation-Report.md'
+      - 'docs/architecture/stage1/handovers/UI-04-TECH-Handoff.md'
       - '.github/workflows/ui04-tech-canvas-engine-validation.yml'
   workflow_dispatch:
 
@@ -16,7 +18,7 @@ jobs:
   validate:
     name: Windows canvas validation
     runs-on: windows-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     defaults:
       run:
         working-directory: prototypes/canvas-engine-spike
@@ -81,13 +83,34 @@ jobs:
         continue-on-error: true
         run: pnpm test:e2e
 
+      - name: Run Chinese Windows one-click validation entry
+        id: oneclick
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          & cmd.exe /d /c '运行画布技术验证.bat'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Self-test batch failure feedback path
+        id: failure-feedback-selftest
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path artifacts | Out-Null
+          $env:UI04_FEEDBACK_FILE = 'artifacts/ui04-tech-r1-failure-path-selftest.txt'
+          & cmd.exe /d /c '运行画布技术验证.bat --self-test-failure'
+          if ($LASTEXITCODE -ne 42) { throw ('Expected self-test exit code 42, got ' + $LASTEXITCODE) }
+          $content = Get-Content $env:UI04_FEEDBACK_FILE -Raw
+          if ($content -notmatch '模拟失败路径自测') { throw 'Failure feedback file did not contain the simulated failure stage.' }
+          if ($content -notmatch 'Exit Code：42') { throw 'Failure feedback file did not preserve the exit code.' }
+
       - name: Write complete Windows result and failure feedback
         id: summary
         if: always()
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path artifacts | Out-Null
-          $names = @('checkout','setup-pnpm','setup-node','toolchain','install','browser','typecheck','lint','unit','build','e2e')
+          $names = @('checkout','setup-pnpm','setup-node','toolchain','install','browser','typecheck','lint','unit','build','e2e','oneclick','failure-feedback-selftest')
           $lines = @(
             '[UI-04-TECH-R1 GitHub Windows Runner 反馈]',
             ('时间：' + (Get-Date -Format o)),
@@ -110,6 +133,8 @@ jobs:
               'unit' { $outcome = '${{ steps.unit.outcome }}' }
               'build' { $outcome = '${{ steps.build.outcome }}' }
               'e2e' { $outcome = '${{ steps.e2e.outcome }}' }
+              'oneclick' { $outcome = '${{ steps.oneclick.outcome }}' }
+              'failure-feedback-selftest' { $outcome = '${{ steps.failure-feedback-selftest.outcome }}' }
             }
             $lines += ($name + '：' + $outcome)
             if ($outcome -ne 'success') { $failed = $true }

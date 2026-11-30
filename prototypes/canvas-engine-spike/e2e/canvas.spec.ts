@@ -75,7 +75,8 @@ async function editTextNode(page: Page, engine: typeof engines[number]['id'], id
     : page.locator('[data-node-id="' + id + '"] textarea').first();
   await editor.waitFor();
   await editor.fill('R1 交互测试：自由创作文本，可不连接任何节点。');
-  await page.getByTestId('restore-snapshot').click();
+  await page.locator('.canvas-caption strong').click();
+  await page.waitForTimeout(400);
   await expect.poll(async () => (await documentState(page)).nodes.find((node) => node.id === id)?.text).toContain('R1 交互测试');
 }
 async function collectPerf(page: Page, engine: string, count: number) {
@@ -103,6 +104,8 @@ test('A/B/C use identical fixtures and record 100/500/1000 renderer samples', as
   for (const engine of engines) {
     if (engine.id !== 'xyflow') await page.getByTestId('engine-' + engine.id).click();
     else await page.getByTestId('engine-xyflow').click();
+    await page.getByTestId('scene-select').selectOption('mixed');
+    await page.getByTestId('size-100').click();
     await expect(page.getByTestId('engine-surface')).toBeVisible();
     if (engine.id !== 'xyflow') await expect(page.getByTestId('engine-surface')).toHaveAttribute('data-engine-ready','true');
     for (const count of [100, 500, 1000]) {
@@ -178,6 +181,17 @@ test('A/B/C complete the same core editing and relation interactions', async ({ 
     }).toBeLessThan(1);
     await page.getByTestId('redo').click();
 
+    // Blank-canvas drag marquee selects more than one node in all renderers.
+    const surfaceBox = await page.getByTestId('engine-surface').boundingBox();
+    if (!surfaceBox) throw new Error('Canvas surface bounds unavailable');
+    await page.mouse.move(surfaceBox.x + 12, surfaceBox.y + 12);
+    if (engine.id === 'xyflow') await page.keyboard.down('Shift');
+    await page.mouse.down();
+    await page.mouse.move(surfaceBox.x + surfaceBox.width * .78, surfaceBox.y + surfaceBox.height * .72, { steps: 8 });
+    await page.mouse.up();
+    if (engine.id === 'xyflow') await page.keyboard.up('Shift');
+    await expect.poll(async () => (await page.evaluate(() => window.__canvasSpike?.getSelection().length ?? 0))).toBeGreaterThan(1);
+
     // Real port clicks: invalid image->output is rejected, image->task and task->output are accepted.
     await page.getByTestId('add-image').click();
     await page.getByTestId('add-modelTask').click();
@@ -218,7 +232,24 @@ test('A/B/C complete the same core editing and relation interactions', async ({ 
     }
     await expect.poll(async () => (await documentState(page)).nodes.find((node) => node.id === taskNode.id)?.taskStatus).not.toBe(statusBefore);
 
-    // Export, snapshot rehydration, and shared delete/undo.
+    // Real wheel zoom changes the same persisted viewport in every engine.
+    const zoomBefore = (await documentState(page)).viewport.zoom;
+    const surfaceForWheel = await page.getByTestId('engine-surface').boundingBox();
+    if (!surfaceForWheel) throw new Error('Canvas surface bounds unavailable');
+    await page.mouse.move(surfaceForWheel.x + surfaceForWheel.width * .6, surfaceForWheel.y + surfaceForWheel.height * .5);
+    await page.mouse.wheel(0, -180);
+    await expect.poll(async () => (await documentState(page)).viewport.zoom).not.toBe(zoomBefore);
+
+    // Node removal and undo are domain commands in all three routes.
+    await page.getByTestId('add-group').click();
+    doc = await documentState(page);
+    const countBeforeDelete = doc.nodes.length;
+    await page.getByTestId('delete-selected').click();
+    await expect.poll(async () => (await documentState(page)).nodes.length).toBe(countBeforeDelete - 1);
+    await page.getByTestId('undo').click();
+    await expect.poll(async () => (await documentState(page)).nodes.length).toBe(countBeforeDelete);
+
+    // Export, localStorage persistence, and actual rehydration after browser reload.
     const snapshotHash = JSON.stringify(await documentState(page));
     await page.waitForTimeout(450);
     const downloadPromise = page.waitForEvent('download');
@@ -227,13 +258,5 @@ test('A/B/C complete the same core editing and relation interactions', async ({ 
     expect(download.suggestedFilename()).toContain('.json');
     await page.reload();
     await expect.poll(async () => JSON.stringify(await documentState(page))).toBe(snapshotHash);
-
-    await page.getByTestId('add-group').click();
-    doc = await documentState(page);
-    const countBeforeDelete = doc.nodes.length;
-    await page.getByTestId('delete-selected').click();
-    await expect.poll(async () => (await documentState(page)).nodes.length).toBe(countBeforeDelete - 1);
-    await page.getByTestId('undo').click();
-    await expect.poll(async () => (await documentState(page)).nodes.length).toBe(countBeforeDelete);
   }
 });

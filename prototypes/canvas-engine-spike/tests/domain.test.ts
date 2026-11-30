@@ -41,11 +41,11 @@ describe('shared canvas domain and deterministic fixtures', () => {
     const taskOutput = connectNodes(connected, task.id, output.id);
     expect(validateConnection(taskOutput, output.id, task.id).valid).toBe(false);
     const syntheticCycle: CanvasEdge[] = [
-      { id: 'x', source: text.id, sourcePort: 'out', target: task.id, targetPort: 'in', relation: 'input' },
-      { id: 'y', source: task.id, sourcePort: 'out', target: output.id, targetPort: 'in', relation: 'result' },
-      { id: 'z', source: output.id, sourcePort: 'out', target: text.id, targetPort: 'in', relation: 'input' },
+      { id: 'x', source: task.id, sourcePort: 'out', target: output.id, targetPort: 'in', relation: 'result' },
+      { id: 'y', source: output.id, sourcePort: 'out', target: image.id, targetPort: 'in', relation: 'input' },
+      { id: 'z', source: image.id, sourcePort: 'out', target: text.id, targetPort: 'in', relation: 'input' },
     ];
-    expect(validateConnection({ ...doc, edges: syntheticCycle }, text.id, task.id).valid).toBe(false);
+    expect(validateConnection({ ...doc, edges: syntheticCycle }, text.id, task.id).reason).toContain('循环');
   });
 
   it('defines the complete local Mock Task state progression', () => {

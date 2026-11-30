@@ -10,7 +10,7 @@ export function NodeCard({ node, selected = false, onEdit, onTask, onPortClick, 
 }) {
   const asset = node.assetIds[0] as keyof typeof ASSET_URLS | undefined;
   return <article className={'node-card node-' + node.kind + (selected ? ' is-selected' : '')}
-    data-node-id={node.id} aria-label={node.title} tabIndex={0} onFocus={() => onFocusNode?.(node.id)}>
+    data-node-id={node.id} aria-label={node.title} tabIndex={0} onKeyDown={(event) => { if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); onFocusNode?.(node.id); } }}>
     {showDomPorts && node.ports.some((port) => port.direction === 'input') && <button className="dom-port port-input" type="button" data-port="in" aria-label="输入端口" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); onPortClick?.(node.id, 'input'); }} />}
     <header><span className="node-kind">{node.kind}</span><strong>{node.title}</strong><span className="node-grip" aria-hidden="true">⠿</span></header>
     {node.kind === 'group' ? <p className="muted">自由组织容器 · 不代表流程步骤</p> : null}
