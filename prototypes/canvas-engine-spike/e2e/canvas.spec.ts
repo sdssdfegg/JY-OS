@@ -2,10 +2,11 @@ import { expect, test, type Page } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
-type ProbeNode = { id: string; kind: string; title: string; x: number; y: number; width: number; height: number; text?: string; taskStatus?: string };
-type ProbeDocument = { id: string; seed: number; scene: string; nodes: ProbeNode[]; edges: Array<{id: string;source: string;target: string}>; viewport: {x:number;y:number;zoom:number} };
+import type { CanvasDocument } from '../src/domain/model';
+type ProbeNode = CanvasDocument['nodes'][number];
+type ProbeDocument = CanvasDocument;
 declare global {
-  interface Window { __canvasSpike?: { getDocument: () => ProbeDocument; getSelection: () => string[] }; }
+  interface Window { __canvasSpike?: { getDocument: () => CanvasDocument; getSelection: () => string[] }; }
 }
 const engines = [
   { id: 'xyflow', label: '@xyflow/react' },
@@ -41,7 +42,7 @@ async function nodePoint(page: Page, id: string, point: 'center' | 'header' | 'i
 }
 async function clickPort(page: Page, engine: typeof engines[number]['id'], id: string, direction: 'input'|'output') {
   if (engine === 'xyflow') {
-    await page.locator('.react-flow__node[data-id="' + id + '"] .react-flow__handle[data-handleid="' + (direction === 'input' ? 'in' : 'out') + '"]').click();
+    await page.locator('.react-flow__node[data-id="' + id + '"] button[data-port="' + (direction === 'input' ? 'in' : 'out') + '"]').click();
   } else if (engine === 'hybrid') {
     await page.locator('.hybrid-node[data-node-id="' + id + '"] button[data-port="' + (direction === 'input' ? 'in' : 'out') + '"]').click();
   } else {
@@ -65,7 +66,94 @@ async function dragNode(page: Page, engine: typeof engines[number]['id'], id: st
   await page.mouse.move(start.x + 88, start.y + 52, { steps: 8 });
   await page.mouse.up();
 }
-async function editTextNode(page: Page, engine: typeof engines[number]['id'], id: string) {
+async function clickNode(page: Page, engine: typeof engines[number]['id'], id: string, shift = false) {
+  if (engine === 'xyflow') {
+    await page.locator('.react-flow__node[data-id="' + id + '"] header').click({ modifiers: shift ? ['Shift'] : [] });
+  } else if (engine === 'hybrid') {
+    await page.locator('.hybrid-node[data-node-id="' + id + '"] header').click({ modifiers: shift ? ['Shift'] : [] });
+  } else {
+    const point = await nodePoint(page, id, 'header');
+    await page.mouse.click(point.x, point.y, { modifiers: shift ? ['Shift'] : [] });
+  }
+}
+async function blankCanvasPoint(page: Page, engine: typeof engines[number]['id']) {
+  return page.evaluate((engineId) => {
+    const api = window.__canvasSpike, surface = document.querySelector('.engine-surface');
+    if (!api || !surface) throw new Error('Canvas surface unavailable');
+    const doc = api.getDocument(), rect = surface.getBoundingClientRect(), v = doc.viewport;
+    const blocks = doc.nodes.filter((node) => node.kind !== 'group').map((node) => ({
+      left: v.x + node.x * v.zoom, top: v.y + node.y * v.zoom,
+      right: v.x + (node.x + node.width) * v.zoom, bottom: v.y + (node.y + node.height) * v.zoom,
+    }));
+    if (engineId === 'pixi' || engineId === 'hybrid') {
+      for (const group of doc.nodes.filter((node) => node.kind === 'group')) {
+        blocks.push({ left: v.x + group.x * v.zoom, top: v.y + group.y * v.zoom,
+          right: v.x + (group.x + group.width) * v.zoom,
+          bottom: v.y + (group.y + 48) * v.zoom });
+      }
+    }
+    for (let y = 70; y < rect.height - 55; y += 27) {
+      for (let x = 28; x < rect.width - 28; x += 31) {
+        const blocked = blocks.some((box) => x >= box.left - 6 && x <= box.right + 6 && y >= box.top - 6 && y <= box.bottom + 6);
+        if (!blocked) return { x: rect.left + x, y: rect.top + y };
+      }
+    }
+    throw new Error('No blank canvas area available for gesture test');
+  }, engine);
+}
+async function dragViewport(page: Page, engine: typeof engines[number]['id']) {
+  const point = await blankCanvasPoint(page, engine);
+  const before = await documentState(page);
+  await page.mouse.move(point.x, point.y);
+  if (engine === 'xyflow') {
+    await page.mouse.down({ button: 'middle' });
+    await page.mouse.move(point.x + 65, point.y + 42, { steps: 6 });
+    await page.mouse.up({ button: 'middle' });
+  } else {
+    await page.keyboard.down('Space');
+    await page.mouse.down();
+    await page.mouse.move(point.x + 65, point.y + 42, { steps: 6 });
+    await page.mouse.up();
+    await page.keyboard.up('Space');
+  }
+  await expect.poll(async () => {
+    const current = (await documentState(page)).viewport;
+    return Math.abs(current.x - before.viewport.x) + Math.abs(current.y - before.viewport.y);
+  }).toBeGreaterThan(20);
+  const beforeZoom = (await documentState(page)).viewport.zoom;
+  await page.mouse.move(point.x + 20, point.y + 20);
+  await page.mouse.wheel(0, -160);
+  await expect.poll(async () => (await documentState(page)).viewport.zoom).not.toBe(beforeZoom);
+  await page.getByTestId('fit-view').click();
+  await expect.poll(async () => (await documentState(page)).viewport.zoom).not.toBe(beforeZoom);
+}
+async function selectionGestures(page: Page, engine: typeof engines[number]['id']) {
+  const doc = await documentState(page);
+  const first = doc.nodes.find((node) => node.kind === 'text')!;
+  const second = doc.nodes.find((node) => node.kind === 'image')!;
+  await clickNode(page, engine, first.id);
+  await clickNode(page, engine, second.id, true);
+  await expect.poll(async () => (await page.evaluate(() => window.__canvasSpike?.getSelection().length ?? 0))).toBe(2);
+  const region = await page.evaluate(({ids}) => {
+    const api = window.__canvasSpike, surface = document.querySelector('.engine-surface');
+    if (!api || !surface) throw new Error('Canvas surface unavailable');
+    const doc = api.getDocument(), rect = surface.getBoundingClientRect(), v = doc.viewport;
+    const nodes = ids.map((id) => doc.nodes.find((node) => node.id === id)!);
+    const left = Math.min(...nodes.map((node) => v.x + node.x * v.zoom));
+    const top = Math.min(...nodes.map((node) => v.y + node.y * v.zoom));
+    const right = Math.max(...nodes.map((node) => v.x + (node.x + node.width) * v.zoom));
+    const bottom = Math.max(...nodes.map((node) => v.y + (node.y + node.height) * v.zoom));
+    return { startX: rect.left + left - 12, startY: rect.top + top - 12, endX: rect.left + right + 12, endY: rect.top + bottom + 12 };
+  }, {ids:[first.id,second.id]});
+  await page.mouse.move(region.startX, region.startY);
+  if (engine === 'xyflow') await page.keyboard.down('Shift');
+  await page.mouse.down();
+  await page.mouse.move(region.endX, region.endY, { steps: 8 });
+  await page.mouse.up();
+  if (engine === 'xyflow') await page.keyboard.up('Shift');
+  await expect.poll(async () => (await page.evaluate(() => window.__canvasSpike?.getSelection().length ?? 0))).toBeGreaterThanOrEqual(2);
+}
+\nasync function editTextNode(page: Page, engine: typeof engines[number]['id'], id: string) {
   if (engine === 'pixi') {
     const point = await nodePoint(page, id, 'header');
     await page.mouse.dblclick(point.x, point.y);
@@ -157,6 +245,8 @@ test('A/B/C complete the same core editing and relation interactions', async ({ 
     await readyEngine(page, engine.id);
     await page.getByTestId('scene-select').selectOption('free');
     await page.getByTestId('size-100').click();
+    await selectionGestures(page, engine.id);
+    await dragViewport(page, engine.id);
 
     // Text content can be edited in every renderer.
     await page.getByTestId('add-text').click();

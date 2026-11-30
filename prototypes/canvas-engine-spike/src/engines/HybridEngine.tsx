@@ -30,7 +30,7 @@ export function HybridEngine(props: EngineProps) {
       host.current.setAttribute('data-engine-ready', 'true');
       latest.current.onReady({ renderedObjects: 1, renderer: 'PixiJS WebGL backdrop/edges + DOM/React nodes' });
     })().catch((error) => host.current?.setAttribute('data-init-error', error instanceof Error ? error.message : 'Pixi 初始化失败'));
-    const keyDown = (event: KeyboardEvent) => { if (event.code === 'Space') spacePressed.current = true; };
+    const keyDown = (event: KeyboardEvent) => { if (event.code === 'Space' && !['INPUT', 'TEXTAREA'].includes((event.target as HTMLElement)?.tagName ?? '')) spacePressed.current = true; };
     const keyUp = (event: KeyboardEvent) => { if (event.code === 'Space') spacePressed.current = false; };
     window.addEventListener('keydown', keyDown); window.addEventListener('keyup', keyUp);
     return () => {
@@ -127,7 +127,7 @@ export function HybridEngine(props: EngineProps) {
   return <div className="engine-surface hybrid-surface" ref={host} data-engine="hybrid" data-testid="engine-surface" onPointerDown={onPointerDown} onWheel={onWheel} onContextMenu={(event) => event.preventDefault()}>
     <div className="hybrid-dom-layer" style={{ transform: 'translate(' + props.viewport.x + 'px,' + props.viewport.y + 'px) scale(' + zoom + ')', transformOrigin: '0 0' }}>
       {props.document.nodes.map((node) => <div key={node.id} className={'hybrid-node ' + (node.kind === 'group' ? 'hybrid-group' : '')} style={{ left: node.x, top: node.y, width: node.width, height: node.height, zIndex: node.kind === 'group' ? 0 : node.zIndex }} data-node-id={node.id} onPointerDown={(event) => beginNodeDrag(event, node.id)}>
-        <NodeCard node={node} selected={props.selection.nodeIds.includes(node.id)} onEdit={(text) => props.onEditText(node.id, text)} onEditStart={props.onBeginGesture} onEditEnd={props.onEndGesture} onFocusNode={props.onSelect} onTask={() => props.onTask(node.id)} onPortClick={portClick} onResizeStart={(event) => beginResize(event, node.id, node.width, node.height)} />
+        <NodeCard node={node} selected={props.selection.nodeIds.includes(node.id)} onEdit={(text) => props.onEditText(node.id, text)} onEditStart={props.onBeginGesture} onEditEnd={props.onEndGesture} onFocusNode={(nodeId) => props.onSelect([nodeId])} onTask={() => props.onTask(node.id)} onPortClick={portClick} onResizeStart={(event) => beginResize(event, node.id, node.width, node.height)} />
       </div>)}
     </div>
     <div ref={marqueeRef} className="selection-marquee" />

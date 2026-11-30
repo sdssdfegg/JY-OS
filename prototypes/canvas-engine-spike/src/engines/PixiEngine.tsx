@@ -118,7 +118,7 @@ export function PixiEngine(props: EngineProps) {
       const view = rt.views.get(node.id) ?? makeView(node);
       const selected = props.selection.nodeIds.includes(node.id);
       view.root.position.set(node.x, node.y); view.root.zIndex = node.kind === 'group' ? 0 : node.zIndex;
-      view.root.hitArea = new Rectangle(0, 0, node.width, node.height);
+      view.root.hitArea = new Rectangle(0, 0, node.width, node.kind === 'group' ? 48 : node.height);
       view.box.clear().roundRect(0, 0, node.width, node.height, node.kind === 'group' ? 18 : 12)
         .fill({ color: node.kind === 'group' ? '#eaf0ff' : '#ffffff', alpha: node.kind === 'group' ? .82 : 1 })
         .stroke({ color: selected ? '#5579df' : (node.kind === 'group' ? '#bac8eb' : '#dfe4ee'), width: selected ? 2.5 : 1 });

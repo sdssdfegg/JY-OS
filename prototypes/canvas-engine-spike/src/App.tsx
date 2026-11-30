@@ -42,10 +42,21 @@ export default function App() {
     try { store.connect(source, target); setNotice('关系已创建：' + source + ' → ' + target + '（不执行工作流）'); }
     catch (error) { setNotice(error instanceof Error ? error.message : '连接失败'); }
   }, [store.connect]);
+  const selectNodes = useCallback((nodeIds: string[]) => {
+    const unique = [...new Set(nodeIds)];
+    store.setSelection((current) => current.edgeId === null && current.nodeIds.length === unique.length && current.nodeIds.every((id, index) => id === unique[index])
+      ? current
+      : { nodeIds: unique, edgeId: null });
+  }, [store.setSelection]);
+  const selectEdge = useCallback((edgeId: string | null) => {
+    store.setSelection((current) => current.edgeId === edgeId && current.nodeIds.length === 0
+      ? current
+      : { nodeIds: [], edgeId });
+  }, [store.setSelection]);
   const engineProps = {
     document: store.document, selection: store.selection, viewport: store.document.viewport,
-    onSelect: (nodeIds: string[]) => store.setSelection({ nodeIds: [...new Set(nodeIds)], edgeId: null }),
-    onSelectEdge: (edgeId: string | null) => store.setSelection({ nodeIds: [], edgeId }),
+    onSelect: selectNodes,
+    onSelectEdge: selectEdge,
     onBeginGesture: store.beginGesture, onEndGesture: store.endGesture, onEditStart: store.beginGesture, onEditEnd: store.endGesture,
     onMoveNodes: store.moveNodes, onResizeNode: store.resizeNode, onViewportChange: store.setViewport,
     onConnect: connect, onDeleteEdge: store.deleteEdge, onDeleteNodes: store.deleteNodes,

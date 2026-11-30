@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import { Background, BackgroundVariant, Controls, MiniMap, ReactFlow, type Node, type Edge, type OnConnect } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import type { EngineProps } from './contracts';
@@ -15,7 +15,7 @@ export function XyflowEngine(props: EngineProps) {
       onEditStart: props.onBeginGesture, onEditEnd: props.onEndGesture, onFocusNode: props.onSelect,
     },
     draggable: true, selectable: true,
-  })), [props.document.nodes, props.selection.nodeIds, props.onEditText, props.onTask, props.onResizeNode, props.onBeginGesture, props.onEndGesture, props.onSelect]);
+  })), [props.document.nodes, props.selection.nodeIds, props.onEditText, props.onTask, props.onResizeNode, props.onBeginGesture, props.onEndGesture, props.onSelect, portClick]);
   const edges: Edge[] = useMemo(() => props.document.edges.map((edge) => ({
     id: edge.id, source: edge.source, sourceHandle: edge.sourcePort, target: edge.target, targetHandle: edge.targetPort,
     type: 'smoothstep', animated: false, selectable: true, deletable: false,
