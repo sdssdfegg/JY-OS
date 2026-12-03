@@ -144,3 +144,16 @@ A / React Flow 与 C / Hybrid 的富文本、按钮和焦点主要由 DOM 承担
 UI-04-TECH-R1 的隔离原型、共同交互修复、Windows 自动化和原始证据已达到“完成待验收”。负责人 R1 实机性能验证、更多重复样本和独立架构审查仍待完成。此报告不是正式 Canvas 上线验收，不冻结最终引擎，不构成 ADR，不授权接入 `apps/desktop`。
 
 本工作包到此停止。等待 ChatGPT 项目负责人独立审查并书面授权下一工作包；不得自行进入 UI-04-DOMAIN、正式 Canvas 开发或合并 main。
+
+---
+
+## 附录 R2：Run #31 失败修复（UI-04-TECH-R2，2026-12-03）
+
+本节记录 UI-04-TECH-R2 对 Run #31 两项 P0 失败的定向修复，**不替代**上文 R1 的验收结论。
+
+- 修复 HEAD：`22b0dfd249ab47afcfe4cbdd64cbcbcce2621cb1`，分支 `spike/ui-04-tech-canvas-engine-validation`。
+- P0-1 根因：性能采样用数组长度差分，而环形缓冲 shift 后长度不变 → `slice` 空。改用单调序号差分 + 事件驱动等待交互观测；36 组合 × 30 次 = 1080 条原始样本全部有效。
+- P0-2 根因：`replace()` 异步持久化 + fixture reload 覆盖同 id 快照 + A/B/C 共享 page 状态泄漏。改为同步持久化、fixture reload 保留用户快照、每路线独立 browser context；恢复前后完整领域数据一致，corrupted snapshot 正确拒绝。
+- 本机验证：typecheck/lint/vitest/build 全 PASS；Playwright 全量 38/38 PASS；独立核算脚本 36 组合 / 1080 样本 / 0 错误；JSON 恢复专项连续 5 次稳定 PASS。
+- 云端 Actions Run #33（https://github.com/sdssdfegg/JY-OS/actions/runs/47141181239 ）：step 1–12 全 success（含云端 Windows Playwright 38/38），但 workflow `timeout-minutes: 90` 在 90.4 分钟触发取消，一键入口/自测/汇总未完成。判定为 Workflow 时间预算缺陷，需负责人授权修正；本次未擅自改 workflow。
+- 详细证据见 `UI-04-TECH-R2-Remediation-Report.md` 与 `docs/architecture/stage1/handovers/UI-04-TECH-R2-Handoff.md`。

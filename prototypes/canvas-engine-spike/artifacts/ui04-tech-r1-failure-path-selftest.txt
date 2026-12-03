@@ -1,0 +1,16 @@
+[UI-04-TECH-R1 本机验证反馈]
+开始时间：周四 2026/12/03 23:38:25.44
+目录：D:\源码开发\JY-OS\prototypes\canvas-engine-spike
+Windows：Microsoft Windows [Version 10.0.26300.9974]
+架构：AMD64
+
+失败时间：周四 2026/12/03 23:38:25.47
+失败阶段：模拟失败路径自测
+Exit Code：42
+Node：NOT CHECKED
+pnpm：NOT CHECKED
+Windows：Microsoft Windows [Version 10.0.26300.9974]
+架构：AMD64
+SELFTEST_EXIT_CODE=42
+状态：FAIL；尚未执行的检查不会标记为 PASS。
+
