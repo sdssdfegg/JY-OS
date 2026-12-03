@@ -20,6 +20,10 @@ export function useCanvasStore(initial: CanvasDocument) {
   const [document, setDocumentState] = useState(() => typeof localStorage === 'undefined' ? initial : readSnapshot(snapshotKey(initial.id)) ?? initial);
   const documentRef = useRef(document), past = useRef<CanvasDocument[]>([]), future = useRef<CanvasDocument[]>([]);
   const gestureStart = useRef<CanvasDocument | null>(null);
+  // Exact document instance whose auto-save must be skipped (fixture reload).
+  // Using the instance — not a boolean — prevents another document change from
+  // consuming the skip flag and keeps the user's snapshot available for restore.
+  const skipAutoSaveFor = useRef<CanvasDocument | null>(null);
   const [historyRevision, setHistoryRevision] = useState(0);
   const [selection, setSelection] = useState<SelectionState>({ nodeIds: [], edgeId: null });
   const publish = useCallback((next: CanvasDocument) => { documentRef.current = next; setDocumentState(next); }, []);
@@ -33,9 +37,23 @@ export function useCanvasStore(initial: CanvasDocument) {
     const current = documentRef.current, next = mutate(current); if (next === current) return;
     if (gestureStart.current) publish(next); else commit(() => next);
   }, [commit, publish]);
-  const replace = useCallback((next: CanvasDocument) => {
+  /**
+   * Replace the whole document. `persist` controls whether the new document is written
+   * to localStorage immediately (synchronously). Import, restore and document-ID
+   * switching MUST persist synchronously so the snapshot can never lag behind the
+   * in-memory document; a fixture reload passes false to preserve the user's snapshot.
+   */
+  const replace = useCallback((next: CanvasDocument, persist = true) => {
     past.current = []; future.current = []; gestureStart.current = null; publish(next);
     setSelection({ nodeIds: [], edgeId: null }); syncHistory();
+    if (persist) {
+      try {
+        localStorage.setItem(snapshotKey(next.id), JSON.stringify(next));
+        localStorage.setItem(ACTIVE_DOCUMENT_KEY, next.id);
+      } catch { /* Quota errors are reported by the runner. */ }
+    } else {
+      skipAutoSaveFor.current = next;
+    }
   }, [publish, syncHistory]);
   const beginGesture = useCallback(() => { if (!gestureStart.current) gestureStart.current = documentRef.current; }, []);
   const endGesture = useCallback(() => {
@@ -93,6 +111,7 @@ export function useCanvasStore(initial: CanvasDocument) {
   useEffect(() => { if (documentRef.current.id !== initial.id) replace(readSnapshot(snapshotKey(initial.id)) ?? initial); }, [initial.id, initial, replace]);
   useEffect(() => {
     const timer = window.setTimeout(() => {
+      if (skipAutoSaveFor.current === document) { skipAutoSaveFor.current = null; return; }
       try {
         localStorage.setItem(snapshotKey(document.id), JSON.stringify(document));
         localStorage.setItem(ACTIVE_DOCUMENT_KEY, document.id);
@@ -102,26 +121,42 @@ export function useCanvasStore(initial: CanvasDocument) {
   }, [document]);
   return { document, selection, setSelection, beginGesture, endGesture, moveNodes, resizeNode, addNode, deleteNodes, deleteSelected, connect, deleteEdge, editText, runTask, setViewport, undo, redo, replace, canUndo: past.current.length > 0, canRedo: future.current.length > 0, historyRevision, hash: hashDocument(document) };
 }
+export interface PerformanceSamples {
+  frameIntervalsMs: number[];
+  interactionNextFrameMs: number[];
+  /** Monotonic counters: a sample's identity is its sequence number, never the array index. */
+  frameSequence: number;
+  interactionSequence: number;
+}
 export function useFrameMetrics(resetKey: string) {
   const frames = useRef<number[]>([]), interactions = useRef<number[]>([]);
+  const frameSequence = useRef(0), interactionSequence = useRef(0);
   const [summary, setSummary] = useState({ frameP50: 0, frameP95: 0, longFrames: 0, sampleCount: 0, interactionP95: 0 });
-  const getSamples = useCallback(() => ({
+  const getSamples = useCallback((): PerformanceSamples => ({
     frameIntervalsMs: [...frames.current],
     interactionNextFrameMs: [...interactions.current],
+    frameSequence: frameSequence.current,
+    interactionSequence: interactionSequence.current,
   }), []);
   useEffect(() => {
     frames.current = [];
     interactions.current = [];
+    frameSequence.current = 0;
+    interactionSequence.current = 0;
     setSummary({ frameP50: 0, frameP95: 0, longFrames: 0, sampleCount: 0, interactionP95: 0 });
     let frame = 0, previous = performance.now();
     const tick = () => {
-      const now = performance.now(); frames.current.push(now - previous); previous = now;
-      if (frames.current.length > 2400) frames.current.shift();
+      const now = performance.now(); frames.current.push(now - previous); previous = now; frameSequence.current += 1;
+      // Keep enough history for a full 30-sample window even at 60fps (~2s each).
+      if (frames.current.length > 6000) frames.current.shift();
       frame = requestAnimationFrame(tick);
     };
     const capture = () => {
       const start = performance.now();
-      requestAnimationFrame(() => { interactions.current.push(performance.now() - start); if (interactions.current.length > 500) interactions.current.shift(); });
+      requestAnimationFrame(() => {
+        interactions.current.push(performance.now() - start); interactionSequence.current += 1;
+        if (interactions.current.length > 5000) interactions.current.shift();
+      });
     };
     const refresh = () => {
       const sorted = [...frames.current].sort((a, b) => a - b), input = [...interactions.current].sort((a, b) => a - b);

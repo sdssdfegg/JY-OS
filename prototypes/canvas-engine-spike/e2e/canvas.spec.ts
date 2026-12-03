@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import type { CanvasDocument } from '../src/domain/model';
 type ProbeDocument = CanvasDocument;
 declare global {
-  interface Window { __canvasSpike?: { getDocument: () => CanvasDocument; getSelection: () => string[]; getPerformanceSamples: () => { frameIntervalsMs: number[]; interactionNextFrameMs: number[] } }; }
+  interface Window { __canvasSpike?: { getDocument: () => CanvasDocument; getSelection: () => string[]; getPerformanceSamples: () => { frameIntervalsMs: number[]; interactionNextFrameMs: number[]; frameSequence: number; interactionSequence: number } }; }
 }
 const engines = [
   { id: 'xyflow', label: '@xyflow/react' },
@@ -201,9 +201,16 @@ async function editTextNode(page: Page, engine: typeof engines[number]['id'], id
 }
 async function collectIndependentPerfSample(page: Page, engine: typeof engines[number]['id'], repetition: number) {
   const point = await blankCanvasPoint(page, engine);
+  // Read monotonic sequence numbers BEFORE the interaction, so the sampling window
+  // is identified by sequence, never by array length (buffers can shift at capacity).
   const before = await page.evaluate(() => window.__canvasSpike!.getPerformanceSamples());
   const startedAt = new Date().toISOString();
   await page.mouse.click(point.x, point.y);
+  // Wait until a real interaction observation has been recorded in this window.
+  // This is an event-driven wait, not a fixed sleep used to hide async persistence.
+  await expect.poll(async () => page.evaluate(() => window.__canvasSpike!.getPerformanceSamples().interactionSequence), { timeout: 5000 })
+    .toBeGreaterThan(before.interactionSequence);
+  // Keep a real 1050ms observation window so frame intervals are representative.
   await page.waitForTimeout(1050);
   const captured = await page.evaluate(() => ({
     document: window.__canvasSpike!.getDocument(),
@@ -218,13 +225,19 @@ async function collectIndependentPerfSample(page: Page, engine: typeof engines[n
       textureCount: document.querySelector('[data-testid="engine-surface"]')?.getAttribute('data-loaded-textures') ?? null,
     },
   }));
-  const frames = captured.samples.frameIntervalsMs.slice(before.frameIntervalsMs.length);
-  const interactions = captured.samples.interactionNextFrameMs.slice(before.interactionNextFrameMs.length);
+  // Sequence delta selects exactly the observations produced in this window.
+  const newFrameCount = captured.samples.frameSequence - before.frameSequence;
+  const newInteractionCount = captured.samples.interactionSequence - before.interactionSequence;
+  const frames = captured.samples.frameIntervalsMs.slice(-newFrameCount);
+  const interactions = captured.samples.interactionNextFrameMs.slice(-newInteractionCount);
   const percentile = (values: number[], ratio: number) => {
     const sorted = [...values].sort((a, b) => a - b);
     return sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor((sorted.length - 1) * ratio))] : null;
   };
-  if (!frames.length || !interactions.length) throw new Error('Independent sample ' + repetition + ' has no frame or interaction observations');
+  // Keep the original strict assertion: every independent sample must have real observations.
+  if (newFrameCount <= 0 || newInteractionCount <= 0 || frames.length !== newFrameCount || interactions.length !== newInteractionCount) {
+    throw new Error('Independent sample ' + repetition + ' has no frame or interaction observations (frames=' + frames.length + '/' + newFrameCount + ', interactions=' + interactions.length + '/' + newInteractionCount + ')');
+  }
   const endedAt = new Date().toISOString();
   return {
     sampleRunId: engine + '-' + captured.document.scene + '-' + captured.document.nodes.length + '-' + String(repetition).padStart(2, '0'),
@@ -445,9 +458,13 @@ test('A/B/C complete the same core editing and relation interactions', async ({ 
 });
 
 
-test('A/B/C JSON import and explicit snapshot restore preserve document integrity', async ({ page }) => {
+test('A/B/C JSON import and explicit snapshot restore preserve document integrity', async ({ browser }) => {
   test.setTimeout(300_000);
   for (const engine of engines) {
+    // Each route gets an isolated context: no localStorage or pending auto-save timer
+    // can leak from a previous route and corrupt the next route's snapshot checks.
+    const context = await browser.newContext();
+    const page = await context.newPage();
     await page.goto('/');
     await page.evaluate(() => localStorage.clear());
     await page.reload();
@@ -493,10 +510,17 @@ test('A/B/C JSON import and explicit snapshot restore preserve document integrit
 
     // A corrupted snapshot must be rejected without replacing the current document.
     const beforeCorruptRestore = await documentState(page);
-    await page.evaluate((id) => localStorage.setItem('jyos-canvas-spike:snapshot:' + id, '{broken'), beforeCorruptRestore.id);
+    const snapshotId = beforeCorruptRestore.id, snapshotRaw = await page.evaluate((id) => localStorage.getItem('jyos-canvas-spike:snapshot:' + id), snapshotId);
+    await page.evaluate((id) => localStorage.setItem('jyos-canvas-spike:snapshot:' + id, '{broken'), snapshotId);
     await page.getByTestId('restore-snapshot').click();
     await expect(page.getByTestId('status-notice')).toContainText('恢复失败');
     expect(await documentState(page)).toEqual(beforeCorruptRestore);
+    // Restore the original snapshot so the corrupted-probe does not contaminate the
+    // subsequent document-ID switching checks (which depend on this document's snapshot).
+    await page.evaluate(([id, raw]) => {
+      if (raw === null) localStorage.removeItem('jyos-canvas-spike:snapshot:' + id);
+      else localStorage.setItem('jyos-canvas-spike:snapshot:' + id, raw);
+    }, [snapshotId, snapshotRaw]);
 
     // Save two different fixture documents and switch between their IDs.
     await page.waitForTimeout(450);
@@ -512,5 +536,6 @@ test('A/B/C JSON import and explicit snapshot restore preserve document integrit
     await page.getByTestId('size-500').click();
     await expect.poll(async () => (await documentState(page)).id).toBe(docB.id);
     expect(await documentState(page)).toEqual(docB);
+    await context.close();
   }
 });

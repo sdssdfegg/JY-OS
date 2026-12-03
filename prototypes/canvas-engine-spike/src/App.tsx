@@ -17,7 +17,7 @@ const kinds: { id: NodeKind; label: string }[] = [
   { id: 'modelTask', label: 'Mock 任务' }, { id: 'output', label: '输出' }, { id: 'group', label: '分组' },
 ];
 declare global {
-  interface Window { __canvasSpike?: { getDocument: () => CanvasDocument; getSelection: () => string[]; getPerformanceSamples: () => { frameIntervalsMs: number[]; interactionNextFrameMs: number[] } }; }
+  interface Window { __canvasSpike?: { getDocument: () => CanvasDocument; getSelection: () => string[]; getPerformanceSamples: () => { frameIntervalsMs: number[]; interactionNextFrameMs: number[]; frameSequence: number; interactionSequence: number } }; }
 }
 
 export default function App() {
@@ -66,7 +66,12 @@ export default function App() {
     onConnect: connect, onDeleteEdge: store.deleteEdge, onDeleteNodes: store.deleteNodes,
     onEditText: editText, onTask: runTask, onReady,
   };
-  const reloadFixture = () => { store.replace(createFixture(count, scene, 20261130)); setNotice('已按固定 seed 重载 Fixture'); };
+  const reloadFixture = () => {
+    // Persist=false: a fixture reload must not overwrite the user's saved snapshot,
+    // otherwise "restore snapshot" could no longer recover the imported document.
+    store.replace(createFixture(count, scene, 20261130), false);
+    setNotice('已按固定 seed 重载 Fixture');
+  };
   const restoreSnapshot = () => {
     try {
       const raw = localStorage.getItem(snapshotKey(store.document.id));
