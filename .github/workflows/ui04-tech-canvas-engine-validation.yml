@@ -18,7 +18,12 @@ jobs:
   validate:
     name: Windows canvas validation
     runs-on: windows-latest
-    timeout-minutes: 90
+    # R2: the job intentionally runs the full Playwright suite twice (step 12 and the
+    # Chinese one-click BAT entry, which re-runs the complete validation). Two full
+    # 38-test runs (~35 min each) plus setup exceeded the former 90-minute budget and
+    # GitHub cancelled the job mid-BAT (Run #33/#34). Raise the budget; test coverage
+    # and assertions are unchanged.
+    timeout-minutes: 180
     defaults:
       run:
         working-directory: prototypes/canvas-engine-spike
