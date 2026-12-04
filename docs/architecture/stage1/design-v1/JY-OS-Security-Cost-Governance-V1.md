@@ -1,8 +1,9 @@
 # JY-OS 安全、费用与渠道治理 V1
 
-- 版本：**V1.1（定向修订，DESIGN ONLY）** — 修订见 `JY-OS-Architecture-Design-V1.1-Review-Changes.md`
+- 版本：**V1.1.1（数据关系与状态机一致性修订，DESIGN ONLY）** — 修订见 `JY-OS-Architecture-Design-V1.1.1-Review-Changes.md`
 - 基线：`feat/ui-04-desktop-experience-01` @ `1345d0045896fd8ae5fff76d5da57e2a25aa2f3f`
-- 原 V1 交付：`docs/stage1-architecture-design-v1@0a24bb4`（保留不覆盖）
+- 历史交付：V1 `0a24bb4`、V1.1 `f742cd5`（均保留不覆盖）
+- 数据关系口径：全系统以 `JY-OS-Data-Task-Architecture-V1.md` §5 / §5A 为唯一权威（P0-1~P0-4）
 - 证据标记：[负责人决策] / [已实现] / [现有文档] / [建议] / [待核实]
 - 关联：Model-Channel / Data-Task / Agent-Skill-MCP / Technology-Selection 文档
 
@@ -155,7 +156,7 @@
 
 ### 9A. 请求阶段与费用安全补充（V1.1，P0-4）
 
-详见 `JY-OS-Data-Task-Architecture-V1.md` §6B 的"请求阶段 + 重试费用安全"完整设计。本章节强调安全侧约束：
+详见 `JY-OS-Data-Task-Architecture-V1.md` §6B（请求阶段 + 重试费用安全）与 §6C（RequestAttempt 实体与三层状态）的完整设计。本章节强调安全侧约束：
 - 请求阶段（提交前/提交中/服务商已接收/结果返回/超时未知）均记入请求日志，含幂等 key（如支持）、channelId、时间戳。
 - **收费状态未知时禁止盲目重新提交**（[负责人] P0-4 硬性要求）；先经 Provider `getTaskStatus` 对账，无查询能力则提示用户确认。
 - 同渠道安全重试仅在"明确未收费/未受理"时允许；跨渠道切换必须用户授权 + 新 ChannelSelection 记录。

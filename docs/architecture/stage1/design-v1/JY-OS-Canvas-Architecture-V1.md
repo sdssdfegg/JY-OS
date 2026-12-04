@@ -1,7 +1,7 @@
 # JY-OS 智能无限画布架构 V1
 
-- 版本：**V1.1（定向修订，DESIGN ONLY）** — 修订见 `JY-OS-Architecture-Design-V1.1-Review-Changes.md`
-- 原 V1 交付：`docs/stage1-architecture-design-v1@0a24bb4`（保留不覆盖）
+- 版本：**V1.1.1（数据关系与状态机一致性修订，DESIGN ONLY）** — 修订见 `JY-OS-Architecture-Design-V1.1.1-Review-Changes.md`
+- 历史交付：V1 `0a24bb4`、V1.1 `f742cd5`（均保留不覆盖）
 - 基线：`feat/ui-04-desktop-experience-01` @ `1345d0045896fd8ae5fff76d5da57e2a25aa2f3f`
 - 证据标记：[已实现] / [原型] / [负责人决策] / [建议] / [待核实]
 - 关联：Product-Architecture-V1（用户流程）、Creative-Continuity-V1（创作链）、Data-Task-Architecture-V1（存储/任务）、Technology-Selection-V1（引擎）
@@ -102,7 +102,7 @@
 ## 5. 素材统一管理与多素材组合
 
 - 统一类型：`Image`、`Video`、`Text`、`Reference`（[负责人决策] 5），均以 Asset 形式登记（文件/文本入口不同，数据层一致）。
-- 画布节点持有 `assetRef` / `resultAssetId`（V1.1 修正：释放到画布的结果节点指向具体 ResultAsset，支持多结果任务中的每个候选独立释放）；不复制素材二进制（见 Data-Task §6A 关系修正）。
+- **CanvasNode 以 Asset ID 引用素材（P0-3 统一口径）**：`CanvasNode.assetId` 指向素材实体；对生成结果可**额外保留** `resultAssetId`，用于追溯其任务来源/状态/生成信息。删除 CanvasNode 不代表删除 Asset；删除 ResultAsset 不得删除仍被其他画布/创作链引用的 Asset 文件（引用计数见 Data-Task §5A）。不复制素材二进制。
 - 多素材组合创作：选中多个素材 → 创作面板/右键菜单的"组合创作"命令 → 多 Input 参数（图片/视频/文字/参考图）→ 同一 Task 提交（见 Creative-Continuity 文档 B 类）。
 - 组合不要求节点之间连线；选区本身即组合上下文。
 

@@ -1,7 +1,8 @@
 # JY-OS 整体产品架构 V1
 
-- 文档版本：**V1.1（定向修订，DESIGN ONLY）** — 修订见 `JY-OS-Architecture-Design-V1.1-Review-Changes.md`
-- 原 V1 交付：`docs/stage1-architecture-design-v1@0a24bb4`（保留不覆盖）
+- 文档版本：**V1.1.1（数据关系与状态机一致性修订，DESIGN ONLY）** — 修订见 `JY-OS-Architecture-Design-V1.1.1-Review-Changes.md`
+- 历史交付：V1 `0a24bb4`、V1.1 `f742cd5`（均保留不覆盖）
+- 数据关系口径：全系统以 `JY-OS-Data-Task-Architecture-V1.md` §5 / §5A 为唯一权威（P0-1~P0-4）
 - 日期：2026-12-04
 - 实现基线：`feat/ui-04-desktop-experience-01` @ `1345d0045896fd8ae5fff76d5da57e2a25aa2f3f`
 - 治理基线：`main` @ `44127a3ae7f25307af3844c178a6c0063eb3f68a`

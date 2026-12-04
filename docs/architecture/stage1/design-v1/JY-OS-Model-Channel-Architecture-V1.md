@@ -1,8 +1,8 @@
 # JY-OS 模型与渠道架构 V1.1（核心商业架构，基于 V1 定向修订）
 
-- 版本：**V1.1（定向修订，DESIGN ONLY）** — 修订见 `JY-OS-Architecture-Design-V1.1-Review-Changes.md`
+- 版本：**V1.1.1（数据关系与状态机一致性修订，DESIGN ONLY）** — 修订见 `JY-OS-Architecture-Design-V1.1.1-Review-Changes.md`
 - 基线：`feat/ui-04-desktop-experience-01` @ `1345d0045896fd8ae5fff76d5da57e2a25aa2f3f`
-- 原 V1 交付：`docs/stage1-architecture-design-v1@0a24bb4`（保留不覆盖）
+- 历史交付：V1 `0a24bb4`、V1.1 `f742cd5`（均保留不覆盖）
 - 证据标记：**[负责人决策]** / **[已知事实]** / **[待核实]** / **[建议]** / **[现有文档]**
 - 关联：Product/Canvas/Creative-Continuity/Data-Task/Security-Cost/Technology-Selection/ADR/Open-Issues
 
@@ -31,7 +31,7 @@
 | 规则 | 决策 | 设计落点 |
 |---|---|---|
 | 模型菜单与渠道菜单分开 | 8 | UI：两个独立下拉；数据：`selectedModelId` 与 `selectedChannelId` 两个独立状态 |
-| 一个模型 N 个渠道 | 9 | `model_channel_availability` 多对多表 |
+| 一个模型 N 个渠道、一个渠道服务多个模型 | 9 | **Model N—N Channel**，经 `ModelChannelAvailability` 维护支持关系（V1.1.1 统一口径） |
 | 选模型后渠道列表只显示支持该模型的渠道 | 9 | `channelsForModel(modelId)` 过滤；切换模型时清空/校验渠道 |
 | 官方 API 直连 | 11 | Channel 类型 `official`，Base URL = 官方地址（[待核实] 具体模型清单） |
 | 非官方聚合统一走静音中转站 | 12 | Channel 类型 `relay`，Base URL = `https://api.jingyin.online/`（唯一）；**不为每个上游生成独立用户配置项** |
@@ -45,7 +45,13 @@
 
 ---
 
-## 2. 数据模型（[建议]）
+## 2. 数据模型（V1.1.1 统一口径，P0-2）
+
+**全系统统一 `Model N—N Channel`**：Model 可支持多个 Channel，Channel 可服务多个 Model；支持关系由 `ModelChannelAvailability` 维护。V1.1 中"一个模型 N 个渠道"的表述扩展为 N—N（不冲突，但在此统一明确）。
+
+- `ChannelSelection` 固化具体任务的 `modelId + channelId`（一个任务一条，见 Data-Task §5：Task 1—1 ChannelSelection）。
+- `ChannelPricing`（见 §2A）以 `(modelId, channelId)` 为**联合识别条件**——同一渠道服务不同模型、同一模型走不同渠道，价格各自独立记录。
+- 本口径与 `JY-OS-Data-Task-Architecture-V1.md` §5 完全一致。
 
 ```
 Model {

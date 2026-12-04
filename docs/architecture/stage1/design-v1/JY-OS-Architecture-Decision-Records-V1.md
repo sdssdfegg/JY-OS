@@ -1,7 +1,7 @@
-# JY-OS 架构决策记录 V1.1（ADR 集合，基于 V1 定向修订）
+# JY-OS 架构决策记录 V1.1.1（ADR 集合，基于 V1.1 一致性修订）
 
-- 版本：**V1.1（定向修订，DESIGN ONLY，决策记录为设计建议，待负责人裁决冻结）** — 修订见 `JY-OS-Architecture-Design-V1.1-Review-Changes.md`
-- 基线：feat `1345d00` / main `44127a3`；原 V1 交付 `docs/stage1-architecture-design-v1@0a24bb4`（保留不覆盖）
+- 版本：**V1.1.1（数据关系与状态机一致性修订，DESIGN ONLY，决策记录为设计建议，待负责人裁决冻结）** — 修订见 `JY-OS-Architecture-Design-V1.1.1-Review-Changes.md`
+- 基线：feat `1345d00` / main `44127a3`；历史交付 V1 `0a24bb4`、V1.1 `f742cd5`（均保留不覆盖）
 - 说明：本文件记录 V1 整体架构设计中的关键决策。所有决策**尚未冻结**，最终由 ChatGPT 负责人裁决。文中"决定"均指本设计的建议立场。
 - 证据标记：[已实现] / [原型] / [负责人决策] / [待核实]
 
@@ -111,7 +111,8 @@
 
 - **状态**：建议
 - **背景**：V1 的 `Task 1—1 ResultAsset` 与批量/多候选生成冲突。
-- **决定**：改为 `Task 1—N ResultAsset`，每结果独立 Asset ID/状态/预览/比较/删除/释放/继续创作；支持部分成功；成功结果各自建 ChainNode，失败保留记录。
+- **决定**：改为 `Task 1—N ResultAsset`，每结果独立 Asset ID/状态/预览/比较/删除/释放/继续创作；支持部分成功。
+- **V1.1.1 修正**："成功结果各自建 ChainNode"表述**废弃**——统一为 `Task 1—1 ChainNode`、`ChainNode 1—N ResultAsset`。从单个结果继续创作时新建另一个 Task + ChainNode（分支在 ChainNode 层）。见 ADR-V1.1.1-001。
 - **代价**：状态与关系复杂度增加。
 - **回退**：无（结构性修正）。
 
@@ -154,6 +155,40 @@
 - **决定**：两类角色独立选择/授权/计费，模型角色字段区分；Agent 不更换任一已选；不把推理选择当创作选择。
 - **代价**：配置项增加。
 - **回退**：无（原则性约束）。
+
+## V1.1.1 新增/修订决策记录（数据关系与状态机一致性）
+
+### ADR-V1.1.1-001：Task / ChainNode / ResultAsset 统一 1:1:N（P0-1）
+
+- **状态**：建议（待负责人裁决）
+- **背景**：V1.1 同时存在"每个成功结果各自建 ChainNode"与"一个 ChainNode 产生多个结果"的冲突表述。
+- **决定**：一次创作步骤 = 一个 Task = 一个 ChainNode（1:1）；该 Task 产出 N 个 ResultAsset，ChainNode 关联这 N 个结果（1—N）。每个 ResultAsset 对应一个 Asset。从单个结果继续创作 → 新建另一 Task + ChainNode（parent 指向原 ChainNode）形成分支；失败/取消结果留审计记录但不生成成功分支。
+- **代价**：分支在 ChainNode 层表达，ResultAsset 不再有自己的链节点。
+- **回退**：无（一致性修正）。
+
+### ADR-V1.1.1-002：Model N—N Channel（P0-2）
+
+- **状态**：建议
+- **背景**：V1.1 仅写"一个模型 N 个渠道"，未明确 Channel 也可服务多个 Model。
+- **决定**：全系统统一 `Model N—N Channel`，由 `ModelChannelAvailability` 维护；ChannelSelection 固化具体任务的 modelId+channelId；ChannelPricing 以 (modelId, channelId) 联合识别。
+- **代价**：Availability 表维护成本。
+- **回退**：无（一致性修正）。
+
+### ADR-V1.1.1-003：CanvasNode 以 Asset ID 引用，ResultAsset ID 仅追溯（P0-3）
+
+- **状态**：建议
+- **背景**：Canvas / Asset / ResultAsset 字段表述不一致。
+- **决定**：Asset 是素材实体；ResultAsset 是任务生成结果记录；CanvasNode 是画布展示节点，以 Asset ID 引用素材，生成结果可额外保留 ResultAsset ID 用于追溯。删除 CanvasNode 不删 Asset；删除 ResultAsset 不得删除仍被引用的 Asset 文件（引用计数）。
+- **代价**：追溯字段非必需，需 UI 区分。
+- **回退**：无（一致性修正）。
+
+### ADR-V1.1.1-004：RequestAttempt 独立实体与三层状态（P0-4）
+
+- **状态**：建议
+- **背景**：Task 状态、结果状态、单次请求状态混在一起，无法精确处理重试与费用未知。
+- **决定**：新增 `RequestAttempt`（attemptId/taskId/resultId/modelId/channelId/requestStage/idempotencyKey?/时间/providerTaskId?/errorCode/costStatus/actualCost?）；Task 管整体、ResultAsset 管单结果、RequestAttempt 管单次请求；重试可追溯原请求。部分成功重试采用**在原 Task 下新建 Attempt**（保持 Task/ChainNode 1:1 与血缘稳定），成功结果不重生成；改变创作意图才新建 Task+ChainNode。取消时已成功结果必须保留。
+- **代价**：Attempt 记录增多；费用状态字段 [待核实]。
+- **回退**：负责人可裁决部分成功重试改为新 Task，届时调整 ChainNode 策略。
 
 ## 附录 A：负责人已确认产品决策（不可修改，16 条）
 

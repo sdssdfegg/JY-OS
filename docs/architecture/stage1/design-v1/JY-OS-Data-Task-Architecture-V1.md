@@ -1,8 +1,8 @@
 # JY-OS 数据、存储、任务系统与模块边界 V1
 
-- 版本：**V1.1（定向修订，DESIGN ONLY）** — 修订依据见 `JY-OS-Architecture-Design-V1.1-Review-Changes.md`
+- 版本：**V1.1.1（数据关系与状态机一致性修订，DESIGN ONLY）** — 修订见 `JY-OS-Architecture-Design-V1.1.1-Review-Changes.md`
 - 基线：`feat/ui-04-desktop-experience-01` @ `1345d0045896fd8ae5fff76d5da57e2a25aa2f3f`
-- 原 V1 交付：`docs/stage1-architecture-design-v1@0a24bb4`（保留不覆盖）
+- 历史交付：V1 `0a24bb4`、V1.1 `f742cd5`（均保留不覆盖）
 - 证据标记：[负责人决策] / [已实现] / [原型] / [现有文档] / [建议] / [待核实]
 - 关联：Product / Canvas / Model-Channel / Creative-Continuity / Agent-Skill-MCP / Security-Cost 文档
 
@@ -71,20 +71,42 @@ UI（Shell/Canvas/Agent UI/面板）
 - 大图片/视频二进制**不进 SQLite**；只存路径/哈希/尺寸/引用。
 - WAL 模式、单写者协调、本机 NTFS（[现有文档] 已核实不支持网络文件系统）。
 
-### 5. 数据关系（[建议]）
+### 5. 数据关系（V1.1.1 统一口径，全系统唯一事实来源）
+
+> **本节是全项目数据关系的唯一权威口径**，其他所有专题文档（Creative-Continuity / Canvas / Model-Channel / Security-Cost / Overview / ADR）必须与本表一致。V1、V1.1 中冲突表述在此统一。
 
 ```
 Workspace 1—N Project
 Project 1—N CanvasDocument ; 1—N Asset ; 1—N CreationChain ; 1—N Task
-CanvasDocument 1—N CanvasNode ; CanvasNode 0—N Edge（来源引用）
-CanvasNode *—1 Asset（引用） / 1—1 ChainNode（结果）
+CanvasDocument 1—N CanvasNode ; CanvasNode 0—N CanvasEdge（来源引用，可选）
+Asset 1—N CanvasNode 引用（CanvasNode 以 Asset ID 引用素材）      [P0-3]
 CreationChain 1—N ChainNode ; ChainNode N—N ChainNode（parent 血缘，可分支）
-ChainNode 1—1 Task ; 1—1 ChannelSelection ; *—N Asset（输入）
-Asset 1—N 引用（跨项目，hash 去重）
-Task 1—N TaskEvent ; **Task 1—N ResultAsset（V1.1 修正：一任务多结果）**
+Task 1—1 ChainNode ; ChainNode 1—1 Task                          [P0-1 统一]
+Task 1—1 ModelChannelSelection（ChannelSelection 固化 modelId+channelId）  [P0-2]
+Task 1—N TaskEvent ; Task 1—N RequestAttempt                      [P0-4]
+Task 1—N ResultAsset ; ChainNode 1—N ResultAsset                  [P0-1 统一]
+ResultAsset 1—1 Asset（assetId，每个结果对应一个 Asset）           [P0-3]
+ResultAsset 1—N RequestAttempt（重试可追溯）                       [P0-4]
+CanvasNode 0—1 ResultAsset ID（生成结果可额外保留，用于追溯任务来源/状态）[P0-3]
+Model N—N Channel（经 ModelChannelAvailability 维护支持关系）      [P0-2]
+ChannelPricing 以 (modelId, channelId) 为联合识别条件             [P0-2]
 ```
 
-> **V1.1 修正（P0-2）**：V1 中的 `Task 1—1 ResultAsset` 被废弃。正式数据模型为 `Task 1—N ResultAsset`，每个结果拥有独立 Asset ID、独立状态与独立创作链关系。详见 §6A「多结果任务数据结构」。
+**V1.1.1 核心统一（P0-1/P0-2/P0-3）：**
+1. **一次创作步骤 = 一个 Task = 一个 ChainNode**（1:1）；这一个步骤产出 N 个 ResultAsset，ChainNode 关联这 N 个结果（1—N）。**不再有"每个成功结果各自建 ChainNode"的表述**——那与"一个 ChainNode 产生多个结果"冲突，已废弃。
+2. 从**单个结果**继续创作时：新建**另一个 Task + 另一个 ChainNode**，其 parent 指向该结果所在的原 ChainNode，形成新的创作分支（血缘分支在 ChainNode 层，不在 ResultAsset 层）。
+3. 失败/取消结果保留审计记录（ResultAsset），**但不生成成功结果的创作分支**（不作为继续创作的 parent）。
+4. Model N—N Channel 经 `ModelChannelAvailability` 维护；ChannelSelection 固化具体任务的 modelId+channelId；ChannelPricing 联合键 (modelId, channelId)。
+5. CanvasNode 以 **Asset ID** 引用素材（P0-3）；生成结果可额外保留 ResultAsset ID 用于追溯。**删除 CanvasNode 不删除 Asset**；删除 ResultAsset 不得删除仍被其他画布/创作链引用的 Asset 文件（引用计数，见 §5A）。
+
+### 5A. 删除规则与引用计数（V1.1.1，P0-3）
+
+| 删除对象 | 规则 |
+|---|---|
+| CanvasNode | 仅移除画布节点，不删除其引用的 Asset；若 Asset 无其他引用可提示用户清理 |
+| ResultAsset | 不直接删除仍被其他 CanvasNode / ChainNode 引用的 Asset 文件；仅移除结果记录或按引用计数处理 |
+| Asset | 被引用时禁止从磁盘永久删除，仅"从项目移除"；无引用且用户确认后才删文件 |
+| Task / ChainNode | 删除前检查其 ResultAsset / 子 ChainNode 引用，保留审计记录 |
 
 ### 6. 任务状态机（[现有文档] + [建议]）
 
@@ -113,21 +135,24 @@ Task {
 }
 
 ResultAsset {
-  resultId, taskId, assetId,      // 每个结果独立 Asset ID
+  resultId, taskId, assetId,      // 每个结果独立 Asset ID；ResultAsset 1—1 Asset
+  chainNodeId,                    // 所属创作步骤的 ChainNode（与 Task 1:1 的那个）
   status: pending|succeeded|failed|cancelled,
   errorCode?, costInfo?,
-  previewRef, chainNodeId, createdAt
+  previewRef, createdAt
 }
 ```
 
 - **一个任务 N 个结果**：批量图片/视频、多候选生成均在一个 Task 下登记多个 ResultAsset；每个 ResultAsset 独立 Asset ID。
 - **部分成功**：任务整体状态 `partial_succeeded`（部分成功部分失败）；单个结果可独立 succeeded/failed/cancelled。结果级失败不影响其他结果。
 - **结果级操作**：每个 ResultAsset 可独立预览、比较、删除、释放到画布、继续创作（见 Canvas/Creative-Continuity 文档）。
-- **创作链关系**：每个成功结果对应一个 ChainNode（parent 指向输入的 ChainNode/Asset），失败/取消结果不生成 ChainNode 但保留记录用于重试与审计。
-- **整体任务状态与结果状态关系**：整体 `succeeded` = 全部结果成功；`partial_succeeded` = 有成功有失败；`failed` = 全部失败；`cancelled` = 用户取消；`running/queued/unknown/reconcile_required` 为进行中/未知状态。
-- **CanvasNode 关系**：释放到画布时，CanvasNode 持有 `resultAssetId`（→ ResultAsset.assetId），不是直接绑定 Task。
+- **创作链关系（V1.1.1 统一）**：**一个 Task = 一个 ChainNode**，该 Task 的 N 个 ResultAsset 全部关联到这同一个 ChainNode（`ChainNode 1—N ResultAsset`）。**不再"每个成功结果各自建 ChainNode"**。
+- **从单个结果继续创作（P0-1）**：以某个成功结果为输入发起新创作 → 新建**另一个 Task + 另一个 ChainNode**，新 ChainNode 的 parent 指向原 ChainNode，形成**新的创作分支**。分支发生在 ChainNode 层；兄弟结果仍归属原 ChainNode。
+- **失败/取消结果**：保留审计记录（ResultAsset），**不生成成功结果的创作分支**，不作为继续创作的 parent。
+- **整体任务状态与结果状态关系**：整体 `succeeded` = 全部结果成功；`partial_succeeded` = 有成功有失败；`failed` = 全部失败；`cancelled` = 用户取消；`running/queued/unknown/reconcile_required` 为进行中/未知状态。**Task 取消时，已成功产生的 ResultAsset 必须保留，不得因 Task 取消丢失**（P0-4 第 8 条）。
+- **CanvasNode 关系（P0-3）**：CanvasNode 以 Asset ID 引用素材；对生成结果**可额外保留 resultAssetId** 用于追溯任务来源/状态/生成信息；不直接绑定 Task。
 
-**数据关系一致性修订（P1-3）**：`Task 1—N ResultAsset`；`ResultAsset 1—1 Asset`（assetId）；`ResultAsset 0—1 ChainNode`（成功结果才有）；`CanvasNode *—1 ResultAsset`（释放后）。删除规则：删除 Task 需检查其 ResultAsset 是否被画布/创作链引用（引用计数），不直接删除被引用的 Asset 文件。
+**数据关系一致性（V1.1.1 统一口径，与 §5 一致）**：`Task 1—1 ChainNode`；`Task 1—N ResultAsset`；`ChainNode 1—N ResultAsset`；`ResultAsset 1—1 Asset`；`CanvasNode 0—1 resultAssetId`（额外追溯字段）。删除规则见 §5A 引用计数。
 
 ### 6B. 请求阶段、重试与费用安全（V1.1 新增，P0-4）
 
@@ -146,6 +171,36 @@ submitted(提交前) → submitting(提交中) → accepted(服务商已接收) 
 - **跨渠道切换**：必须用户明确授权（见 Model-Channel/Security-Cost 文档），生成新的 ChannelSelection 记录；不继承旧渠道的费用状态。
 - **多结果部分成功重试**：仅对 failed/cancelled 的 ResultAsset 重试，成功率高的结果保留；重试记录关联原 resultId（新 ResultAsset 或更新状态，具体策略 [建议]：保留原失败记录 + 新成功结果，便于审计）。
 - **防重复收费保护**：每次外部请求写 request log（阶段+幂等 key+channelId+timestamp）；提交前检查是否存在相同 intent 的 in-flight 请求；费用状态未知的任务需 reconcile 后才允许新请求。
+
+### 6C. RequestAttempt 实体与三层状态（V1.1.1 新增，P0-4）
+
+> **三层状态分离**：Task 负责整体创作任务状态；ResultAsset 负责单个结果状态；**RequestAttempt 负责一次实际请求的生命周期**。重试必须可追溯到原请求。
+
+```
+RequestAttempt {
+  attemptId, taskId,
+  resultId,            // 适用时：本次请求针对的结果（多结果任务中）
+  modelId, channelId,  // 本次请求实际使用的模型/渠道（来自固化的 ChannelSelection）
+  requestStage,        // submitted|submitting|accepted|result_returned|timeout|status_query
+  idempotencyKey?,     // 服务商支持时（[待核实] 是否支持）
+  submittedAt?, acceptedAt?, completedAt?,
+  providerTaskId?,     // 可得时
+  errorCode?,
+  costStatus,          // unknown|not_charged|charged|refunded（[待核实] 可得性）
+  actualCost?          // 可得时
+}
+```
+
+**关系（P0-4）：** `Task 1—N RequestAttempt`；`ResultAsset 1—N RequestAttempt`（重试可追溯）；每次重试创建新 Attempt，不覆盖原 Attempt。
+
+**部分成功任务重试的决策（P0-4 第 7 条，明确立场 [建议]）：**
+- **采用"在原 Task 下建立新 RequestAttempt"，不创建新 Task**。理由：
+  1. 创作步骤语义未变（仍是同一个 ChainNode），从用户视角是"同一个创作任务的补跑"，应保持 Task/ChainNode 1:1 与创作链血缘稳定。
+  2. 已成功的结果属于原 Task，不重新生成（P0-4 第 5 条）；新 Attempt 仅针对 failed/cancelled 的 ResultAsset。
+  3. 新 Attempt 记录新的一次请求（含幂等 key、阶段、费用），可追溯到原请求；若需换渠道，新 Attempt 用新 ChannelSelection（用户授权）但仍挂在同一 Task 下，费用独立记录。
+- 例外：若用户明确要求"重新发起一次全新创作"（改变参数/模型/渠道意图），则创建新 Task + 新 ChainNode（属于新的创作步骤，见 §6A 继续创作）。
+
+**取消时的结果保留（P0-4 第 8 条 [建议]）：** Task 取消时，已成功产生的 ResultAsset **必须保留**（含其 Asset 文件与 ChainNode 关联）；取消仅停止未完成的 RequestAttempt 与 pending 结果，不回滚已成功结果，不删除其 Asset。
 
 ### 7. 图片/视频异步任务（[建议]）
 

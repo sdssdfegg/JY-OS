@@ -1,7 +1,7 @@
 # JY-OS 整体架构总览 V1.1（给负责人的一页式理解）
 
-- 版本：**V1.1（定向修订，DESIGN ONLY）** — 修订见 `JY-OS-Architecture-Design-V1.1-Review-Changes.md`
-- 基线：实现 `feat@1345d00`，治理 `main@44127a3`；原 V1 交付 `docs/stage1-architecture-design-v1@0a24bb4`（保留不覆盖）
+- 版本：**V1.1.1（数据关系与状态机一致性修订，DESIGN ONLY）** — 修订见 `JY-OS-Architecture-Design-V1.1.1-Review-Changes.md`
+- 基线：实现 `feat@1345d00`，治理 `main@44127a3`（已由负责人确认）；历史交付 V1 `0a24bb4`、V1.1 `f742cd5`（均保留不覆盖）
 - 用途：让负责人不阅读各技术细节也能理解"整个平台如何工作"。详细设计见同目录各专题文档。
 
 ---
@@ -62,6 +62,14 @@ JY-OS 是一个 Windows 桌面 AI 创作平台：**用户在智能无限画布�
 - **费用安全**：请求阶段化，收费未知不盲目重发；同渠道安全重试、跨渠道用户授权、幂等 [待核实]（Data-Task §6B、Security-Cost §9A）。
 - **进程边界**：Renderer 不持 Key、不直连外部 API、不写 DB；CreationCommand 定义/验证/执行权限分离（Security-Cost §1A、Canvas §2）。
 - **中转站/模型角色**：中转站是逻辑渠道、路由 [待核实]；Agent 推理模型与创作模型分离、各自授权计费（Model-Channel §2B、Agent §1A）。
+
+### 3B. V1.1.1 数据关系与状态统一（ChatGPT 二次审核后）
+
+- **创作步骤关系**：一次创作 = 一个 Task = 一个 ChainNode（1:1）→ N 个 ResultAsset → 每个对应一个 Asset；从单个结果继续创作新建另一 Task + ChainNode 形成分支；失败/取消留审计不生成成功分支。
+- **模型渠道关系**：全系统 Model N—N Channel（经 ModelChannelAvailability），ChannelSelection 固化具体任务，ChannelPricing 以 (modelId, channelId) 联合识别。
+- **画布素材关系**：CanvasNode 以 Asset ID 引用素材，生成结果可额外保留 ResultAsset ID 追溯；删节点不删 Asset。
+- **三层状态**：Task（整体）/ ResultAsset（单结果）/ 新增 RequestAttempt（单次请求生命周期，含幂等 key、阶段、费用状态）；部分成功重试在原 Task 下新建 Attempt，成功结果不重生成；费用未知不重发；取消时已成功结果保留。
+- **决策状态**：D1（双轨基线）、D8（推理/创作模型分离）已由负责人确认；其余未决保持原状。
 
 ## 4. 现状与本次设计的关系
 
