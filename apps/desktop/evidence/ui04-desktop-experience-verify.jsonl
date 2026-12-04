@@ -1,0 +1,14 @@
+{"id":"boot","action":"workbench window loads","expected":"main_window vite page","actual":"http://127.0.0.1:5188/","result":"PASS","iso":"2026-12-04T06:09:15.449Z"}
+{"id":"shell","action":"workbench shell mounted","expected":true,"actual":true,"result":"PASS","iso":"2026-12-04T06:09:16.357Z"}
+{"id":"entry","action":"Canvas 技术体验 sidebar entry exists","expected":true,"actual":true,"result":"PASS","iso":"2026-12-04T06:09:16.361Z"}
+{"id":"entry-name","action":"entry uses Chinese label","expected":"Canvas 技术体验","actual":"Canvas 技术体验","result":"PASS","iso":"2026-12-04T06:09:16.365Z"}
+{"id":"launch-page","action":"launch page shown, not placeholder","expected":true,"actual":{"pageOk":true,"notPlaceholder":true},"result":"PASS","iso":"2026-12-04T06:09:16.980Z"}
+{"id":"prototype-label","action":"page marked as technical prototype","expected":true,"actual":true,"result":"PASS","iso":"2026-12-04T06:09:16.982Z"}
+{"id":"canvas-window","action":"separate canvas window opened","expected":"file:// canvas-experience/index.html","actual":"file:///D:/%E6%BA%90%E7%A0%81%E5%BC%80%E5%8F%91/JY-OS/apps/desktop/canvas-experience/index.html","result":"PASS","iso":"2026-12-04T06:09:17.045Z"}
+{"id":"canvas-render","action":"canvas prototype rendered in window","expected":"canvas-app present","actual":{"app":true,"count":"100 节点 · 16 连线 · 已选 0"},"result":"PASS","iso":"2026-12-04T06:09:18.554Z"}
+{"id":"engine-engine-xyflow","action":"switch engine XYFlow","expected":"xyflow","actual":{"clicked":true,"surface":"xyflow"},"result":"PASS","iso":"2026-12-04T06:09:19.359Z"}
+{"id":"engine-engine-pixi","action":"switch engine PixiJS","expected":"pixi","actual":{"clicked":true,"surface":"pixi"},"result":"PASS","iso":"2026-12-04T06:09:20.221Z"}
+{"id":"engine-engine-hybrid","action":"switch engine Hybrid","expected":"hybrid","actual":{"clicked":true,"surface":"hybrid"},"result":"PASS","iso":"2026-12-04T06:09:21.066Z"}
+{"id":"scene-change","action":"scene switched to free","expected":"free in document","actual":{"sceneOk":true,"sceneText":"100 节点 · 0 连线 · 已选 0"},"result":"PASS","iso":"2026-12-04T06:09:21.677Z"}
+{"id":"return-workbench","action":"main workbench intact after canvas close","expected":true,"actual":true,"result":"PASS","iso":"2026-12-04T06:09:23.160Z"}
+{"id":"reenter","action":"re-enter Canvas 技术体验 entry","expected":true,"actual":true,"result":"PASS","iso":"2026-12-04T06:09:23.565Z"}

@@ -1,5 +1,5 @@
 import {
-  LayoutDashboard, PenTool, Image, Video, Shirt, FileText,
+  LayoutDashboard, PenTool, FlaskConical, Image, Video, Shirt, FileText,
   Bot, Blocks, Plug, FolderOpen, Settings
 } from 'lucide-react';
 import type { NavGroup, NavItem } from '../types/navigation';
@@ -56,6 +56,14 @@ export const MODULE_DEFINITIONS = [
     pageKey: 'placeholder',
     navigation: { kind: 'group', groupId: 'creation' },
     status: 'planned'
+  },
+  {
+    id: 'canvas-experience',
+    label: 'Canvas 技术体验',
+    icon: FlaskConical,
+    description: '技术体验原型：在独立窗口体验三种候选画布引擎。',
+    pageKey: 'canvas-experience',
+    navigation: { kind: 'group', groupId: 'creation' }
   },
   {
     id: 'image',

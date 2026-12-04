@@ -13,7 +13,10 @@ if (root) {
 // Result is exposed as a data attribute + console log for verification; no fake UI control.
 declare global {
   interface Window {
-    jyosDesktop?: { ping: () => Promise<{ ok: boolean; echo: string; platform: string }> };
+    jyosDesktop?: {
+      ping: () => Promise<{ ok: boolean; echo: string; platform: string }>;
+      openCanvasExperience: () => Promise<{ ok: boolean; reason?: string }>;
+    };
   }
 }
 if (window.jyosDesktop?.ping) {

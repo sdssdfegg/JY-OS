@@ -1,10 +1,13 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { access } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { constants } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const PROJECT_DIR = join(dirname(fileURLToPath(import.meta.url)), '..');
+const SPIKE_DIR = join(PROJECT_DIR, '..', '..', 'prototypes', 'canvas-engine-spike');
+const CANVAS_ARTIFACT = join(PROJECT_DIR, 'canvas-experience', 'index.html');
 const NODE_MINIMUM = [22, 12, 0];
 const PNPM_REQUIRED = '12.23.0';
 let forgeProcess;
@@ -80,6 +83,29 @@ async function checkEnvironment() {
   }
 }
 
+/**
+ * UI-04-DESKTOP-EXPERIENCE-01: build the Canvas technical-experience static bundle
+ * before Electron starts, so the "Canvas 技术体验" entry always loads a fresh local
+ * artifact. The prototype's own dev/test/build entries are untouched; this only
+ * invokes the separate `build:experience` script into apps/desktop/canvas-experience.
+ */
+function buildCanvasExperience() {
+  log('正在构建 Canvas 技术体验产物（隔离原型独立构建）…');
+  const build = spawnSync('pnpm.cmd', ['build:experience'], {
+    cwd: SPIKE_DIR,
+    stdio: 'inherit',
+    windowsHide: false,
+    shell: true
+  });
+  if (build.error || build.status !== 0) {
+    throw new Error('Canvas 技术体验产物构建失败。请检查 prototypes/canvas-engine-spike 的构建输出。');
+  }
+  if (!existsSync(CANVAS_ARTIFACT)) {
+    throw new Error('Canvas 技术体验产物未生成：canvas-experience/index.html 不存在。');
+  }
+  log('Canvas 技术体验产物已就绪。');
+}
+
 function stopOwnedLauncherProcess() {
   if (shuttingDown || !forgeProcess?.pid || forgeProcess.exitCode !== null) return;
   shuttingDown = true;
@@ -96,6 +122,7 @@ function stopOwnedLauncherProcess() {
 
 async function run() {
   await checkEnvironment();
+  buildCanvasExperience();
 
   log('环境检查通过。交由 Electron Forge 管理 Main、Preload、Vite Renderer 与 Electron 的启动/退出生命周期。');
   log('正在启动 JY-OS 开发工作台…');

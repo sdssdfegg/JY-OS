@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 
-export type PageKey = 'workbench' | 'placeholder';
+export type PageKey = 'workbench' | 'placeholder' | 'canvas-experience';
 
 export type ModuleNavigationPlacement =
   | { readonly kind: 'group'; readonly groupId: string }

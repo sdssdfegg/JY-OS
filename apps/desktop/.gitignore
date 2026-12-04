@@ -1,0 +1,4 @@
+# UI-04-DESKTOP-EXPERIENCE-01: locally generated Canvas technical-experience
+# static bundle. Built by `pnpm build:experience` from the isolated prototype at
+# launch time; never committed (same policy as .vite/ and out-ui01/).
+canvas-experience/

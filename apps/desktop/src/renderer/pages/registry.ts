@@ -1,3 +1,4 @@
+import { CanvasExperiencePage } from './CanvasExperiencePage';
 import { PlaceholderPage } from './PlaceholderPage';
 import { WorkbenchPage } from './WorkbenchPage';
 import type { PageRegistry } from '../state/pageResolver';
@@ -8,5 +9,6 @@ import type { PageRegistry } from '../state/pageResolver';
  */
 export const PAGE_REGISTRY = {
   workbench: WorkbenchPage,
-  placeholder: PlaceholderPage
+  placeholder: PlaceholderPage,
+  'canvas-experience': CanvasExperiencePage
 } satisfies PageRegistry;

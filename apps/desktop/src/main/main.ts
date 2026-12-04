@@ -1,6 +1,10 @@
 import { app, BrowserWindow, ipcMain, session } from 'electron';
 import * as path from 'node:path';
-import { IPC_PING, type PingResult } from '../shared/contracts';
+import { existsSync } from 'node:fs';
+import {
+  IPC_OPEN_CANVAS_EXPERIENCE, IPC_PING,
+  type OpenCanvasExperienceResult, type PingResult
+} from '../shared/contracts';
 
 /**
  * APP-00 official Main process.
@@ -18,6 +22,9 @@ declare const MAIN_WINDOW_VITE_NAME: string;
 const START_TS = Date.now();
 let mainWindow: BrowserWindow | null = null;
 let mainWebContentsId: number | null = null;
+// UI-04-DESKTOP-EXPERIENCE-01: isolated technical-experience window. Kept separate
+// from the workbench so closing it never affects the main window state.
+let canvasWindow: BrowserWindow | null = null;
 
 function log(event: string, detail?: unknown): void {
   // No env vars / absolute paths / sensitive data in logs.
@@ -64,6 +71,33 @@ function isOwnFileUrl(url: string): boolean {
     const incoming = norm(new URL(url).pathname);
     const own = norm(path.join(__dirname, `../renderer/${MAIN_WINDOW_VITE_NAME}/index.html`));
     return incoming === own;
+  } catch { return false; }
+}
+
+/**
+ * UI-04-DESKTOP-EXPERIENCE-01: absolute path of the Canvas technical-experience
+ * build artifact. Generated into apps/desktop/canvas-experience by the launcher;
+ * in a packaged app the same directory is bundled inside app.asar.
+ */
+function canvasArtifactPath(): string {
+  return path.resolve(app.getAppPath(), 'canvas-experience', 'index.html');
+}
+
+/**
+ * Strict check: a file:// URL is accepted only when it resolves to the Canvas
+ * artifact itself or to an asset inside its own directory. No arbitrary file access.
+ */
+function isCanvasArtifactUrl(url: string): boolean {
+  if (!url.startsWith('file://')) return false;
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== 'file:') return false;
+    const filePath = decodeURIComponent(parsed.pathname).replace(/\\/g, '/');
+    const normalized = /^\/[a-z]:/i.test(filePath) ? filePath.slice(1) : filePath;
+    const artifactDir = path.dirname(canvasArtifactPath());
+    const resolved = path.resolve(normalized);
+    // Allow the artifact dir itself and descendants, never a sibling or parent.
+    return resolved === path.resolve(artifactDir) || resolved.startsWith(path.resolve(artifactDir) + path.sep);
   } catch { return false; }
 }
 
@@ -183,6 +217,66 @@ function createWindow(): void {
   mainWindow.on('closed', () => { mainWindow = null; mainWebContentsId = null; });
 }
 
+/**
+ * UI-04-DESKTOP-EXPERIENCE-01: open the Canvas technical-experience prototype in
+ * its own isolated window. It loads a local static build (no dev server); no
+ * preload / Electron API is injected into that window because the prototype is
+ * fully self-contained and needs only standard Web APIs. Security baseline is
+ * identical to the main window (contextIsolation + sandbox + no Node + webSecurity).
+ */
+function createCanvasWindow(): OpenCanvasExperienceResult {
+  const artifact = canvasArtifactPath();
+  if (!existsSync(artifact)) {
+    log('CANVAS_ARTIFACT_MISSING', { path: 'canvas-experience/index.html' });
+    return { ok: false, reason: 'Canvas 体验资源尚未生成，请通过启动器重新启动。' };
+  }
+
+  if (canvasWindow && !canvasWindow.isDestroyed()) {
+    canvasWindow.focus();
+    return { ok: true };
+  }
+
+  canvasWindow = new BrowserWindow({
+    width: 1440,
+    height: 900,
+    title: 'Canvas 技术体验（原型）',
+    webPreferences: {
+      // No preload: the static prototype needs no Electron/IPC capability.
+      contextIsolation: true,
+      sandbox: true,
+      nodeIntegration: false,
+      webSecurity: true
+    }
+  });
+
+  canvasWindow.webContents.on('did-fail-load', (_e, errorCode, errorDescription) => {
+    log('CANVAS_DID_FAIL_LOAD', { errorCode, errorDescription });
+  });
+  canvasWindow.webContents.on('render-process-gone', (_e, details) => log('CANVAS_RENDER_PROCESS_GONE', details));
+  canvasWindow.webContents.on('preload-error', () => log('CANVAS_UNEXPECTED_PRELOAD_ERROR'));
+  canvasWindow.webContents.once('did-finish-load', () => log('CANVAS_DID_FINISH_LOAD'));
+
+  // Navigation allowlist: only this artifact directory's file:// URLs.
+  const canvasNavAllowed = (url: string) => isCanvasArtifactUrl(url);
+  canvasWindow.webContents.on('will-navigate', (navEvent, url) => {
+    if (!canvasNavAllowed(url)) { navEvent.preventDefault(); log('CANVAS_NAVIGATION_BLOCKED'); }
+  });
+  (canvasWindow.webContents as unknown as {
+    on: (ev: string, cb: (e: { preventDefault(): void }, url: string) => void) => void
+  }).on('will-frame-navigate', (navEvent, url) => {
+    if (!canvasNavAllowed(url)) { navEvent.preventDefault(); log('CANVAS_FRAME_NAVIGATION_BLOCKED'); }
+  });
+  canvasWindow.webContents.setWindowOpenHandler(() => {
+    log('CANVAS_NEW_WINDOW_BLOCKED');
+    return { action: 'deny' };
+  });
+
+  canvasWindow.on('closed', () => { canvasWindow = null; });
+  void canvasWindow.loadFile(artifact);
+  log('CANVAS_WINDOW_OPENED');
+  return { ok: true };
+}
+
 function registerIpc(): void {
   ipcMain.handle(IPC_PING, async (event): Promise<PingResult> => {
     if (!isTrustedSender(event)) {
@@ -190,6 +284,16 @@ function registerIpc(): void {
       return { ok: false, echo: 'rejected', platform: '' };
     }
     return { ok: true, echo: 'pong', platform: process.platform };
+  });
+
+  // UI-04-DESKTOP-EXPERIENCE-01: fixed, no-payload channel. Only the trusted main
+  // workbench window may request the isolated Canvas experience window.
+  ipcMain.handle(IPC_OPEN_CANVAS_EXPERIENCE, async (event): Promise<OpenCanvasExperienceResult> => {
+    if (!isTrustedSender(event)) {
+      log('IPC_SENDER_REJECTED', { channel: IPC_OPEN_CANVAS_EXPERIENCE });
+      return { ok: false, reason: '调用来源不受信任。' };
+    }
+    return createCanvasWindow();
   });
   // No other ipcMain.handle exists — every unknown channel is rejected by Electron.
 }
