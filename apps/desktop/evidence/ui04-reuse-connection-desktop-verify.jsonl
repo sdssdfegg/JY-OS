@@ -1,0 +1,6 @@
+{"id":"boot","action":"workbench loads","expected":"vite page","actual":"http://127.0.0.1:5188/","result":"PASS","iso":"2026-12-04T08:40:36.148Z"}
+{"id":"canvas-window","action":"isolated Canvas window opened","expected":"file:// canvas-experience","actual":"file:///D:/%E6%BA%90%E7%A0%81%E5%BC%80%E5%8F%91/JY-OS/apps/desktop/canvas-experience/index.html","result":"PASS","iso":"2026-12-04T08:40:37.623Z"}
+{"id":"新增节点","action":"add image + modelTask via UI","expected":"two new nodes","actual":{"imgId":"user-1796373638179-0","taskId":"user-1796373638511-1"},"result":"PASS","iso":"2026-12-04T08:40:38.839Z"}
+{"id":"port结构","action":"XYFlow uses native Handles only (no .dom-port)","expected":"domPortCount=0","actual":{"out":{"x":482,"y":312.5},"in":{"x":512,"y":308.5},"domPortCount":0},"result":"PASS","iso":"2026-12-04T08:40:38.842Z"}
+{"id":"真实拖拽连线","action":"real mouse drag creates an edge","expected":"edges +1","actual":{"edgesBefore":0,"edgesAfter":1},"result":"PASS","iso":"2026-12-04T08:40:40.292Z"}
+{"id":"节点未误移","action":"source node did not move during drag","expected":false,"actual":false,"result":"PASS","iso":"2026-12-04T08:40:40.295Z"}
