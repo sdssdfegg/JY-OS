@@ -5,6 +5,7 @@ import {
   IPC_OPEN_CANVAS_EXPERIENCE, IPC_PING,
   type OpenCanvasExperienceResult, type PingResult
 } from '../shared/contracts';
+import { installChineseMenu } from './menu';
 
 /**
  * APP-00 official Main process.
@@ -300,6 +301,7 @@ function registerIpc(): void {
 
 app.whenReady().then(() => {
   installCsp();
+  installChineseMenu();
   registerIpc();
   createWindow();
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
