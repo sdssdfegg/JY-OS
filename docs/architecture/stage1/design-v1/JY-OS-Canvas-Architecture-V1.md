@@ -1,6 +1,7 @@
 # JY-OS 智能无限画布架构 V1
 
-- 版本：V1（DESIGN ONLY）
+- 版本：**V1.1（定向修订，DESIGN ONLY）** — 修订见 `JY-OS-Architecture-Design-V1.1-Review-Changes.md`
+- 原 V1 交付：`docs/stage1-architecture-design-v1@0a24bb4`（保留不覆盖）
 - 基线：`feat/ui-04-desktop-experience-01` @ `1345d0045896fd8ae5fff76d5da57e2a25aa2f3f`
 - 证据标记：[已实现] / [原型] / [负责人决策] / [建议] / [待核实]
 - 关联：Product-Architecture-V1（用户流程）、Creative-Continuity-V1（创作链）、Data-Task-Architecture-V1（存储/任务）、Technology-Selection-V1（引擎）
@@ -64,6 +65,8 @@
 
 **强制约束（[建议]）：** 三个入口不得各自实现业务逻辑；命令可用性由 `canExecute(context)` 统一判定（例如"未选素材时生成变体不可用"）；参数 schema 复用 Model-Channel 文档的能力声明。
 
+**权限分离（V1.1 补充，P0-5）：** `CreationCommandRegistry` 在 Renderer 只负责**命令定义 + 参数 schema 校验（声明层）**，**不含执行权限**；命令的**实际执行**在 Main/Utility Process 侧，经白名单 IPC → Domain Service → Task Engine → Provider/Adapter。Main/IPC 用 Zod 对参数**再校验一次**（不信任 Renderer）。Renderer 不能凭命令定义获得调用外部 API 或读取凭证的能力。完整进程/权限归属见 `JY-OS-Security-Cost-Governance-V1.md` §1A。
+
 ---
 
 ## 3. 固定创作面板（右侧常驻于画布）
@@ -92,13 +95,14 @@
 - **释放到画布**：结果从"任务中心/面板"实体化为画布节点，带 Asset ID 与 Chain ID。
 - **继续创作**：以该结果为输入发起新一轮命令（延续创作链，见 Creative-Continuity 文档）。
 - 卡片状态与任务状态联动（排队/生成中/成功/失败/取消）。
+- **多结果（V1.1 补充，P0-2）**：一个任务可产生多个结果卡片（批量图片/视频、多候选），每个卡片对应独立 ResultAsset/Asset ID、独立状态；同任务的多结果可成组展示（候选组），组内每个结果可独立预览/比较/删除/释放/继续创作。数据关系见 Data-Task §6A。
 
 ---
 
 ## 5. 素材统一管理与多素材组合
 
 - 统一类型：`Image`、`Video`、`Text`、`Reference`（[负责人决策] 5），均以 Asset 形式登记（文件/文本入口不同，数据层一致）。
-- 画布节点持有 `assetRef` / `resultRef`；不复制素材二进制。
+- 画布节点持有 `assetRef` / `resultAssetId`（V1.1 修正：释放到画布的结果节点指向具体 ResultAsset，支持多结果任务中的每个候选独立释放）；不复制素材二进制（见 Data-Task §6A 关系修正）。
 - 多素材组合创作：选中多个素材 → 创作面板/右键菜单的"组合创作"命令 → 多 Input 参数（图片/视频/文字/参考图）→ 同一 Task 提交（见 Creative-Continuity 文档 B 类）。
 - 组合不要求节点之间连线；选区本身即组合上下文。
 

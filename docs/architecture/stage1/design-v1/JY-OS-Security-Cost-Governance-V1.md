@@ -1,7 +1,8 @@
 # JY-OS 安全、费用与渠道治理 V1
 
-- 版本：V1（DESIGN ONLY）
+- 版本：**V1.1（定向修订，DESIGN ONLY）** — 修订见 `JY-OS-Architecture-Design-V1.1-Review-Changes.md`
 - 基线：`feat/ui-04-desktop-experience-01` @ `1345d0045896fd8ae5fff76d5da57e2a25aa2f3f`
+- 原 V1 交付：`docs/stage1-architecture-design-v1@0a24bb4`（保留不覆盖）
 - 证据标记：[负责人决策] / [已实现] / [现有文档] / [建议] / [待核实]
 - 关联：Model-Channel / Data-Task / Agent-Skill-MCP / Technology-Selection 文档
 
@@ -24,6 +25,64 @@
 - 数据库只存**凭证引用**（如安全存储键名），不存明文；导出工作区默认不含凭证。
 - 官方 API 凭证与静音中转站凭证**分别存储**（不同 Channel 的 authRef）。
 - [待核实] DPAPI 在域环境/漫游配置下的可用性，降级方案（提示用户，不明文存储）。
+
+### 1A. Electron 进程与安全边界（V1.1 新增，P0-5）
+
+**完整进程架构图：**
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│ Renderer（沙箱，nodeIntegration=false）                        │
+│   工作台 UI · 画布 UI · 创作面板 · 任务/结果卡片 · Agent UI    │
+│   ✗ 不持有 API Key · ✗ 不直接调外部模型 API · ✗ 不直接操作 SQLite │
+│   CreationCommandRegistry：命令定义 + 参数校验（声明层）        │
+└───────────────────────┬─────────────────────────────────────┘
+                        │ 受控 IPC Gateway（白名单 channel + Zod 校验 + sender 校验）[已实现]
+┌───────────────────────▼─────────────────────────────────────┐
+│ Main Process                                                  │
+│   IPC Gateway · 窗口/生命周期 · 凭证读取（safeStorage 异步）    │
+│   Command 执行调度 · 任务分发                                  │
+└───────┬───────────────────────────────┬─────────────────────┘
+        │                               │
+┌───────▼─────────────┐        ┌────────▼────────────────────┐
+│ Domain Service      │        │ Utility Process（隔离）       │
+│  Canvas/Task/Asset/ │        │  图片/视频处理 · 长任务        │
+│  Model/Channel/     │        │  外部 API 调用（Provider/     │
+│  CreationCommand    │        │  Adapter）· MCP Server        │
+│  执行逻辑           │        │  ✗ 不控制 UI                  │
+└───────┬─────────────┘        └────────┬─────────────────────┘
+        │ Repository 接口                 │
+┌───────▼──────────────────────┐         │
+│ Storage                      │         │
+│  Repository（唯一 DB 写入者） │         │
+│  SQLite（WAL，单写者）        │         │
+│  文件系统（assets/logs）      │         │
+└──────────────────────────────┘         │
+                                         │
+┌────────────────────────────────────────▼────────────────────┐
+│ 外部服务：官方 API 直连 / 静音中转站 api.jingyin.online/       │
+│ API Key 由 Main/Utility 从安全存储读取，不进入 Renderer        │
+└─────────────────────────────────────────────────────────────┘
+```
+
+**权限归属表（[建议] 强制）：**
+
+| 操作 | Renderer | Main | Utility Process | Domain/Repository |
+|---|---|---|---|---|
+| 数据库写入 | ✗ | ✗（经 Repository） | ✗（经 Repository） | ✓（Repository 是唯一写入者） |
+| 数据库读取 | ✗（经 IPC） | ✓（经 Repository） | ✓（任务相关，经 Repository） | ✓ |
+| 读取凭证（API Key） | ✗ | ✓（safeStorage 异步） | ✓（受控：仅任务所需 Channel 的 authRef） | ✗ |
+| 调用外部模型 API | ✗（禁止绕过 IPC） | 调度 | ✓（Provider/Adapter 在此执行） | ✗ |
+| 定义创作命令 | ✓（命令定义 + 参数校验，声明层） | — | — | ✓（执行逻辑） |
+| 执行创作命令 | ✗（须经 IPC 提交） | ✓（调度） | ✓（实际执行） | ✓ |
+
+**CreationCommandRegistry 权限分离（P0-5 明确要求）：**
+- **命令定义**：在 Renderer 注册（命令 ID/标签/图标/参数 schema/适用条件）——纯声明，无执行权限。
+- **参数验证**：Renderer 用 schema 做即时校验（体验），Main/IPC Gateway 用 Zod **再校验一次**（安全，不信任 Renderer）。
+- **实际执行权限**：只在 Main/Utility Process 侧；Renderer 提交的是"执行命令请求 + 参数"，经白名单 IPC 进入 Domain Service → Task Engine → Provider/Adapter。
+- Renderer 不能因为持有命令定义就获得调用外部 API 或读取凭证的能力。
+
+**约束（[建议]）：** 不降低 [已实现] 的 contextIsolation/sandbox/CSP/白名单 IPC；新增 channel 仍需 sender 校验与参数 Schema；Utility Process 崩溃不影响主 UI（[现有文档] 原则）。
 
 ---
 
@@ -94,7 +153,23 @@
 
 ---
 
-## 9. 待核实事项
+### 9A. 请求阶段与费用安全补充（V1.1，P0-4）
+
+详见 `JY-OS-Data-Task-Architecture-V1.md` §6B 的"请求阶段 + 重试费用安全"完整设计。本章节强调安全侧约束：
+- 请求阶段（提交前/提交中/服务商已接收/结果返回/超时未知）均记入请求日志，含幂等 key（如支持）、channelId、时间戳。
+- **收费状态未知时禁止盲目重新提交**（[负责人] P0-4 硬性要求）；先经 Provider `getTaskStatus` 对账，无查询能力则提示用户确认。
+- 同渠道安全重试仅在"明确未收费/未受理"时允许；跨渠道切换必须用户授权 + 新 ChannelSelection 记录。
+- 多结果任务部分成功后，仅重试失败/取消的 ResultAsset，且保留原失败记录供审计。
+- [待核实] 真实服务商的幂等支持与任务查询能力——不假定支持。
+
+### 9B. Agent 推理模型费用（V1.1，P1-2）
+
+- Agent 推理模型与图片/视频创作模型是**不同模型角色**（见 Agent-Skill-MCP 文档 P1-2 修订），分别配置、分别授权、分别计费。
+- 推理模型的渠道选择也需用户明确（若与创作模型分开配置），并记录 ChannelSelection；**不得把推理模型选择当成创作模型选择，不得隐式切换**。
+- 推理调用费用计入任务/会话费用记录（谁触发、哪个模型/渠道、实际费用），可审计。
+- [建议] Agent 推理费用与创作费用分池统计，便于用户核对。
+
+## 10. 待核实事项
 
 1. 中转站协议、鉴权、费用返回格式（见 Model-Channel/Open-Issues）。
 2. 渠道价格/速度/质量/稳定性元数据的权威来源。

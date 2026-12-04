@@ -1,6 +1,7 @@
 # JY-OS 创作连续性与创作链 V1
 
-- 版本：V1（DESIGN ONLY）
+- 版本：**V1.1（定向修订，DESIGN ONLY）** — 修订见 `JY-OS-Architecture-Design-V1.1-Review-Changes.md`
+- 原 V1 交付：`docs/stage1-architecture-design-v1@0a24bb4`（保留不覆盖）
 - 基线：`feat/ui-04-desktop-experience-01` @ `1345d0045896fd8ae5fff76d5da57e2a25aa2f3f`
 - 证据标记：[负责人决策] / [原型] / [建议] / [待核实]
 - 关联：Canvas / Model-Channel / Data-Task / Product 文档
@@ -35,7 +36,7 @@ ChainNode {
   commandId,           // CreationCommand（见 Canvas 文档）
   inputAssetIds: [],   // 输入（原图/参考/文字）
   parentNodeIds: [],   // 来源节点（可多个→分支）
-  resultAssetId,       // 输出 Asset（图片/视频）
+  resultAssetIds: [],  // V1.1 修正：一步可产生 N 个结果（对应 Task 1—N ResultAsset）
   modelId, channelId,  // 固化的选择（见 Model-Channel 文档）
   params,              // 生成参数快照
   taskId,              // Task Engine 记录
@@ -97,6 +98,18 @@ Asset {  // 资产库与画布共用（见 Data-Task）
 - [建议] 创作链视图与画布主视图切换不丢失工作状态；与用户操作主线（Product 文档 §2）一致。
 
 ---
+
+### 4A. 多结果与创作链关系（V1.1 新增，P0-2）
+
+**一个创作步骤（ChainNode）可对应一个 Task 的多个结果（ResultAsset）。**
+
+- `ChainNode.resultAssetIds: []`：一步生成 N 个候选（如主图多候选、试穿多方案），每个结果是独立 ResultAsset/Asset ID，独立状态（成功/失败/取消）。
+- 成功结果各自建立 `ResultAsset → ChainNode` 关系（失败/取消结果不生成 ChainNode，但保留记录用于重试与审计，见 Data-Task §6A）。
+- 每个成功结果都可独立继续创作：以该结果为 parent 生成新的 ChainNode（分支），兄弟结果互不干扰。
+- 释放到画布：每个 ResultAsset 独立释放为 CanvasNode，CanvasNode 持有 resultAssetId（见 Data-Task 关系修正）。
+- 整体创作链视图展示同一步的多结果（候选组）及其被选择/继续的情况。
+
+数据关系一致性（P1-3）：`ChainNode 1—N ResultAsset`（成功结果）；`ResultAsset 0—1 ChainNode`；`ResultAsset 1—1 Asset`。删除规则遵循引用计数（见 Data-Task）。
 
 ## 5. 结果生命周期（[负责人决策] 6，图片与视频一致）
 

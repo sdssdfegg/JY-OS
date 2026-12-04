@@ -1,7 +1,8 @@
-# JY-OS 模型与渠道架构 V1（核心商业架构）
+# JY-OS 模型与渠道架构 V1.1（核心商业架构，基于 V1 定向修订）
 
-- 版本：V1（DESIGN ONLY）
+- 版本：**V1.1（定向修订，DESIGN ONLY）** — 修订见 `JY-OS-Architecture-Design-V1.1-Review-Changes.md`
 - 基线：`feat/ui-04-desktop-experience-01` @ `1345d0045896fd8ae5fff76d5da57e2a25aa2f3f`
+- 原 V1 交付：`docs/stage1-architecture-design-v1@0a24bb4`（保留不覆盖）
 - 证据标记：**[负责人决策]** / **[已知事实]** / **[待核实]** / **[建议]** / **[现有文档]**
 - 关联：Product/Canvas/Creative-Continuity/Data-Task/Security-Cost/Technology-Selection/ADR/Open-Issues
 
@@ -72,6 +73,49 @@ ChannelSelection {  // 任务创建时固化
   locked: true, authorizationId?  // 跨渠道切换时的用户授权记录
 }
 ```
+
+**字段来源纪律：** `priceInfo/speedTier/qualityTier/stabilityTier` 的取值来源 [待核实]（官方公开定价？中转站返回？用户自行维护？），在 Open-Issues 中列为负责人决策项；**不得编造价格数字或模型清单**。
+
+### 2A. 价格体系修订（V1.1 新增，P0-3）
+
+**核心修正：模型免费/付费分类 ≠ 渠道实际收费。同一模型在不同渠道的价格必须独立记录。**
+
+严格区分五类价格信息：
+
+| 概念 | 定义 | 数据归属 | 备注 |
+|---|---|---|---|
+| ① 模型免费/付费分类 | 模型层面的产品分类（免费池/付费池），用于菜单分池展示 | `Model.pricingTier` | [负责人决策] 10；**只是分类，不代表某渠道实际价格** |
+| ② 渠道实际收费规则 | 该渠道调用该模型的计费方式（按次/按量/包月等） | `ChannelPricing.rule` | [待核实] 数据来源 |
+| ③ 不同渠道价格差异 | 同一模型在不同 Channel 的价格各自独立 | `ChannelPricing(modelId, channelId, price...)` | **一模型多渠价格多记录**，不共享 |
+| ④ 预估费用 | 任务发起前基于输入规模与渠道价格的估算 | `Task.costEstimate` | 展示给用户；[建议] 注明"估算" |
+| ⑤ 实际费用 | 服务商/中转站返回的实际扣费（可得时） | `Task.actualCost` / `ResultAsset.costInfo` | [待核实] 是否能拿到 |
+
+```
+ChannelPricing {
+  modelId, channelId,        // 联合键：同模型不同渠道各自一条
+  pricingRule, unit, priceValue?, currency,
+  source,                    // 数据来源标识：official-doc|relay-response|user-entered|estimated
+  updatedAt,                 // 更新时间
+  trustStatus: verified|unverified|stale|user-entered   // 可信状态
+}
+```
+
+**数据纪律（[建议]）：**
+- `source / updatedAt / trustStatus` 必须随价格展示，用户能看到"这个价格来自哪里、何时更新、是否可信"。
+- `unverified/stale` 价格需明确标注，不作为自动扣费依据。
+- 免费池模型在某渠道仍可能产生费用（如加速渠道）时，以**渠道实际收费规则**为准并在 UI 明示（分池与收费解耦）。
+- [待核实] 所有真实价格数字、计费单位、数据来源——**不编造**。
+
+### 2B. 中转站 Channel 语义修订（V1.1 新增，P1-1）
+
+**用户选择的是具体可识别的逻辑渠道；所有非官方渠道统一使用 `https://api.jingyin.online/`。**
+
+- `Channel.type=relay` 表示一条**逻辑渠道**（用户在菜单里能识别并选择的项），其 `baseUrl` 恒为中转站统一入口。
+- 同一模型若有多个中转上游，**中转站如何区分与路由这些上游尚属 [待核实]**——可能通过模型 ID 映射、渠道标识字段或其它机制，**本设计不假定任何具体方式**。
+- **禁止**在没有协议证据时假定"可以通过自定义字段或特定模型 ID 选中某上游"（[负责人] P1-1 明确要求）。
+- `Channel.relayRouteHint` 字段预留：[待核实] 中转站协议确认后，才定义如何把逻辑渠道映射到统一入口上的具体路由；未确认前该字段为空，Adapter 不据此构造请求。
+- 用户在渠道菜单看到的是"可识别的逻辑渠道名 + 类型标识（官方/中转站）+ 价格来源状态"，而不是让用户逐个配置上游 API（[负责人决策] 12）。
+- [待核实] 清单：中转站路由机制、逻辑渠道与上游的映射、是否需在请求中携带渠道标识——全部标记，见 Open-Issues。
 
 **字段来源纪律：** `priceInfo/speedTier/qualityTier/stabilityTier` 的取值来源 [待核实]（官方公开定价？中转站返回？用户自行维护？），在 Open-Issues 中列为负责人决策项；**不得编造价格数字或模型清单**。
 

@@ -1,7 +1,8 @@
 # JY-OS 数据、存储、任务系统与模块边界 V1
 
-- 版本：V1（DESIGN ONLY）
+- 版本：**V1.1（定向修订，DESIGN ONLY）** — 修订依据见 `JY-OS-Architecture-Design-V1.1-Review-Changes.md`
 - 基线：`feat/ui-04-desktop-experience-01` @ `1345d0045896fd8ae5fff76d5da57e2a25aa2f3f`
+- 原 V1 交付：`docs/stage1-architecture-design-v1@0a24bb4`（保留不覆盖）
 - 证据标记：[负责人决策] / [已实现] / [原型] / [现有文档] / [建议] / [待核实]
 - 关联：Product / Canvas / Model-Channel / Creative-Continuity / Agent-Skill-MCP / Security-Cost 文档
 
@@ -80,8 +81,10 @@ CanvasNode *—1 Asset（引用） / 1—1 ChainNode（结果）
 CreationChain 1—N ChainNode ; ChainNode N—N ChainNode（parent 血缘，可分支）
 ChainNode 1—1 Task ; 1—1 ChannelSelection ; *—N Asset（输入）
 Asset 1—N 引用（跨项目，hash 去重）
-Task 1—N TaskEvent ; 1—1 ResultAsset
+Task 1—N TaskEvent ; **Task 1—N ResultAsset（V1.1 修正：一任务多结果）**
 ```
+
+> **V1.1 修正（P0-2）**：V1 中的 `Task 1—1 ResultAsset` 被废弃。正式数据模型为 `Task 1—N ResultAsset`，每个结果拥有独立 Asset ID、独立状态与独立创作链关系。详见 §6A「多结果任务数据结构」。
 
 ### 6. 任务状态机（[现有文档] + [建议]）
 
@@ -96,6 +99,53 @@ running → retry_wait → queued（同渠道，指数退避，有上限）
 - 字段：taskId、type、status、inputSnapshot、outputAssetRef、progress、retryCount、costEstimate、actualCost、channelSelection、timestamps、errorCode。
 - **收费安全**（[现有文档] 总设计书 §7.4）：请求可能已到达供应商但无响应 → 标 `unknown/reconcile_required`，**先查任务状态，禁止盲目自动重发收费任务**。
 - 重试 scope：同渠道重试（默认）vs 跨渠道切换（用户明确授权，见 Model-Channel 文档）。
+
+### 6A. 多结果任务数据结构（V1.1 新增，P0-2）
+
+**核心修正：一个 Task 可以产生 N 个 ResultAsset，支持批量图片/视频与多结果生成。**
+
+```
+Task {
+  taskId, type, requestSnapshot, channelSelection(锁定),
+  status,            // 整体状态：见下
+  progress, resultCount, expectedCount,
+  retryCount, costEstimate, actualCost, timestamps
+}
+
+ResultAsset {
+  resultId, taskId, assetId,      // 每个结果独立 Asset ID
+  status: pending|succeeded|failed|cancelled,
+  errorCode?, costInfo?,
+  previewRef, chainNodeId, createdAt
+}
+```
+
+- **一个任务 N 个结果**：批量图片/视频、多候选生成均在一个 Task 下登记多个 ResultAsset；每个 ResultAsset 独立 Asset ID。
+- **部分成功**：任务整体状态 `partial_succeeded`（部分成功部分失败）；单个结果可独立 succeeded/failed/cancelled。结果级失败不影响其他结果。
+- **结果级操作**：每个 ResultAsset 可独立预览、比较、删除、释放到画布、继续创作（见 Canvas/Creative-Continuity 文档）。
+- **创作链关系**：每个成功结果对应一个 ChainNode（parent 指向输入的 ChainNode/Asset），失败/取消结果不生成 ChainNode 但保留记录用于重试与审计。
+- **整体任务状态与结果状态关系**：整体 `succeeded` = 全部结果成功；`partial_succeeded` = 有成功有失败；`failed` = 全部失败；`cancelled` = 用户取消；`running/queued/unknown/reconcile_required` 为进行中/未知状态。
+- **CanvasNode 关系**：释放到画布时，CanvasNode 持有 `resultAssetId`（→ ResultAsset.assetId），不是直接绑定 Task。
+
+**数据关系一致性修订（P1-3）**：`Task 1—N ResultAsset`；`ResultAsset 1—1 Asset`（assetId）；`ResultAsset 0—1 ChainNode`（成功结果才有）；`CanvasNode *—1 ResultAsset`（释放后）。删除规则：删除 Task 需检查其 ResultAsset 是否被画布/创作链引用（引用计数），不直接删除被引用的 Asset 文件。
+
+### 6B. 请求阶段、重试与费用安全（V1.1 新增，P0-4）
+
+**请求生命周期阶段（用于精确判定费用状态）：**
+```
+submitted(提交前) → submitting(提交中) → accepted(服务商已接收) → result_returned(结果返回)
+                                          └→ timeout(超时，状态未知)
+                                          └→ status_query(查询服务商状态)
+```
+
+- **提交前**：记录 intent 与 costEstimate；尚未发生外部请求，取消无费用。
+- **提交中/未知**：网络超时无响应 → 标 `unknown/reconcile_required`，**优先查询服务商任务状态**（Provider `getTaskStatus`），**禁止盲目重发**。
+- **已接收**：服务商确认接收，可能产生费用；即使本地未拿到结果也不得假定未收费。
+- **幂等请求 [待核实]**：若服务商支持 idempotency key，任务携带稳定 key 以便安全重试；**真实服务商是否支持幂等与任务查询继续标记 [待核实]**，不支持时按"未知即不重发"处理。
+- **同渠道安全重试条件**：仅在明确未收费或服务商确认未受理时允许；指数退避 + 最大次数；对 `accepted/unknown` 状态默认不自动重试。
+- **跨渠道切换**：必须用户明确授权（见 Model-Channel/Security-Cost 文档），生成新的 ChannelSelection 记录；不继承旧渠道的费用状态。
+- **多结果部分成功重试**：仅对 failed/cancelled 的 ResultAsset 重试，成功率高的结果保留；重试记录关联原 resultId（新 ResultAsset 或更新状态，具体策略 [建议]：保留原失败记录 + 新成功结果，便于审计）。
+- **防重复收费保护**：每次外部请求写 request log（阶段+幂等 key+channelId+timestamp）；提交前检查是否存在相同 intent 的 in-flight 请求；费用状态未知的任务需 reconcile 后才允许新请求。
 
 ### 7. 图片/视频异步任务（[建议]）
 
