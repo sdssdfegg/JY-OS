@@ -155,5 +155,6 @@ UI-04-TECH-R1 的隔离原型、共同交互修复、Windows 自动化和原始�
 - P0-1 根因：性能采样用数组长度差分，而环形缓冲 shift 后长度不变 → `slice` 空。改用单调序号差分 + 事件驱动等待交互观测；36 组合 × 30 次 = 1080 条原始样本全部有效。
 - P0-2 根因：`replace()` 异步持久化 + fixture reload 覆盖同 id 快照 + A/B/C 共享 page 状态泄漏。改为同步持久化、fixture reload 保留用户快照、每路线独立 browser context；恢复前后完整领域数据一致，corrupted snapshot 正确拒绝。
 - 本机验证：typecheck/lint/vitest/build 全 PASS；Playwright 全量 38/38 PASS；独立核算脚本 36 组合 / 1080 样本 / 0 错误；JSON 恢复专项连续 5 次稳定 PASS。
-- 云端 Actions Run #33（https://github.com/sdssdfegg/JY-OS/actions/runs/47141181239 ）：step 1–12 全 success（含云端 Windows Playwright 38/38），但 workflow `timeout-minutes: 90` 在 90.4 分钟触发取消，一键入口/自测/汇总未完成。判定为 Workflow 时间预算缺陷，需负责人授权修正；本次未擅自改 workflow。
+- 云端 Actions **最终 Run #36**（https://github.com/sdssdfegg/JY-OS/actions/runs/47242610842 ，head `f32a91c`）：**conclusion `success`**（55.5 分钟），全部步骤 success，含云端 Windows Playwright 全量 38 测试、中文一键入口 CI 模式、失败反馈自测、汇总与证据上传。
+- Workflow 缺陷修复：Run #33/#34 因 90 分钟预算 + 一键 BAT 重复完整 e2e 被取消；Run #35 超时提至 180 分钟后仍在重复 e2e 中失败。根因是完整套件运行两次，修正为一键 BAT `--skip-e2e` CI 模式 + 120 分钟预算（`a7d3d79`、`f32a91c`），**验收标准未降低**——step 12 仍独立完整跑云端 38 测试。
 - 详细证据见 `UI-04-TECH-R2-Remediation-Report.md` 与 `docs/architecture/stage1/handovers/UI-04-TECH-R2-Handoff.md`。

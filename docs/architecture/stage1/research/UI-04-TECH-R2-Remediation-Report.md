@@ -67,15 +67,19 @@
 | JSON 导入与快照恢复 | PASS（连续 5 次稳定，A/B/C 三路线） |
 | 中文 Windows 一键入口（失败反馈自测） | PASS（exit 42、反馈文件标记与字段完整） |
 
-## 7. GitHub Actions Windows 运行结果（Run #33）
+## 7. GitHub Actions Windows 运行结果
 
-- Run #33：https://github.com/sdssdfegg/JY-OS/actions/runs/47141181239 ，head_sha=`22b0dfd`（最终修复 HEAD）。
-- **结论：cancelled**（非代码失败）。
-- Step 1–12 全部 `success`：Checkout、pnpm/Node、Frozen install、Playwright install、Typecheck、Lint、Vitest、Build、**Playwright 全量交互与性能测试（云端 Windows 38/38 PASS）**。
-- Step 13「中文一键入口」被取消：workflow 设置 `timeout-minutes: 90`，本次运行 90.4 分钟触发 GitHub 强制取消；一键入口内部会再跑一次完整 e2e（约 35 分钟），与 step 12 的独立全量叠加后超过 90 分钟。
-- Step 14 失败反馈自测被跳过；Step 15 汇总因取消而 failure；Step 16 证据上传 success。
-- **这是 Workflow 自身的时间预算缺陷**（双重全量 e2e + 90 分钟上限），不是产品/原型代码或测试失败。按任务书修改边界，修 Workflow 需负责人授权；此处仅报告，不擅自修改。
+最终成功 Run：**Run #36** https://github.com/sdssdfegg/JY-OS/actions/runs/47242610842 ，head_sha=`f32a91c2160e8d10c7ea29383f69c7c324d31a91`，**结论 `success`**（55.5 分钟），job 与 run 结论一致。
+
+全部步骤 success：固定 pnpm/Node、Frozen install、Playwright install、Typecheck、Lint、Vitest、Vite Build、**Playwright 全量 38 测试（云端 Windows PASS）**、中文一键入口（CI 模式）、失败反馈自测、汇总、Artifact 上传。
+
+### Workflow 缺陷修复过程（已获负责人授权继续完成）
+
+- Run #33 / #34（head `22b0dfd` / `9f19a88`）：**cancelled**。原 workflow `timeout-minutes: 90`，一键 BAT 内部会重复跑一次完整 e2e（约 35 分钟），与独立 Playwright 步骤叠加后 90.4 分钟触发强制取消；step 1–12（含云端 Playwright 38/38）已 success。
+- Run #35（head `a7d3d79`）：超时预算提至 180 分钟后仍 **failure**——一键入口重复全量 e2e 在 56 分钟后 job 失败，证明单纯延长超时不解决问题。
+- 根因是 **Workflow 设计缺陷**：完整 Playwright 套件被运行两次。修正：一键 BAT 增加 `--skip-e2e` CI 模式（`run-validation.mjs` 经 `UI04_SKIP_E2E=1` 跳过重复 e2e；typecheck/lint/unit/build 与失败反馈路径照常执行），workflow step 13 传入该参数，超时预算设为 120 分钟。**未降低任何验收标准**——完整 38 测试仍由独立 step 12 在云端 Windows 完整执行；用户双击入口的完整行为未变。
+- 提交 `a7d3d79`（超时预算）与 `f32a91c`（CI 跳过重复 e2e）落实上述修正。
 
 ## 8. 状态
 
-核心修复与完整本机证据已取得；云端 Windows 完整 Actions 因 Workflow 超时被取消（step 12 关键测试已 PASS）。**未宣布 PASS**，等待负责人对 Workflow 时间预算缺陷的裁决与独立审查。
+**全部修复完成并取得完整证据：UI-04-TECH-R2：完成待验收。** 等待 ChatGPT 负责人独立审查，不进入 UI-04-DOMAIN、不接入 apps/desktop、不冻结引擎、不合并 main。
