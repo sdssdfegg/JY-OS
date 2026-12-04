@@ -50,6 +50,34 @@ async function clickPort(page: Page, engine: typeof engines[number]['id'], id: s
     await page.mouse.click(point.x, point.y);
   }
 }
+
+/**
+ * UI-04-REUSE-CONNECTION-FIX: real mouse trajectory (mousedown -> mousemove steps ->
+ * mouseup) from a React Flow source Handle to a target Handle. This reproduces the
+ * human interaction that an atomic `.click()` cannot, and is the regression guard
+ * for the "click dot drags node instead of connecting" defect.
+ */
+async function dragHandleConnect(page: Page, sourceId: string, sourceHandle = 'out', targetId: string, targetHandle = 'in') {
+  const source = page.locator('.react-flow__node[data-id="' + sourceId + '"] .react-flow__handle[data-handleid="' + sourceHandle + '"]');
+  const target = page.locator('.react-flow__node[data-id="' + targetId + '"] .react-flow__handle[data-handleid="' + targetHandle + '"]');
+  const sBox = await source.boundingBox();
+  const tBox = await target.boundingBox();
+  if (!sBox || !tBox) throw new Error('Handles not visible for drag connection');
+  await page.mouse.move(sBox.x + sBox.width / 2, sBox.y + sBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(tBox.x + tBox.width / 2, tBox.y + tBox.height / 2, { steps: 12 });
+  await page.mouse.up();
+}
+
+/** Connect ports using the engine's real interaction path. */
+async function connectPorts(page: Page, engine: typeof engines[number]['id'], sourceId: string, targetId: string) {
+  if (engine === 'xyflow') {
+    await dragHandleConnect(page, sourceId, 'out', targetId, 'in');
+  } else {
+    await clickPort(page, engine, sourceId, 'output');
+    await clickPort(page, engine, targetId, 'input');
+  }
+}
 async function dragNode(page: Page, engine: typeof engines[number]['id'], id: string) {
   let start: {x:number;y:number};
   if (engine === 'xyflow') {
@@ -365,7 +393,8 @@ test('A/B/C complete the same core editing and relation interactions', async ({ 
     if (engine.id === 'xyflow') await page.keyboard.up('Shift');
     await expect.poll(async () => (await page.evaluate(() => window.__canvasSpike?.getSelection().length ?? 0))).toBeGreaterThan(1);
 
-    // Real port clicks: invalid image->output is rejected, image->task and task->output are accepted.
+    // Real connections: invalid image->output is rejected, image->task and task->output are accepted.
+    // UI-04-REUSE-CONNECTION-FIX: xyflow uses real Handle drag trajectory; other engines keep click path.
     await page.getByTestId('add-image').click();
     await page.getByTestId('add-modelTask').click();
     await page.getByTestId('add-output').click();
@@ -374,15 +403,12 @@ test('A/B/C complete the same core editing and relation interactions', async ({ 
     const taskNode = doc.nodes.filter((node) => node.id.startsWith('user-') && node.kind === 'modelTask').at(-1)!;
     const outputNode = doc.nodes.filter((node) => node.id.startsWith('user-') && node.kind === 'output').at(-1)!;
     const initialEdges = doc.edges.length;
-    await clickPort(page, engine.id, imageNode.id, 'output');
-    await clickPort(page, engine.id, outputNode.id, 'input');
+    await connectPorts(page, engine.id, imageNode.id, outputNode.id);
     await expect(page.getByTestId('status-notice')).toContainText('端口类型不兼容');
     expect((await documentState(page)).edges).toHaveLength(initialEdges);
-    await clickPort(page, engine.id, imageNode.id, 'output');
-    await clickPort(page, engine.id, taskNode.id, 'input');
+    await connectPorts(page, engine.id, imageNode.id, taskNode.id);
     await expect.poll(async () => (await documentState(page)).edges.length).toBe(initialEdges + 1);
-    await clickPort(page, engine.id, taskNode.id, 'output');
-    await clickPort(page, engine.id, outputNode.id, 'input');
+    await connectPorts(page, engine.id, taskNode.id, outputNode.id);
     await expect.poll(async () => (await documentState(page)).edges.length).toBe(initialEdges + 2);
 
     // Shared relationship selection/deletion and undo use the same domain command.
