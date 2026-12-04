@@ -100,7 +100,9 @@
 
 ## 6. Commit 与 HEAD
 
-（提交后填写：Commit SHA、feat 分支远端 HEAD。）
+- 本任务 Commit：`86682c646b49c5116b5c94c6d73a0d0afb506442`（`feat(ui-04-menu-i18n-01): Electron 顶部菜单中文化（文件/编辑/视图/窗口）`）
+- 分支：`feat/ui-04-desktop-experience-01`，修复前 HEAD `38e6e83`，本任务后 HEAD `86682c6`
+- 推送后的远端 HEAD 以最终交付回复为准。
 
 ## 7. 停止
 
