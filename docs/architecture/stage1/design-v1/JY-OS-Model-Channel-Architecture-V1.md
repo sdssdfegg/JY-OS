@@ -1,0 +1,173 @@
+# JY-OS 模型与渠道架构 V1（核心商业架构）
+
+- 版本：V1（DESIGN ONLY）
+- 基线：`feat/ui-04-desktop-experience-01` @ `1345d0045896fd8ae5fff76d5da57e2a25aa2f3f`
+- 证据标记：**[负责人决策]** / **[已知事实]** / **[待核实]** / **[建议]** / **[现有文档]**
+- 关联：Product/Canvas/Creative-Continuity/Data-Task/Security-Cost/Technology-Selection/ADR/Open-Issues
+
+> **重要声明：** 静音中转站 `https://api.jingyin.online/` 的真实 API 协议、模型清单、价格、图片/视频接口**尚未核实**。本文档只给出**逻辑架构与数据模型**；凡涉及具体接口路径、参数、模型 ID、价格数字，一律标记 [待核实]，**不编造**。落实决策 8-14，不自行修改。
+
+---
+
+## 0. 概念定义（必须严格区分）
+
+| 概念 | 定义 | 归属 |
+|---|---|---|
+| **模型 Model** | 用户认知的生成能力单元（如某文生图模型、某视频模型）。用户从"模型菜单"选择。 | Model Registry（[建议]） |
+| **渠道 Channel** | 调用某个模型的一条具体通路：官方 API 直连，或经静音中转站的某条上游。用户从"渠道菜单"选择。 | Channel Registry（[建议]） |
+| **Provider / Adapter** | 把不同渠道的 HTTP/协议差异转成统一内部调用的代码层（图片/视频/文本能力各异）。 | Provider Layer（[现有文档] 总设计书 §7） |
+| **官方 API** | JY-OS 直接接入的模型官方接口（[负责人决策] 11）。 | 直连 Channel 类型 |
+| **静音中转站** | `https://api.jingyin.online/`，**所有非官方/聚合渠道的统一入口**（[负责人决策] 12）。 | 中转 Channel 类型（同一 Base URL） |
+| **模型能力** | 该模型支持什么：文生图/图生图/多参考图/遮罩/视频等。 | Model Capability（[现有文档] Capability Registry） |
+| **渠道能力** | 该渠道实际支持什么、价格/速度/质量/稳定性/可用模型。 | Channel Metadata（[建议]；[待核实] 来源） |
+
+**关键区分（[负责人决策] 6/9/12）：** 同一模型的"官方渠道"和"中转站渠道"是**两个独立 Channel**，分别展示、分别选择、分别计费；用户在渠道菜单里看到的是"这个模型可用的所有渠道"，不是让用户逐个配置上游 API。
+
+---
+
+## 1. 核心规则执行矩阵（16 条决策中的 8-14）
+
+| 规则 | 决策 | 设计落点 |
+|---|---|---|
+| 模型菜单与渠道菜单分开 | 8 | UI：两个独立下拉；数据：`selectedModelId` 与 `selectedChannelId` 两个独立状态 |
+| 一个模型 N 个渠道 | 9 | `model_channel_availability` 多对多表 |
+| 选模型后渠道列表只显示支持该模型的渠道 | 9 | `channelsForModel(modelId)` 过滤；切换模型时清空/校验渠道 |
+| 官方 API 直连 | 11 | Channel 类型 `official`，Base URL = 官方地址（[待核实] 具体模型清单） |
+| 非官方聚合统一走静音中转站 | 12 | Channel 类型 `relay`，Base URL = `https://api.jingyin.online/`（唯一）；**不为每个上游生成独立用户配置项** |
+| 官方渠道与中转站渠道分别展示 | 6/12 | 渠道菜单分组显示 `[官方]` / `[静音中转站]` |
+| 免费/付费模型分池 | 10 | 模型菜单分区；`pricingTier: free \| paid` |
+| 用户选哪个渠道就调用哪个渠道 | 13 | 任务创建时**固化** `channelId`；调用链只读取该 Channel 的配置，**禁止运行时覆盖** |
+| 禁止静默切换渠道 | 13 | 代码约束 + 审计：任何 `channelId` 变更必须用户显式操作；失败重试默认同渠道 |
+| 同渠道重试与跨渠道切换区分 | 10(任务书 §3.3) | `retry(scope: same-channel)` vs `switchChannel(targetId)` 两个不同操作 |
+| 跨渠道切换必须用户明确授权 | 11 | `switchChannel` 触发确认对话框 + 记录 `authorizedBy=user` |
+| Agent 不得绕过用户模型渠道选择 | 14 | Agent 只能使用当前任务的 `selectedModelId/selectedChannelId`；改渠道必须回到用户确认（见 Agent 文档） |
+
+---
+
+## 2. 数据模型（[建议]）
+
+```
+Model {
+  id, displayName, modality: text|image|video|edit,
+  capabilities: Capability[], pricingTier: free|paid,
+  status: active|deprecated, source: official-catalog|relay-catalog|manual
+}
+
+Channel {
+  id, displayName, type: official|relay,
+  baseUrl,  // relay 类型恒为 https://api.jingyin.online/ （[负责人决策] 12）
+  upstreamLabel, // 展示用：该中转渠道对应的上游（[待核实] 是否可披露名称）
+  authRef,  // 凭证引用（安全存储键），不存明文
+  priceInfo, speedTier, qualityTier, stabilityTier, // 元数据 [待核实] 来源
+  status, lastCheckedAt
+}
+
+ModelChannelAvailability {
+  modelId, channelId, enabled,
+  // 该渠道对该模型的能力覆盖/限制（[待核实] 数据来源）
+}
+
+ChannelSelection {  // 任务创建时固化
+  taskId, modelId, channelId, selectedAt, selectedBy: user|agent,
+  locked: true, authorizationId?  // 跨渠道切换时的用户授权记录
+}
+```
+
+**字段来源纪律：** `priceInfo/speedTier/qualityTier/stabilityTier` 的取值来源 [待核实]（官方公开定价？中转站返回？用户自行维护？），在 Open-Issues 中列为负责人决策项；**不得编造价格数字或模型清单**。
+
+---
+
+## 3. 用户选择流程（[建议] 与用户操作主线一致）
+
+```
+[创作面板/快捷工具栏/右键菜单] 打开"模型与渠道"选择
+   │
+   ├─ 第一步：模型菜单
+   │    ├─ 免费池（pricingTier=free）
+   │    └─ 付费池（pricingTier=paid）
+   │    用户点选 modelId
+   │
+   ├─ 第二步：渠道菜单（自动按 modelId 过滤）
+   │    ├─ [官方] 支持该模型的渠道（直连）
+   │    └─ [静音中转站] 支持该模型的渠道（统一入口）
+   │    每项展示：类型标识、价格/速度/质量/稳定性（可得时）
+   │    用户点选 channelId → 系统锁定（ChannelSelection）
+   │
+   └─ 第三步：发起任务
+        └─ Task 携带 { modelId, channelId } → Provider/Adapter 按 channelId 取配置
+           （官方：直连官方 API；中转：api.jingyin.online）
+```
+
+**切换模型时**：渠道列表按新模型重新过滤；若原 channelId 不支持新模型，提示用户重新选渠道（不静默迁移）。
+
+---
+
+## 4. 调用锁定与禁止静默切换（[建议] 关键实现约束）
+
+1. **固化**：任务创建时把 `{modelId, channelId}` 写入 `ChannelSelection` 并 `locked=true`；任务执行全程只读该记录。
+2. **Provider 层约束**：Adapter 的 `invoke(request)` 只能从 request.channelId 解析 Base URL/凭证；**代码层面不提供"自动选择最优渠道"的开关**。
+3. **失败处理**：
+   - 同渠道重试（网络抖动/限流）：`retry(same-channel)`，需符合 Security-Cost 文档的费用安全规则（未知收费状态不盲目重试）。
+   - 跨渠道切换：必须弹确认框 → 用户明确同意 → 生成 `authorizedBy=user` 的 `ChannelSelection` 记录 → 才允许新渠道调用。
+4. **审计**：每次任务记录 `selectedModelId/selectedChannelId/actualChannelId/authorizedBy`；若两者不一致且无授权记录，视为违规，纳入验收用例。
+5. **Agent 边界**：Agent 执行创作命令时继承用户当前选择，不能调用 `switchChannel`；如判断需换渠道，只能提出建议并停止，等待用户操作（见 Agent 文档）。
+
+---
+
+## 5. Provider / Adapter 分层（[现有文档] + [建议]）
+
+```
+CreationCommand（画布/面板/菜单）
+   → Task Engine（Task 携带 ChannelSelection）
+      → ModelProvider 统一接口（chat/generateImage/editImage/generateVideo/getTaskStatus/cancel）
+         → ChannelAdapter 选择：
+             ├─ OfficialAdapter（直连官方 API）
+             └─ RelayAdapter（统一 Base URL = api.jingyin.online）
+                → 具体模型协议适配（图片/视频/文本各不相同）
+```
+
+- **能力协商**：适配前用 Model.capabilities ∩ Channel 能力判断（[现有文档] Capability Registry）；**不假定所有 OpenAI 兼容接口能力相同**（[负责人决策] 任务书要求）。
+- **图片/视频异步**：视频类任务通常需提交+轮询+下载；Adapter 抽象状态查询，Task Engine 管轮询（见 Data-Task 文档）。
+- **协议细节 [待核实]**：中转站是否 OpenAI 兼容、图片/视频端点、鉴权、返回格式、任务查询方式——**未核实，不写死接口**， Adapter 接口预留扩展点，待负责人提供协议后实现（见 Open-Issues）。
+
+---
+
+## 6. 官方 API 与中转站的边界（[负责人决策] 11/12）
+
+| 维度 | 官方 API | 静音中转站 |
+|---|---|---|
+| 入口 | 各模型官方 Base URL（[待核实] 清单） | `https://api.jingyin.online/`（唯一） |
+| 用户配置 | 凭证按渠道安全存储；不在安装包写死 | 同上；**不要求用户逐上游配置 API** |
+| 渠道菜单展示 | `[官方]` 分组 | `[静音中转站]` 分组 |
+| 调用路径 | 直连官方 | 经中转站统一入口 |
+| 同一模型 | 可同时有官方渠道和多个中转渠道 | 同左，分别展示/分别选择 |
+
+---
+
+## 7. 免费/付费分池（[负责人决策] 10）
+
+- 模型菜单两个分区，免费池在前；`pricingTier` 由 Model Registry 维护（[待核实] 数据来源与更新机制）。
+- 分池是**展示与治理**手段，不改变调用锁定规则；付费模型生成前展示费用预览（见 Security-Cost 文档）。
+- 用户可切换池，但每次选择仍走完整的模型→渠道两步流程。
+
+---
+
+## 8. 与现有 JY-OS 的关系
+
+[已实现] 正式 app 中**没有任何模型/渠道代码**（只有 Ping IPC）；[原型] Canvas 的 ModelTask 是 Mock 状态模拟，不调用任何 API；[现有文档] 总设计书 §7 有 Provider Adapter 设计但未区分 Channel。**本 V1 是全新设计，需在正式架构中新增 Model/Channel 两个领域模块**，不复用 Mock 实现。
+
+---
+
+## 9. 待核实清单（不编造）
+
+1. 静音中转站真实协议、鉴权方式、图片/视频端点、任务查询接口。
+2. 中转站可用模型清单、模型 ID 命名、能力范围。
+3. 价格/速度/质量/稳定性的数据来源与可信度。
+4. 官方 API 支持哪些模型、是否需要各模型单独配置。
+5. 中转站异常（超时/限流/不可用）时的用户提示与费用归属规则。
+
+详见 `JY-OS-Architecture-Open-Issues-V1.md`（[待核实]）。
+
+---
+
+**状态：设计完成（DESIGN ONLY），接口细节待核实后进入实现设计。**
