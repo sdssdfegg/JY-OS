@@ -18,12 +18,10 @@ jobs:
   validate:
     name: Windows canvas validation
     runs-on: windows-latest
-    # R2: the job intentionally runs the full Playwright suite twice (step 12 and the
-    # Chinese one-click BAT entry, which re-runs the complete validation). Two full
-    # 38-test runs (~35 min each) plus setup exceeded the former 90-minute budget and
-    # GitHub cancelled the job mid-BAT (Run #33/#34). Raise the budget; test coverage
-    # and assertions are unchanged.
-    timeout-minutes: 180
+    # R2: the Chinese one-click BAT step uses --skip-e2e so the full 38-test suite
+    # runs once (dedicated step 12), avoiding the duplicate that made Run #33/#34
+    # exceed 90 minutes and Run #35 fail mid-BAT. 120 minutes leaves ample margin.
+    timeout-minutes: 120
     defaults:
       run:
         working-directory: prototypes/canvas-engine-spike
@@ -94,7 +92,10 @@ jobs:
         shell: pwsh
         run: |
           $env:CI = 'true'
-          & '.\运行画布技术验证.bat'
+          # The dedicated step above already ran the complete 38-test Playwright suite.
+          # Use the BAT's CI mode so it validates the one-click entry, install, typecheck,
+          # lint, unit, build and feedback path without repeating the full e2e.
+          & '.\运行画布技术验证.bat' '--skip-e2e'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Self-test batch failure feedback path

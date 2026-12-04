@@ -54,6 +54,10 @@ call %PNPM_CMD% exec playwright install chromium
 if errorlevel 1 (set "EXIT_CODE=%ERRORLEVEL%"&goto :failed)
 set "STAGE=执行 Typecheck Lint Unit Build Playwright"
 echo [3/3] 执行类型检查、Lint、单元测试、构建和交互测试...
+if /i "%~1"=="--skip-e2e" (
+  set "UI04_SKIP_E2E=1"
+  echo [CI 模式] 跳过重复 Playwright（独立步骤已执行完整 38 项测试）
+)
 call %PNPM_CMD% exec node scripts/run-validation.mjs
 set "EXIT_CODE=%ERRORLEVEL%"
 if not "%EXIT_CODE%"=="0" goto :failed

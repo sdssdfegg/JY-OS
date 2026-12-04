@@ -16,7 +16,9 @@ const commands = [
   ['lint', ['exec', 'oxlint', 'src', 'tests', 'e2e', 'scripts']],
   ['unit', ['exec', 'vitest', 'run']],
   ['build', ['exec', 'vite', 'build']],
-  ['e2e', ['exec', 'playwright', 'test']],
+  // CI invokes the BAT entry after a separate full Playwright step; skip the duplicate
+  // there. Node/pnpm/install/typecheck/lint/unit/build and failure feedback still run.
+  ...(process.env.UI04_SKIP_E2E === '1' ? [] : [['e2e', ['exec', 'playwright', 'test']]]),
 ];
 const results = [];
 const log = [];
@@ -54,6 +56,7 @@ try {
     startedAt,
     finishedAt,
     environment,
+    e2eSkipped: process.env.UI04_SKIP_E2E === '1',
     results: results.map(({name,exitCode,status}) => ({name,exitCode,status})),
     runnerError,
     notes: ['本机命令执行结果；不得与 GitHub Hosted Runner 记录混用。', '浏览器帧间隔与交互下一帧响应不等于真实物理输入到显示器发光延迟。', 'GPU/显存及操作系统进程级 CPU/内存若无可靠采样器则为 NOT AVAILABLE。'],
