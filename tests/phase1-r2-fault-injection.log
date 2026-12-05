@@ -1,0 +1,34 @@
+=== PHASE-1-R2 fault-injection tests @ C:\Users\Windows\AppData\Local\Temp\jyos-r2-bbbGjz ===
+  [PASS] schema v3 (staging tracking + UPDATE guards)
+
+--- R2-1 orphan file real recovery ---
+  [PASS] orphan file exists on disk before recovery
+  [PASS] first recovery: delete fails, record RETAINED
+  [PASS] orphan path still present after failed delete
+  [PASS] second recovery: file actually deleted, record CLEARED
+  [PASS] orphan file is GONE from disk
+  [PASS] re-referenced orphan: record cleared, FILE KEPT
+  [PASS] unsafe orphan path stays tracked (no outside deletion)
+
+--- R2-1 orphan-record write failure compensation ---
+  [PASS] orphan write failure -> delete reports db_error
+  [PASS] transaction rollback: DB record AND file intact (no untraceable orphan)
+
+--- R2-3 association UPDATE guards ---
+  [PASS] UPDATE relation to illegal value REJECTED by DB trigger
+  [PASS] UPDATE resultId to cross-Task result REJECTED
+  [PASS] UPDATE attemptId to cross-Task attempt REJECTED
+  [PASS] legal relation UPDATE (generated->retry_result, same Task) accepted
+  [PASS] RequestAttempt taskId update that breaks association REJECTED
+  [PASS] ResultAsset taskId update that breaks association REJECTED
+
+--- R2-2 WAL-safe restore rollback ---
+  [PASS] uncheckpointed WAL exists with committed data
+  [PASS] backup created for rollback test
+  [PASS] restore failure injected during post-swap verification
+  [PASS] integrity_check OK after WAL-safe rollback
+  [PASS] latest committed WAL data SURVIVES rollback (no data loss)
+  [PASS] schema version 3 after rollback
+  [PASS] restore_staging tracking table present (cleanup failures are trackable)
+
+=== R2 RESULT: 23 PASS / 0 FAIL ===

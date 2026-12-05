@@ -25,13 +25,13 @@ function ok(cond, name) {
 console.log('=== PHASE-1 integration tests @ ' + tmp + ' ===');
 const svc = new DatabaseService(tmp);
 svc.open();
-ok(svc.getVersion() === 2, 'DB schema version = 2');
+ok(svc.getVersion() === 3, 'DB schema version = 3');
 ok(svc.integrityCheck(), 'integrity check ok after init');
 
 // Reopen (duplicate startup) — service opens once; simulate by close+open
 svc.close();
 svc.open();
-ok(svc.getVersion() === 2, 'reopen keeps schema version v2 (no double migration)');
+ok(svc.getVersion() === 3, 'reopen keeps schema version v3 (no double migration)');
 
 const repos = new Repositories(svc);
 const assets = new AssetStore(svc);

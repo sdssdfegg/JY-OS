@@ -46,7 +46,7 @@ async function run() {
   let child = spawnWorker();
   await new Promise(r => child.once('message', r)); // ready
   const v = await call(child, 's1-open', 'open');
-  ok(v.version === 2, 'worker open: schema version 2');
+  ok(v.version === 3, 'worker open: schema version 3');
   ok(fs.existsSync(path.join(userData, 'jyos-data', 'jyos.sqlite')), 'DB file created in userData');
   const t = await call(child, 's1-task', 'repo', { method: 'createTask', args: [{ type: 'persistence.test', requestSnapshot: { n: 1 }, expectedCount: 1 }] });
   ok(!!t.taskId, 'createTask via worker');

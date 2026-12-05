@@ -4,7 +4,7 @@
  * Migration is append-only: schema_version table + versioned steps.
  */
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 export const SCHEMA_V1 = `
 CREATE TABLE IF NOT EXISTS schema_version (
@@ -195,7 +195,50 @@ CREATE TABLE IF NOT EXISTS orphan_files (
 );
 `;
 
+/**
+ * v3 (PHASE-1-R2):
+ *  - R2-2: track staging files that could not be cleaned after restore.
+ *  - R2-3: close the UPDATE hole on request_attempt_results and guard parent
+ *    taskId updates that would invalidate existing associations. No new states.
+ */
+export const SCHEMA_V3 = `
+CREATE TABLE IF NOT EXISTS restore_staging (
+  filePath TEXT PRIMARY KEY,
+  reason TEXT NOT NULL,
+  createdAt TEXT NOT NULL
+);
+
+-- R2-3.1: UPDATE of the association fields must satisfy the same invariant as INSERT.
+CREATE TRIGGER IF NOT EXISTS trg_rar_same_task_relation_update
+BEFORE UPDATE OF attemptId, resultId, relation ON request_attempt_results FOR EACH ROW
+WHEN NEW.relation NOT IN ('generated','retry_target','retry_result')
+  OR NOT EXISTS (SELECT 1 FROM request_attempts a, result_assets r
+    WHERE a.attemptId = NEW.attemptId AND r.resultId = NEW.resultId AND a.taskId = r.taskId)
+BEGIN
+  SELECT RAISE(ABORT, 'RequestAttemptResult UPDATE: invalid relation or cross-task link');
+END;
+
+-- R2-3.2: parent taskId updates that would orphan an existing association are rejected.
+CREATE TRIGGER IF NOT EXISTS trg_attempt_task_update_guard
+BEFORE UPDATE OF taskId ON request_attempts FOR EACH ROW
+WHEN EXISTS (SELECT 1 FROM request_attempt_results rar
+  JOIN result_assets r ON r.resultId = rar.resultId
+  WHERE rar.attemptId = OLD.attemptId AND r.taskId != NEW.taskId)
+BEGIN
+  SELECT RAISE(ABORT, 'RequestAttempt taskId update would break an existing association');
+END;
+CREATE TRIGGER IF NOT EXISTS trg_result_task_update_guard
+BEFORE UPDATE OF taskId ON result_assets FOR EACH ROW
+WHEN EXISTS (SELECT 1 FROM request_attempt_results rar
+  JOIN request_attempts a ON a.attemptId = rar.attemptId
+  WHERE rar.resultId = OLD.resultId AND a.taskId != NEW.taskId)
+BEGIN
+  SELECT RAISE(ABORT, 'ResultAsset taskId update would break an existing association');
+END;
+`;
+
 export const MIGRATIONS: Array<{ version: number; sql: string }> = [
   { version: 1, sql: SCHEMA_V1 },
-  { version: 2, sql: SCHEMA_V2 }
+  { version: 2, sql: SCHEMA_V2 },
+  { version: 3, sql: SCHEMA_V3 }
 ];

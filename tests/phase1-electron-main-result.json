@@ -4,7 +4,7 @@
   "fail": 0,
   "logs": [
     "PASS production-built db-worker.cjs exists",
-    "PASS worker open: schema version 2",
+    "PASS worker open: schema version 3",
     "PASS DB file created in userData",
     "PASS createTask via worker",
     "PASS data persists after worker restart",

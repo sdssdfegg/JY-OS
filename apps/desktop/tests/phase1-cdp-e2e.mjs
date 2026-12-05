@@ -92,7 +92,7 @@ async function main() {
 
   // DB health
   const health = await evaluate(ws, 'window.jyosDesktop.dbHealth()');
-  ok(health && health.ok === true && health.schemaVersion === 2, 'dbHealth OK via real IPC (schema v2)');
+  ok(health && health.ok === true && health.schemaVersion === 3, 'dbHealth OK via real IPC (schema v3)');
 
   // Create task through IPC
   const created = await evaluate(ws, `window.jyosDesktop.repoCall({method:'createTask',args:[{type:'cdp.e2e',requestSnapshot:{via:'cdp'},expectedCount:1}]})`);
@@ -121,7 +121,7 @@ async function main() {
   const bk = await evaluate(ws, `window.jyosDesktop.backup({label:'cdp_r1'})`);
   ok(bk && bk.ok === true && typeof bk.backupName === 'string' && !bk.backupName.includes('/'), 'R1-4 backup returns name only via real IPC');
   const restored = await evaluate(ws, `window.jyosDesktop.restore({backupName:'${bk.backupName}'})`);
-  ok(restored && restored.ok === true && restored.restored === true && restored.version === 2, 'R1-4 restore OK + schema v2 via real IPC');
+  ok(restored && restored.ok === true && restored.restored === true && restored.version === 3, 'R1-4 restore OK + schema v3 via real IPC');
   const afterRestore = await evaluate(ws, `window.jyosDesktop.repoCall({method:'listTasks',args:[]})`);
   ok(afterRestore && afterRestore.ok === true && afterRestore.result.some(t => t.taskId === taskId), 'R1-4 data intact after IPC restore');
   const traversal = await evaluate(ws, `window.jyosDesktop.restore({backupName:'../jyos.sqlite'})`);

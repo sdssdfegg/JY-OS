@@ -120,14 +120,22 @@ export class DatabaseService {
 
     const dbPath = this.paths.dbPath;
     const staging = path.join(this.paths.backupDir, `.restore-staging-${Date.now()}.sqlite`);
-    // Stage current DB aside (if it exists) for rollback.
-    let hadOriginal = false;
-    if (fs.existsSync(dbPath)) {
-      fs.copyFileSync(dbPath, staging);
-      hadOriginal = true;
+    // R2-2: create the rollback copy with SQLite's online backup API, NOT by
+    // copying the main file while the DB is open with an uncheckpointed WAL.
+    // The backup API produces a consistent snapshot including committed WAL data.
+    if (!this.db) this.open();
+    await this.db!.backup(staging); // includes committed WAL pages
+    const stagingProbe = new Database(staging, { readonly: true });
+    let stagingOk = false;
+    try {
+      stagingOk = (stagingProbe.pragma('integrity_check') as Array<{ integrity_check: string }>)[0].integrity_check === 'ok';
+    } finally { stagingProbe.close(); }
+    if (!stagingOk) {
+      this.trackStaging(staging); // unique rollback copy could not be verified: track it
+      throw new Error('Rollback snapshot integrity check failed; restore aborted');
     }
     try {
-      this.close();
+      this.close(); // checkpoint + close (now main file + WAL fully flushed)
       for (const suffix of ['', '-wal', '-shm']) {
         const f = dbPath + suffix;
         if (fs.existsSync(f)) fs.unlinkSync(f);
@@ -137,22 +145,52 @@ export class DatabaseService {
       const finalVersion = this.getVersion();
       const integrity = this.integrityCheck();
       if (!integrity || finalVersion !== version) throw new Error('Restored DB failed version/integrity check');
-      if (fs.existsSync(staging)) fs.unlinkSync(staging);
+      // Success: clean staging; failure to clean is tracked, never silently dropped.
+      this.cleanStaging(staging);
       return { restored: true, version: finalVersion, integrity };
     } catch (e) {
-      // Rollback: restore original DB from staging, reopen, then rethrow.
+      // Rollback from the SQLite-generated snapshot (contains latest committed data).
       try {
         this.close();
         for (const suffix of ['', '-wal', '-shm']) {
           const f = dbPath + suffix;
           if (fs.existsSync(f)) fs.unlinkSync(f);
         }
-        if (hadOriginal) fs.copyFileSync(staging, dbPath);
+        fs.copyFileSync(staging, dbPath);
         this.open();
-      } catch { /* best-effort rollback */ }
-      if (fs.existsSync(staging)) { try { fs.unlinkSync(staging); } catch { /* ignore */ } }
+        // Verify the original DB and its latest data are intact after rollback.
+        if (!this.integrityCheck()) throw new Error('Rollback integrity check failed');
+      } catch (rollbackError) {
+        // The staging file is the ONLY rollback copy — never delete it silently.
+        this.trackStaging(staging);
+        throw rollbackError;
+      }
+      this.cleanStaging(staging);
       throw e;
     }
+  }
+
+  /** Clean a staging file; if unlink fails, leave a TRACKABLE record (never silent). */
+  private cleanStaging(staging: string): void {
+    if (!fs.existsSync(staging)) return;
+    try { fs.unlinkSync(staging); }
+    catch {
+      // Keep a durable, discoverable record — the staging file is the only rollback copy.
+      try {
+        if (!this.db) this.open();
+        this.db!.prepare('INSERT OR REPLACE INTO restore_staging (filePath, reason, createdAt) VALUES (?,?,?)')
+          .run(staging, 'cleanup_failed', new Date().toISOString());
+      } catch { /* last resort: file remains on disk, path is deterministic (.restore-staging-*) */ }
+    }
+  }
+
+  /** Track a staging file that must be retained (integrity failure / rollback failure). */
+  private trackStaging(staging: string): void {
+    try {
+      if (!this.db) this.open();
+      this.db!.prepare('INSERT OR REPLACE INTO restore_staging (filePath, reason, createdAt) VALUES (?,?,?)')
+        .run(staging, 'retained_for_recovery', new Date().toISOString());
+    } catch { /* deterministic filename still discoverable in backupDir */ }
   }
 
   close(): void {

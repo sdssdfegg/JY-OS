@@ -23,7 +23,7 @@ const svc = new DatabaseService(tmp);
 svc.open();
 const repos = new Repositories(svc);
 const assets = new AssetStore(svc);
-ok(svc.getVersion() === 2, 'schema v2 (R1 association triggers + orphan_files)');
+ok(svc.getVersion() === 3, 'schema v3 (R2 update guards + staging tracking)');
 
 // ---------- R1-1: exact per-method Zod args ----------
 section('R1-1 IPC args validation');
@@ -140,7 +140,7 @@ ok(missing, 'restore of missing backup REJECTED');
 // Restore to the just-created backup: data survives.
 const beforeCount = repos.listTasks().length;
 const rr = await svc.restore(b1.backupName);
-ok(rr.restored === true && rr.integrity === true && rr.version === 2, 'restore OK: integrity + schema version 2');
+ok(rr.restored === true && rr.integrity === true && rr.version === 3, 'restore OK: integrity + schema version 3');
 ok(repos.listTasks().length === beforeCount, 'data still present after restore');
 ok(svc.integrityCheck(), 'integrity_check ok after restore');
 
