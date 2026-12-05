@@ -5,7 +5,7 @@ import { VitePlugin } from '@electron-forge/plugin-vite';
 /**
  * APP-00 official Electron application config.
  * Forge 8 (ESM-only) + Vite plugin; dev/prod separation reused from WP-01 verified baseline.
- * No test hooks, no utility worker, no diagnostic IPC — those were WP-01 spike-only.
+ * PHASE-1 adds the single-writer DB worker as a separate main-target build entry.
  */
 const config: ForgeConfig = {
   outDir: 'out-ui01',
@@ -33,6 +33,7 @@ const config: ForgeConfig = {
     new VitePlugin({
       build: [
         { entry: 'src/main/main.ts', config: 'vite.main.config.ts', target: 'main' },
+        { entry: 'src/main/worker/db-worker.ts', config: 'vite.main.config.ts', target: 'main' },
         { entry: 'src/preload/preload.ts', config: 'vite.preload.config.ts', target: 'preload' }
       ],
       renderer: [{ name: 'main_window', config: 'vite.renderer.config.ts' }]

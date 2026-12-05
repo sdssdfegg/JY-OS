@@ -1,0 +1,11 @@
+{
+  "result": "PASS",
+  "error": "",
+  "log": [
+    "[child] child loaded better-sqlite3 13.2.0",
+    "[child] journal_mode=wal",
+    "[child] readback=hello-utility",
+    "[child] db closed cleanly",
+    "child exit code=0"
+  ]
+}

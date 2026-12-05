@@ -1,0 +1,13 @@
+{
+  "result": "PASS",
+  "pass": 6,
+  "fail": 0,
+  "logs": [
+    "PASS production-built db-worker.cjs exists",
+    "PASS worker open: schema version 1",
+    "PASS DB file created in userData",
+    "PASS createTask via worker",
+    "PASS data persists after worker restart",
+    "PASS integrity ok after restart"
+  ]
+}

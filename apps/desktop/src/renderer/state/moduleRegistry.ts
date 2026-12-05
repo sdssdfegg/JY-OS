@@ -259,9 +259,10 @@ export function findGroupLabel(id: string): string | undefined {
   const module = findModuleById(id);
   if (!module) return undefined;
 
-  if (module.navigation.kind === 'settings') {
-    return module.navigation.breadcrumbGroup;
+  const nav = module.navigation;
+  if (nav.kind === 'settings') {
+    return nav.breadcrumbGroup;
   }
 
-  return NAV_GROUPS.find(group => group.id === module.navigation.groupId)?.label;
+  return NAV_GROUPS.find(group => group.id === nav.groupId)?.label;
 }

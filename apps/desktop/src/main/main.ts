@@ -6,13 +6,15 @@ import {
   type OpenCanvasExperienceResult, type PingResult
 } from '../shared/contracts';
 import { installChineseMenu } from './menu';
+import { DbWorkerClient } from './data/worker-client';
+import { registerPhase1Ipc } from './ipc/handlers';
 
 /**
  * APP-00 official Main process.
  * Security baseline reused from WP-01 (verified): contextIsolation + sandbox +
  * nodeIntegration:false, strict sender/frame allowlisting, navigation deny-by-default,
  * new-window deny-by-default, dev/prod CSP, no CDP in production.
- * No test hooks, no utility worker, no arbitrary file/shell capability.
+ * PHASE-1: adds single-writer DB Utility Process + fixed business IPC.
  */
 
 // Electron Forge VitePlugin replaces these identifiers at build time.
@@ -296,15 +298,24 @@ function registerIpc(): void {
     }
     return createCanvasWindow();
   });
+  // PHASE-1: fixed business IPC channels (no generic invoke, no arbitrary SQL).
+  registerPhase1Ipc(dbWorker, isTrustedSender, log);
   // No other ipcMain.handle exists — every unknown channel is rejected by Electron.
 }
+
+const dbWorker = new DbWorkerClient(
+  path.join(__dirname, 'db-worker.cjs'),
+  app.getPath('userData')
+);
 
 app.whenReady().then(() => {
   installCsp();
   installChineseMenu();
+  dbWorker.start();
   registerIpc();
   createWindow();
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 });
 
+app.on('before-quit', () => { dbWorker.stop(); });
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });

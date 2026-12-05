@@ -1,0 +1,7 @@
+# PHASE-1 test artifacts — generated at runtime, never committed.
+phase1-diag-data/
+phase1-electron-data/
+phase1-utility-probe/data/
+phase1-verify-forge/
+*.log
+node_modules/
