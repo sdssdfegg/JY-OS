@@ -1,8 +1,8 @@
 # JY-OS 模型与渠道架构 V1.1（核心商业架构，基于 V1 定向修订）
 
-- 版本：**V1.1.1（数据关系与状态机一致性修订，DESIGN ONLY）** — 修订见 `JY-OS-Architecture-Design-V1.1.1-Review-Changes.md`
+- 版本：**V1.1.2（最后两项数据关系一致性修订，DESIGN ONLY）** — 修订见 `JY-OS-Architecture-Design-V1.1.2-Review-Changes.md`
 - 基线：`feat/ui-04-desktop-experience-01` @ `1345d0045896fd8ae5fff76d5da57e2a25aa2f3f`
-- 历史交付：V1 `0a24bb4`、V1.1 `f742cd5`（均保留不覆盖）
+- 历史交付：V1 `0a24bb4`、V1.1 `f742cd5`、V1.1.1 `63512c0`（均保留不覆盖）
 - 证据标记：**[负责人决策]** / **[已知事实]** / **[待核实]** / **[建议]** / **[现有文档]**
 - 关联：Product/Canvas/Creative-Continuity/Data-Task/Security-Cost/Technology-Selection/ADR/Open-Issues
 
@@ -49,7 +49,7 @@
 
 **全系统统一 `Model N—N Channel`**：Model 可支持多个 Channel，Channel 可服务多个 Model；支持关系由 `ModelChannelAvailability` 维护。V1.1 中"一个模型 N 个渠道"的表述扩展为 N—N（不冲突，但在此统一明确）。
 
-- `ChannelSelection` 固化具体任务的 `modelId + channelId`（一个任务一条，见 Data-Task §5：Task 1—1 ChannelSelection）。
+- **`Task 1—N ChannelSelection`（V1.1.2 修正）**：一个 Task 可保留多条 ChannelSelection——初始选择 + 用户授权后的后续选择，**全部保留不覆盖历史**；每次 RequestAttempt 明确关联其中一条（RequestAttempt 1—1 ChannelSelection）。V1.1.1 的"一个任务一条"表述已废弃。
 - `ChannelPricing`（见 §2A）以 `(modelId, channelId)` 为**联合识别条件**——同一渠道服务不同模型、同一模型走不同渠道，价格各自独立记录。
 - 本口径与 `JY-OS-Data-Task-Architecture-V1.md` §5 完全一致。
 
@@ -74,9 +74,12 @@ ModelChannelAvailability {
   // 该渠道对该模型的能力覆盖/限制（[待核实] 数据来源）
 }
 
-ChannelSelection {  // 任务创建时固化
-  taskId, modelId, channelId, selectedAt, selectedBy: user|agent,
-  locked: true, authorizationId?  // 跨渠道切换时的用户授权记录
+ChannelSelection {  // V1.1.2：一个 Task 可有多条，初始+后续均保留
+  selectionId, taskId, modelId, channelId, selectedAt,
+  selectedBy: user|agent,
+  isInitial: boolean,          // 初始选择 or 授权后的后续选择
+  locked: true,                // 该条选择自身不可被覆盖
+  authorizationId?, authorizedBy?, authorizedAt?  // 跨渠道切换的用户授权信息
 }
 ```
 
@@ -154,12 +157,12 @@ ChannelPricing {
 
 ## 4. 调用锁定与禁止静默切换（[建议] 关键实现约束）
 
-1. **固化**：任务创建时把 `{modelId, channelId}` 写入 `ChannelSelection` 并 `locked=true`；任务执行全程只读该记录。
+1. **固化与多条保留（V1.1.2）**：任务创建时写入初始 `ChannelSelection`（`isInitial=true, locked=true`）；**该记录不被覆盖**。后续若用户授权跨渠道切换，在原 Task 下**新增**一条 ChannelSelection（带授权信息），历史选择全部保留。每次 RequestAttempt 通过 `selectionId` 明确指向本次使用的一条。同渠道重试沿用原选择，跨渠道重试用新选择。
 2. **Provider 层约束**：Adapter 的 `invoke(request)` 只能从 request.channelId 解析 Base URL/凭证；**代码层面不提供"自动选择最优渠道"的开关**。
 3. **失败处理**：
-   - 同渠道重试（网络抖动/限流）：`retry(same-channel)`，需符合 Security-Cost 文档的费用安全规则（未知收费状态不盲目重试）。
-   - 跨渠道切换：必须弹确认框 → 用户明确同意 → 生成 `authorizedBy=user` 的 `ChannelSelection` 记录 → 才允许新渠道调用。
-4. **审计**：每次任务记录 `selectedModelId/selectedChannelId/actualChannelId/authorizedBy`；若两者不一致且无授权记录，视为违规，纳入验收用例。
+   - 同渠道重试（网络抖动/限流）：`retry(same-channel)`，**继续使用原 ChannelSelection**；需符合 Security-Cost 文档的费用安全规则（未知收费状态不盲目重试）。
+   - 跨渠道切换：必须弹确认框 → 用户明确同意 → 在原 Task 下**新增**一条 ChannelSelection（记录 authorizationId/authorizedBy/authorizedAt）→ 新 RequestAttempt 关联该新选择 → 才允许新渠道调用；**不覆盖初始选择**。
+4. **审计（V1.1.2）**：每个 RequestAttempt 记录其 `selectionId` 指向的 modelId/channelId 与实际调用一致；若某次跨渠道的 ChannelSelection 无授权记录，视为违规，纳入验收用例。Task 的初始选择与后续选择均可追溯。
 5. **Agent 边界**：Agent 执行创作命令时继承用户当前选择，不能调用 `switchChannel`；如判断需换渠道，只能提出建议并停止，等待用户操作（见 Agent 文档）。
 
 ---

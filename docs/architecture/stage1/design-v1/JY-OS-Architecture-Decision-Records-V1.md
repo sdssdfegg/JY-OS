@@ -1,7 +1,7 @@
-# JY-OS 架构决策记录 V1.1.1（ADR 集合，基于 V1.1 一致性修订）
+# JY-OS 架构决策记录 V1.1.2（ADR 集合，基于 V1.1.1 一致性修订）
 
-- 版本：**V1.1.1（数据关系与状态机一致性修订，DESIGN ONLY，决策记录为设计建议，待负责人裁决冻结）** — 修订见 `JY-OS-Architecture-Design-V1.1.1-Review-Changes.md`
-- 基线：feat `1345d00` / main `44127a3`；历史交付 V1 `0a24bb4`、V1.1 `f742cd5`（均保留不覆盖）
+- 版本：**V1.1.2（最后两项数据关系一致性修订，DESIGN ONLY，决策记录为设计建议，待负责人裁决冻结）** — 修订见 `JY-OS-Architecture-Design-V1.1.2-Review-Changes.md`
+- 基线：feat `1345d00` / main `44127a3`；历史交付 V1 `0a24bb4`、V1.1 `f742cd5`、V1.1.1 `63512c0`（均保留不覆盖）
 - 说明：本文件记录 V1 整体架构设计中的关键决策。所有决策**尚未冻结**，最终由 ChatGPT 负责人裁决。文中"决定"均指本设计的建议立场。
 - 证据标记：[已实现] / [原型] / [负责人决策] / [待核实]
 
@@ -189,6 +189,24 @@
 - **决定**：新增 `RequestAttempt`（attemptId/taskId/resultId/modelId/channelId/requestStage/idempotencyKey?/时间/providerTaskId?/errorCode/costStatus/actualCost?）；Task 管整体、ResultAsset 管单结果、RequestAttempt 管单次请求；重试可追溯原请求。部分成功重试采用**在原 Task 下新建 Attempt**（保持 Task/ChainNode 1:1 与血缘稳定），成功结果不重生成；改变创作意图才新建 Task+ChainNode。取消时已成功结果必须保留。
 - **代价**：Attempt 记录增多；费用状态字段 [待核实]。
 - **回退**：负责人可裁决部分成功重试改为新 Task，届时调整 ChainNode 策略。
+
+## V1.1.2 新增决策记录（最后两项数据关系一致性）
+
+### ADR-V1.1.2-001：Task 1—N ChannelSelection，RequestAttempt 关联具体选择（P0-1）
+
+- **状态**：建议（待负责人裁决）
+- **背景**：V1.1.1 中 `Task 1—1 ChannelSelection` 与"跨渠道重试在原 Task 下新增 ChannelSelection"矛盾。
+- **决定**：一个 Task 可保留多条 ChannelSelection（初始 + 用户授权后的后续选择，全部保留不覆盖）；每次 RequestAttempt 通过 `selectionId` 明确关联本次使用的一条；跨渠道切换必须用户明确授权并记录 authorizationId/authorizedBy/authorizedAt；同渠道重试沿用原选择，跨渠道重试用新选择；**Task 1—1 ChainNode 不变**。
+- **代价**：选择记录增多，需 UI 展示历史选择。
+- **回退**：无（一致性修正）。
+
+### ADR-V1.1.2-002：失败重试生成新 ResultAsset ID，历史不覆盖（P0-2）
+
+- **状态**：建议
+- **背景**：V1.1.1 "新 ResultAsset 或更新状态"表述含糊，重试结果身份不明确。
+- **决定**：每次实际请求建独立 RequestAttempt；已成功 ResultAsset 不重新生成；失败历史 ResultAsset 保留不覆盖；重试成功使用**新 ResultAsset ID**，仍归属原 Task + 原 ChainNode；Attempt 以 `retryOf`（原失败 resultId）+ `newResultId`（新成功 ID）串联；ChainNode 1—N ResultAsset 与 Task 1—1 ChainNode 不变。
+- **代价**：失败与成功结果并存于 ChainNode，UI 需区分状态。
+- **回退**：无（一致性修正）。
 
 ## 附录 A：负责人已确认产品决策（不可修改，16 条）
 

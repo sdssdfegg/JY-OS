@@ -1,7 +1,7 @@
 # JY-OS 架构未决事项、待核实与风险清单 V1
 
-- 版本：**V1.1.1（数据关系与状态机一致性修订，DESIGN ONLY）** — 修订见 `JY-OS-Architecture-Design-V1.1.1-Review-Changes.md`
-- 基线：feat `1345d00` / main `44127a3`；历史交付 V1 `0a24bb4`、V1.1 `f742cd5`（均保留不覆盖）
+- 版本：**V1.1.2（最后两项数据关系一致性修订，DESIGN ONLY）** — 修订见 `JY-OS-Architecture-Design-V1.1.2-Review-Changes.md`
+- 基线：feat `1345d00` / main `44127a3`；历史交付 V1 `0a24bb4`、V1.1 `f742cd5`、V1.1.1 `63512c0`（均保留不覆盖）
 - 用途：集中列出**负责人需决策事项**、**待核实事实**、**风险**，供整体审核逐一裁决。
 - 原则：不把 [待核实] 写成 [已知事实]；不编造接口、模型、价格、协议。
 

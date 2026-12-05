@@ -1,8 +1,8 @@
 # JY-OS 安全、费用与渠道治理 V1
 
-- 版本：**V1.1.1（数据关系与状态机一致性修订，DESIGN ONLY）** — 修订见 `JY-OS-Architecture-Design-V1.1.1-Review-Changes.md`
+- 版本：**V1.1.2（最后两项数据关系一致性修订，DESIGN ONLY）** — 修订见 `JY-OS-Architecture-Design-V1.1.2-Review-Changes.md`
 - 基线：`feat/ui-04-desktop-experience-01` @ `1345d0045896fd8ae5fff76d5da57e2a25aa2f3f`
-- 历史交付：V1 `0a24bb4`、V1.1 `f742cd5`（均保留不覆盖）
+- 历史交付：V1 `0a24bb4`、V1.1 `f742cd5`、V1.1.1 `63512c0`（均保留不覆盖）
 - 数据关系口径：全系统以 `JY-OS-Data-Task-Architecture-V1.md` §5 / §5A 为唯一权威（P0-1~P0-4）
 - 证据标记：[负责人决策] / [已实现] / [现有文档] / [建议] / [待核实]
 - 关联：Model-Channel / Data-Task / Agent-Skill-MCP / Technology-Selection 文档
@@ -100,7 +100,7 @@
 
 - 渠道数据含 `type: official|relay`（见 Model-Channel 文档）；UI 明确 `[官方]` / `[静音中转站]` 分组。
 - 官方 API 直连；所有非官方聚合渠道统一 `https://api.jingyin.online/`（[负责人决策] 12），不为每个上游生成独立用户配置项。
-- 选择记录 `ChannelSelection.locked=true`，调用链只读；**禁止静默切换**（[负责人决策] 13）。
+- 选择记录 `ChannelSelection.locked=true`（每条选择自身不可覆盖），调用链只读；**禁止静默切换**（[负责人决策] 13）。V1.1.2：一个 Task 可保留多条 ChannelSelection（初始 + 用户授权后的后续选择），全部保留不覆盖。
 
 ---
 
@@ -111,7 +111,7 @@
 | 同渠道重试（网络抖动/限流） | `retry(same-channel)`，遵守收费安全规则 | 不需要（但计数受限） |
 | 失败后改用其他渠道 | `switchChannel(targetId)` | **必须用户明确确认** + 记录 `authorizedBy=user` |
 | Agent 建议换渠道 | 仅建议，停止执行 | 用户到 UI 手动确认 |
-| 任务创建后渠道变更 | 不允许直接改；需新任务 + 新 ChannelSelection | 用户显式操作 |
+| 任务创建后渠道变更 | 不允许直接改/静默改；**在原 Task 下新增一条 ChannelSelection**（记录授权信息）+ 新 RequestAttempt 关联该选择；原选择保留 | 用户显式操作 + 授权记录（V1.1.2） |
 
 审计：每次任务记录 `selectedChannelId` 与 `actualChannelId`；不一致且无授权记录 = 违规（验收用例）。
 
@@ -159,7 +159,8 @@
 详见 `JY-OS-Data-Task-Architecture-V1.md` §6B（请求阶段 + 重试费用安全）与 §6C（RequestAttempt 实体与三层状态）的完整设计。本章节强调安全侧约束：
 - 请求阶段（提交前/提交中/服务商已接收/结果返回/超时未知）均记入请求日志，含幂等 key（如支持）、channelId、时间戳。
 - **收费状态未知时禁止盲目重新提交**（[负责人] P0-4 硬性要求）；先经 Provider `getTaskStatus` 对账，无查询能力则提示用户确认。
-- 同渠道安全重试仅在"明确未收费/未受理"时允许；跨渠道切换必须用户授权 + 新 ChannelSelection 记录。
+- 同渠道安全重试仅在"明确未收费/未受理"时允许，**继续使用原 ChannelSelection**；跨渠道切换必须用户授权 + 在原 Task 下新增 ChannelSelection（带 authorizationId/authorizedBy/authorizedAt），新 RequestAttempt 关联该新选择。
+- **V1.1.2 重试身份安全**：失败历史 ResultAsset 保留不覆盖；重试成功使用新 ResultAsset ID；Attempt 以 retryOf/newResultId 串联失败记录与新成功结果；已成功结果绝不重新生成，避免重复收费。
 - 多结果任务部分成功后，仅重试失败/取消的 ResultAsset，且保留原失败记录供审计。
 - [待核实] 真实服务商的幂等支持与任务查询能力——不假定支持。
 

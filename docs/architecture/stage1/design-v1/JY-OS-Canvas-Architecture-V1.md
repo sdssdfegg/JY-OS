@@ -1,7 +1,7 @@
 # JY-OS 智能无限画布架构 V1
 
-- 版本：**V1.1.1（数据关系与状态机一致性修订，DESIGN ONLY）** — 修订见 `JY-OS-Architecture-Design-V1.1.1-Review-Changes.md`
-- 历史交付：V1 `0a24bb4`、V1.1 `f742cd5`（均保留不覆盖）
+- 版本：**V1.1.2（最后两项数据关系一致性修订，DESIGN ONLY）** — 修订见 `JY-OS-Architecture-Design-V1.1.2-Review-Changes.md`
+- 历史交付：V1 `0a24bb4`、V1.1 `f742cd5`、V1.1.1 `63512c0`（均保留不覆盖）
 - 基线：`feat/ui-04-desktop-experience-01` @ `1345d0045896fd8ae5fff76d5da57e2a25aa2f3f`
 - 证据标记：[已实现] / [原型] / [负责人决策] / [建议] / [待核实]
 - 关联：Product-Architecture-V1（用户流程）、Creative-Continuity-V1（创作链）、Data-Task-Architecture-V1（存储/任务）、Technology-Selection-V1（引擎）
