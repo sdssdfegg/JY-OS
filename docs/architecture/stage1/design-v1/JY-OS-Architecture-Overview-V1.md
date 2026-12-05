@@ -1,7 +1,7 @@
 # JY-OS 整体架构总览 V1.1（给负责人的一页式理解）
 
-- 版本：**V1.1.2（最后两项数据关系一致性修订，DESIGN ONLY）** — 修订见 `JY-OS-Architecture-Design-V1.1.2-Review-Changes.md`
-- 基线：实现 `feat@1345d00`，治理 `main@44127a3`（已由负责人确认）；历史交付 V1 `0a24bb4`、V1.1 `f742cd5`、V1.1.1 `63512c0`（均保留不覆盖）
+- 版本：**V1.1.3（Task 与 RequestAttempt 最终数据关系修订，DESIGN ONLY）** — 修订见 `JY-OS-Architecture-Design-V1.1.3-Review-Changes.md`
+- 基线：实现 `feat@1345d00`，治理 `main@44127a3`（已由负责人确认）；历史交付 V1 `0a24bb4`、V1.1 `f742cd5`、V1.1.1 `63512c0`、V1.1.2 `b3a5d42`（均保留不覆盖）
 - 用途：让负责人不阅读各技术细节也能理解"整个平台如何工作"。详细设计见同目录各专题文档。
 
 ---
@@ -75,6 +75,12 @@ JY-OS 是一个 Windows 桌面 AI 创作平台：**用户在智能无限画布�
 
 - **ChannelSelection**：一个 Task 可保留多条（初始 + 用户授权后的后续选择，历史不覆盖）；每次 RequestAttempt 明确关联本次使用的一条（selectionId）；同渠道重试沿用原选择，跨渠道重试用新选择（需授权记录）；**Task 1—1 ChainNode 不变**。
 - **失败重试身份**：每次实际请求建独立 Attempt；已成功结果不重生成；失败历史 ResultAsset 保留不覆盖；重试成功用**新 ResultAsset ID**，仍归属原 Task + 原 ChainNode；Attempt 以 retryOf/newResultId 串联失败记录与新成功结果。
+
+### 3D. V1.1.3 Task 与 RequestAttempt 最终关系（ChatGPT 四次审核后）
+
+- **Task 无单数字段**：Task 通过 taskId 关联 1—N 条 ChannelSelection（历史唯一来源）；Task 上若有当前选择仅作展示快照，非历史唯一来源；每次 RequestAttempt 用 selectionId 关联实际使用的一条。
+- **一次请求多结果**：一个 RequestAttempt 可产生 0—N 个 ResultAsset，经 RequestAttemptResult 关联实体表达（generated/retry_target/retry_result）；每个结果可反查产生它的 Attempt；部分成功与失败重试均以该实体串联。
+- **关系不变**：Task 1—1 ChainNode、ChainNode 1—N ResultAsset 保持不变。
 
 ## 4. 现状与本次设计的关系
 

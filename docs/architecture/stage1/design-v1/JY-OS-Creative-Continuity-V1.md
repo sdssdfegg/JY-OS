@@ -1,7 +1,7 @@
 # JY-OS 创作连续性与创作链 V1
 
-- 版本：**V1.1.2（最后两项数据关系一致性修订，DESIGN ONLY）** — 修订见 `JY-OS-Architecture-Design-V1.1.2-Review-Changes.md`
-- 历史交付：V1 `0a24bb4`、V1.1 `f742cd5`、V1.1.1 `63512c0`（均保留不覆盖）
+- 版本：**V1.1.3（Task 与 RequestAttempt 最终数据关系修订，DESIGN ONLY）** — 修订见 `JY-OS-Architecture-Design-V1.1.3-Review-Changes.md`
+- 历史交付：V1 `0a24bb4`、V1.1 `f742cd5`、V1.1.1 `63512c0`、V1.1.2 `b3a5d42`（均保留不覆盖）
 - 基线：`feat/ui-04-desktop-experience-01` @ `1345d0045896fd8ae5fff76d5da57e2a25aa2f3f`
 - 证据标记：[负责人决策] / [原型] / [建议] / [待核实]
 - 关联：Canvas / Model-Channel / Data-Task / Product 文档

@@ -1,7 +1,7 @@
 # JY-OS 架构决策记录 V1.1.2（ADR 集合，基于 V1.1.1 一致性修订）
 
-- 版本：**V1.1.2（最后两项数据关系一致性修订，DESIGN ONLY，决策记录为设计建议，待负责人裁决冻结）** — 修订见 `JY-OS-Architecture-Design-V1.1.2-Review-Changes.md`
-- 基线：feat `1345d00` / main `44127a3`；历史交付 V1 `0a24bb4`、V1.1 `f742cd5`、V1.1.1 `63512c0`（均保留不覆盖）
+- 版本：**V1.1.3（Task 与 RequestAttempt 最终数据关系修订，DESIGN ONLY）** — 修订见 `JY-OS-Architecture-Design-V1.1.3-Review-Changes.md`
+- 基线：feat `1345d00` / main `44127a3`；历史交付 V1 `0a24bb4`、V1.1 `f742cd5`、V1.1.1 `63512c0`、V1.1.2 `b3a5d42`（均保留不覆盖）
 - 说明：本文件记录 V1 整体架构设计中的关键决策。所有决策**尚未冻结**，最终由 ChatGPT 负责人裁决。文中"决定"均指本设计的建议立场。
 - 证据标记：[已实现] / [原型] / [负责人决策] / [待核实]
 
@@ -206,6 +206,24 @@
 - **背景**：V1.1.1 "新 ResultAsset 或更新状态"表述含糊，重试结果身份不明确。
 - **决定**：每次实际请求建独立 RequestAttempt；已成功 ResultAsset 不重新生成；失败历史 ResultAsset 保留不覆盖；重试成功使用**新 ResultAsset ID**，仍归属原 Task + 原 ChainNode；Attempt 以 `retryOf`（原失败 resultId）+ `newResultId`（新成功 ID）串联；ChainNode 1—N ResultAsset 与 Task 1—1 ChainNode 不变。
 - **代价**：失败与成功结果并存于 ChainNode，UI 需区分状态。
+- **回退**：无（一致性修正）。
+
+## V1.1.3 新增决策记录（Task 与 RequestAttempt 最终关系）
+
+### ADR-V1.1.3-001：Task 无单数字段，ChannelSelection 历史为唯一来源（P0-1）
+
+- **状态**：建议（待负责人裁决）
+- **背景**：V1.1.2 数据关系为 Task 1—N ChannelSelection，但 §6A 的 Task 结构示例仍保留单数 `channelSelection(锁定)` 字段。
+- **决定**：Task 通过 taskId 关联 1—N 条 ChannelSelection；删除/废弃 Task 上的单数 channelSelection 字段；每条 ChannelSelection 保留独立 selectionId；每个 RequestAttempt 通过 selectionId 关联实际使用的选择；初始与后续授权选择均保留不覆盖。若保留当前选择快照，仅作展示、非历史关系唯一来源。
+- **代价**：展示快照需明确标注，避免误用。
+- **回退**：无（一致性修正）。
+
+### ADR-V1.1.3-002：RequestAttempt 0—N ResultAsset，经关联实体表达（P0-2）
+
+- **状态**：建议
+- **背景**：一个 Task 产生 N 个 ResultAsset，但一次 RequestAttempt 可能返回多个结果，V1.1.2 数据结构未完整表达。
+- **决定**：引入 `RequestAttemptResult` 关联实体（attemptId FK、resultId FK、relation=generated/retry_target/retry_result、createdAt；主键 attemptId+resultId+relation 或加 lineNo）；基数 `RequestAttempt 0—N ResultAsset`、`ResultAsset 1—N RequestAttempt`。初始批量、部分成功、失败重试均以此表达；重试成功用新 ResultAsset ID，归属原 Task + 原 ChainNode；已成功结果不重生成；每次 Attempt 保留费用/渠道/状态/审计。Task 1—1 ChainNode、ChainNode 1—N ResultAsset 不变。
+- **代价**：多一张关联表；UI 需区分 generated/retry_result 状态。
 - **回退**：无（一致性修正）。
 
 ## 附录 A：负责人已确认产品决策（不可修改，16 条）

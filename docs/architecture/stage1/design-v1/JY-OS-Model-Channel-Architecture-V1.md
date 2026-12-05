@@ -1,8 +1,8 @@
 # JY-OS 模型与渠道架构 V1.1（核心商业架构，基于 V1 定向修订）
 
-- 版本：**V1.1.2（最后两项数据关系一致性修订，DESIGN ONLY）** — 修订见 `JY-OS-Architecture-Design-V1.1.2-Review-Changes.md`
+- 版本：**V1.1.3（Task 与 RequestAttempt 最终数据关系修订，DESIGN ONLY）** — 修订见 `JY-OS-Architecture-Design-V1.1.3-Review-Changes.md`
 - 基线：`feat/ui-04-desktop-experience-01` @ `1345d0045896fd8ae5fff76d5da57e2a25aa2f3f`
-- 历史交付：V1 `0a24bb4`、V1.1 `f742cd5`、V1.1.1 `63512c0`（均保留不覆盖）
+- 历史交付：V1 `0a24bb4`、V1.1 `f742cd5`、V1.1.1 `63512c0`、V1.1.2 `b3a5d42`（均保留不覆盖）
 - 证据标记：**[负责人决策]** / **[已知事实]** / **[待核实]** / **[建议]** / **[现有文档]**
 - 关联：Product/Canvas/Creative-Continuity/Data-Task/Security-Cost/Technology-Selection/ADR/Open-Issues
 
@@ -49,7 +49,7 @@
 
 **全系统统一 `Model N—N Channel`**：Model 可支持多个 Channel，Channel 可服务多个 Model；支持关系由 `ModelChannelAvailability` 维护。V1.1 中"一个模型 N 个渠道"的表述扩展为 N—N（不冲突，但在此统一明确）。
 
-- **`Task 1—N ChannelSelection`（V1.1.2 修正）**：一个 Task 可保留多条 ChannelSelection——初始选择 + 用户授权后的后续选择，**全部保留不覆盖历史**；每次 RequestAttempt 明确关联其中一条（RequestAttempt 1—1 ChannelSelection）。V1.1.1 的"一个任务一条"表述已废弃。
+- **`Task 1—N ChannelSelection`（V1.1.3 最终）**：一个 Task 通过 `taskId` 关联多条 ChannelSelection——初始选择 + 用户授权后的后续选择，**全部保留不覆盖历史**；**历史关系的唯一来源是 ChannelSelection 表（按 taskId 查询），Task 上不放单数字段**；若需展示"当前选择"只能是展示快照（可由最新 ChannelSelection 重算），不是历史唯一来源。每次 RequestAttempt 通过 `selectionId` 明确关联本次使用的一条（RequestAttempt 1—1 ChannelSelection）。V1.1.1 的"一个任务一条"及 V1.1.2 的 Task 单数 `channelSelection` 示例均已废弃。
 - `ChannelPricing`（见 §2A）以 `(modelId, channelId)` 为**联合识别条件**——同一渠道服务不同模型、同一模型走不同渠道，价格各自独立记录。
 - 本口径与 `JY-OS-Data-Task-Architecture-V1.md` §5 完全一致。
 

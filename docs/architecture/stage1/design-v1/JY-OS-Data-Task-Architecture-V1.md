@@ -1,8 +1,8 @@
 # JY-OS 数据、存储、任务系统与模块边界 V1
 
-- 版本：**V1.1.2（最后两项数据关系一致性修订，DESIGN ONLY）** — 修订见 `JY-OS-Architecture-Design-V1.1.2-Review-Changes.md`
+- 版本：**V1.1.3（Task 与 RequestAttempt 最终数据关系修订，DESIGN ONLY）** — 修订见 `JY-OS-Architecture-Design-V1.1.3-Review-Changes.md`
 - 基线：`feat/ui-04-desktop-experience-01` @ `1345d0045896fd8ae5fff76d5da57e2a25aa2f3f`
-- 历史交付：V1 `0a24bb4`、V1.1 `f742cd5`、V1.1.1 `63512c0`（均保留不覆盖）
+- 历史交付：V1 `0a24bb4`、V1.1 `f742cd5`、V1.1.1 `63512c0`、V1.1.2 `b3a5d42`（均保留不覆盖）
 - 证据标记：[负责人决策] / [已实现] / [原型] / [现有文档] / [建议] / [待核实]
 - 关联：Product / Canvas / Model-Channel / Creative-Continuity / Agent-Skill-MCP / Security-Cost 文档
 
@@ -85,9 +85,16 @@ Task 1—1 ChainNode ; ChainNode 1—1 Task                          [P0-1 统�
 Task 1—N ChannelSelection（初始选择 + 授权后的后续选择，均保留不覆盖）[V1.1.2 P0-1]
 Task 1—N TaskEvent ; Task 1—N RequestAttempt                      [P0-4]
 RequestAttempt 1—1 ChannelSelection（每次请求明确关联本次使用的选择）[V1.1.2 P0-1]
+RequestAttempt 0—N ResultAsset（一次请求可返回 0..N 个结果；经 RequestAttemptResult 关联）[V1.1.3 P0-2]
+ResultAsset 1—N RequestAttempt（经 RequestAttemptResult 追溯产生它的请求）[V1.1.3 P0-2]
 Task 1—N ResultAsset ; ChainNode 1—N ResultAsset                  [P0-1 统一]
 ResultAsset 1—1 Asset（assetId，每个结果对应一个 Asset）           [P0-3]
-ResultAsset 1—N RequestAttempt（重试可追溯；失败历史结果保留，成功用新 ID）[V1.1.2 P0-2]
+
+RequestAttemptResult（关联实体，V1.1.3）
+  attemptId (FK→RequestAttempt), resultId (FK→ResultAsset),
+  relation: generated|retry_target|retry_result,
+  createdAt
+  // 主外键：attemptId + resultId 联合；基数：Attempt 0—N Result，Result 1—N Attempt
 CanvasNode 0—1 ResultAsset ID（生成结果可额外保留，用于追溯任务来源/状态）[P0-3]
 Model N—N Channel（经 ModelChannelAvailability 维护支持关系）      [P0-2]
 ChannelPricing 以 (modelId, channelId) 为联合识别条件             [P0-2]
@@ -129,7 +136,10 @@ running → retry_wait → queued（同渠道，指数退避，有上限）
 
 ```
 Task {
-  taskId, type, requestSnapshot, channelSelection(锁定),
+  taskId, type, requestSnapshot,
+  // V1.1.3：不再有单数 channelSelection 字段。
+  // Task 通过 taskId 关联 1—N 条 ChannelSelection（历史关系的唯一来源）。
+  currentSelectionSnapshot?,   // 仅"当前展示快照"，非历史关系来源；可随时重算自最新的 ChannelSelection
   status,            // 整体状态：见下
   progress, resultCount, expectedCount,
   retryCount, costEstimate, actualCost, timestamps
@@ -138,6 +148,7 @@ Task {
 ResultAsset {
   resultId, taskId, assetId,      // 每个结果独立 Asset ID；ResultAsset 1—1 Asset
   chainNodeId,                    // 所属创作步骤的 ChainNode（与 Task 1:1 的那个）
+  // V1.1.3：经 RequestAttemptResult 追溯产生它的 RequestAttempt（不在此放单数 attemptId）
   status: pending|succeeded|failed|cancelled,
   errorCode?, costInfo?,
   previewRef, createdAt
@@ -153,7 +164,49 @@ ResultAsset {
 - **整体任务状态与结果状态关系**：整体 `succeeded` = 全部结果成功；`partial_succeeded` = 有成功有失败；`failed` = 全部失败；`cancelled` = 用户取消；`running/queued/unknown/reconcile_required` 为进行中/未知状态。**Task 取消时，已成功产生的 ResultAsset 必须保留，不得因 Task 取消丢失**（P0-4 第 8 条）。
 - **CanvasNode 关系（P0-3）**：CanvasNode 以 Asset ID 引用素材；对生成结果**可额外保留 resultAssetId** 用于追溯任务来源/状态/生成信息；不直接绑定 Task。
 
-**数据关系一致性（V1.1.1 统一口径，与 §5 一致）**：`Task 1—1 ChainNode`；`Task 1—N ResultAsset`；`ChainNode 1—N ResultAsset`；`ResultAsset 1—1 Asset`；`CanvasNode 0—1 resultAssetId`（额外追溯字段）。删除规则见 §5A 引用计数。
+**数据关系一致性（V1.1.3 统一口径，与 §5 一致）**：`Task 1—1 ChainNode`；`Task 1—N ResultAsset`；`ChainNode 1—N ResultAsset`；`ResultAsset 1—1 Asset`；`CanvasNode 0—1 resultAssetId`（额外追溯字段）。删除规则见 §5A 引用计数。
+
+### 6A-1. Task 与 ChannelSelection 关系（V1.1.3 新增，P0-1）
+
+- **Task 通过 `taskId` 关联 1—N 条 ChannelSelection**，历史关系的唯一来源是 ChannelSelection 表（按 taskId 查询），**不是 Task 上的任何单数字段**。
+- V1.1.2 中 `Task { ..., channelSelection(锁定) }` 单数示例**已废弃**——容易被理解为 Task 只持一条选择，与"Task 1—N ChannelSelection"矛盾。
+- 若 UI 需要展示"当前选择"，可保留 `currentSelectionSnapshot?`，但**明确标注它只是展示快照**（可由最新 ChannelSelection 重算），**不是历史关系的唯一来源**；不得用它做调用决策或审计依据。
+- 每条 ChannelSelection 保留独立 `selectionId`；初始选择（`isInitial=true`）与后续用户授权选择均保留，不覆盖历史。
+- 每个 RequestAttempt 通过 `selectionId` 关联本次实际使用的那条 ChannelSelection。
+
+### 6A-2. RequestAttempt 与多结果关系（V1.1.3 新增，P0-2）
+
+**核心：一个 RequestAttempt 可以产生 0 到 N 个 ResultAsset；通过关联实体 `RequestAttemptResult` 表达双向关系（主外键与基数明确）。**
+
+```
+RequestAttemptResult {
+  attemptId (FK → RequestAttempt.attemptId),
+  resultId  (FK → ResultAsset.resultId),
+  relation: generated | retry_target | retry_result,
+  createdAt
+  // 主键：(attemptId, resultId, relation) 或加 lineNo 区分同类多条
+  // 基数：RequestAttempt 0—N ResultAsset；ResultAsset 1—N RequestAttempt
+}
+```
+
+| 场景 | Attempt ↔ Result 关联方式 |
+|---|---|
+| 初始批量请求返回 N 个结果 | 1 个 Attempt A1 → N 条 `relation=generated`（R1..RN）；每个 Result 记录可经 RequestAttemptResult 反查 A1 |
+| 部分成功（R1/R3 成功、R2 失败） | A1 → R1/R3 `generated`（成功）；A1 → R2 `generated`（失败记录，status=failed）。成功/失败结果都关联原 Attempt，区分在 ResultAsset.status |
+| 失败重试（R2 失败后重试） | 新 Attempt A2 → R2 `retry_target`（追溯原失败）；A2 → R4 `retry_result`（新成功 ID）。R4 归属原 Task + 原 ChainNode |
+| 部分成功重试（0 结果，如仅查询状态） | Attempt A3 可以 0 条 ResultAsset（如 status_query 未产生新结果），仍保留费用/渠道/状态审计 |
+
+**规则（P0-2 全 10 条落实）：**
+1. 每次实际请求建独立 RequestAttempt，不覆盖历史。
+2. 已成功 ResultAsset（R1/R3）绝不重新生成。
+3. 失败历史 ResultAsset（R2）保留不覆盖。
+4. 重试成功用新 ResultAsset ID（R4），不复用失败 ID。
+5. R4 仍归属原 Task + 原 ChainNode。
+6. 三者关联：Attempt A2 以 `retry_target→R2` + `retry_result→R4` 串联失败记录与新成功结果；R4 反向经 RequestAttemptResult 追溯 A2。
+7. 关系基数不变：`Task 1—1 ChainNode`、`ChainNode 1—N ResultAsset`。
+8. 每次 Attempt 保留费用（costStatus/actualCost）、渠道（selectionId→ChannelSelection）、状态（requestStage）与审计记录。
+9. RequestAttemptResult 为主外键明确的关联实体（上示），替代原"ResultAsset 上单数字段"的含糊表达。
+10. 不假定任何外部接口能力；真实服务商行为 [待核实]。
 
 ### 6B. 请求阶段、重试与费用安全（V1.1 新增，P0-4）
 
@@ -181,9 +234,8 @@ submitted(提交前) → submitting(提交中) → accepted(服务商已接收) 
 RequestAttempt {
   attemptId, taskId,
   selectionId,         // V1.1.2：明确关联本次使用的 ChannelSelection（1—1）
-  resultId,            // 适用时：本次请求针对的结果（多结果任务中）
-  retryOf?,            // V1.1.2：若为重试，指向被重试的原失败 resultId
-  newResultId?,        // V1.1.2：重试成功产生的新 ResultAsset ID
+  // V1.1.3：不再放单数 resultId / retryOf / newResultId。
+  // 与 ResultAsset 的多结果关系统一经 RequestAttemptResult 关联实体表达（见 §6A-2）。
   modelId, channelId,  // 本次请求实际使用的模型/渠道（来自 selectionId 指向的 ChannelSelection）
   requestStage,        // submitted|submitting|accepted|result_returned|timeout|status_query
   idempotencyKey?,     // 服务商支持时（[待核实] 是否支持）
@@ -195,11 +247,11 @@ RequestAttempt {
 }
 ```
 
-**关系（P0-4，V1.1.2 修订）：** `Task 1—N RequestAttempt`；`ResultAsset 1—N RequestAttempt`（重试可追溯）；`RequestAttempt 1—1 ChannelSelection`（每次请求明确关联本次使用的选择）；**每次重试创建新 Attempt，不覆盖原 Attempt**。
+**关系（V1.1.3 最终）：** `Task 1—N RequestAttempt`；`RequestAttempt 1—1 ChannelSelection`；`RequestAttempt 0—N ResultAsset` 与 `ResultAsset 1—N RequestAttempt`（**均经 RequestAttemptResult 关联实体表达，见 §6A-2**）；**每次重试创建新 Attempt，不覆盖原 Attempt**。
 
-**V1.1.2 关联规则（P0-1/P0-2 强制）：**
-1. **ChannelSelection 多条保留**：Task 可有多条 ChannelSelection（初始 + 用户授权后的后续选择），全部保留不覆盖；同渠道重试沿用原选择，跨渠道重试用新选择（需用户授权 + 授权信息记录）；每个 RequestAttempt 的 `selectionId` 明确指向本次使用的一条。
-2. **ResultAsset 重试身份**：每次实际请求建独立 Attempt；已成功 ResultAsset 不重新生成；失败历史 ResultAsset 保留不覆盖；重试成功用**新 ResultAsset ID**，新结果仍归属原 Task + 原 ChainNode；Attempt 以 `retryOf`（原失败 resultId）+ `newResultId`（新成功 ID）串联三者。
+**V1.1.3 关联规则（P0-1/P0-2 强制）：**
+1. **ChannelSelection 多条保留**：Task 通过 taskId 关联多条 ChannelSelection（初始 + 用户授权后的后续选择），全部保留不覆盖；同渠道重试沿用原选择，跨渠道重试用新选择（需用户授权 + 授权信息记录）；每个 RequestAttempt 的 `selectionId` 明确指向本次使用的一条；Task 上若有当前选择仅作展示快照，非历史唯一来源。
+2. **RequestAttempt ↔ ResultAsset 多结果关联**：每次实际请求建独立 Attempt；一个 Attempt 可产生 0—N 个结果；已成功 ResultAsset 不重新生成；失败历史 ResultAsset 保留不覆盖；重试成功用**新 ResultAsset ID**，新结果仍归属原 Task + 原 ChainNode；三者经 RequestAttemptResult（relation=generated/retry_target/retry_result）串联，详见 §6A-2。
 3. **关系不变**：Task 1—1 ChainNode、ChainNode 1—N ResultAsset 保持不变；新增结果只是 ChainNode 关联的又一条 ResultAsset。
 
 **部分成功任务重试的决策（P0-4 第 7 条，明确立场 [建议]）：**
