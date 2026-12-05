@@ -1,0 +1,12 @@
+# PHASE-0 isolated test artifacts — generated at runtime, never committed.
+node_modules/
+data-node/
+data-electron/
+.vite/
+out-ui01/
+forge-copy/
+electron-gate-result.json
+logs-*.txt
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal

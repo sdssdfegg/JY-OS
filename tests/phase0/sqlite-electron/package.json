@@ -1,0 +1,14 @@
+{
+  "name": "jyos-phase0-sqlite-electron-test",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PHASE-0 isolated SQLite + Electron compatibility gate. NOT product code. NOT shipped.",
+  "type": "module",
+  "scripts": {
+    "test:node": "node scripts/test-sqlite-node.mjs",
+    "test:electron": "electron scripts/test-sqlite-electron.cjs"
+  },
+  "dependencies": {
+    "better-sqlite3": "13.2.0"
+  }
+}
