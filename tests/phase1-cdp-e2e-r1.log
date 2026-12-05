@@ -1,0 +1,18 @@
+=== PHASE-1 Windows E2E via CDP ===
+[PASS] official launcher started with CDP endpoint
+[PASS] renderer page CDP target found
+[PASS] window.jyosDesktop.dbHealth exposed in real renderer
+[PASS] dbHealth OK via real IPC (schema v2)
+[PASS] createTask via real IPC + worker
+[PASS] getTask readback via real IPC
+[PASS] non-whitelisted SQL method rejected via real IPC
+[PASS] R1-1 getTask numeric id rejected via real IPC
+[PASS] R1-1 createTask missing required field rejected
+[PASS] R1-1 illegal Task status rejected
+[PASS] R1-1 illegal relation rejected
+[PASS] R1-4 backup returns name only via real IPC
+[PASS] R1-4 restore OK + schema v2 via real IPC
+[PASS] R1-4 data intact after IPC restore
+[PASS] R1-4 path traversal backup name rejected via real IPC
+[PASS] DB still healthy after writes
+=== RESULT: 16 PASS / 0 FAIL ===

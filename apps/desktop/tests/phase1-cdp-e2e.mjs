@@ -92,7 +92,7 @@ async function main() {
 
   // DB health
   const health = await evaluate(ws, 'window.jyosDesktop.dbHealth()');
-  ok(health && health.ok === true && health.schemaVersion === 1, 'dbHealth OK via real IPC (schema v1)');
+  ok(health && health.ok === true && health.schemaVersion === 2, 'dbHealth OK via real IPC (schema v2)');
 
   // Create task through IPC
   const created = await evaluate(ws, `window.jyosDesktop.repoCall({method:'createTask',args:[{type:'cdp.e2e',requestSnapshot:{via:'cdp'},expectedCount:1}]})`);
@@ -107,9 +107,25 @@ async function main() {
   const bad = await evaluate(ws, `window.jyosDesktop.repoCall({method:'executeSql',args:['DROP TABLE tasks']})`);
   ok(bad && bad.ok === false, 'non-whitelisted SQL method rejected via real IPC');
 
-  // Invalid Zod args rejected
-  const badArgs = await evaluate(ws, `window.jyosDesktop.repoCall({method:'getTask',args:[12345],extra:true})`);
-  ok(badArgs && badArgs.ok === false, 'invalid Zod args rejected via real IPC');
+  // R1-1: exact per-method arg validation at real IPC boundary
+  const numId = await evaluate(ws, `window.jyosDesktop.repoCall({method:'getTask',args:[12345]})`);
+  ok(numId && numId.ok === false, 'R1-1 getTask numeric id rejected via real IPC');
+  const missingField = await evaluate(ws, `window.jyosDesktop.repoCall({method:'createTask',args:[{requestSnapshot:{}}]})`);
+  ok(missingField && missingField.ok === false, 'R1-1 createTask missing required field rejected');
+  const badStatus = await evaluate(ws, `window.jyosDesktop.repoCall({method:'updateTaskStatus',args:['${taskId}','bogus_status']})`);
+  ok(badStatus && badStatus.ok === false, 'R1-1 illegal Task status rejected');
+  const badRel = await evaluate(ws, `window.jyosDesktop.repoCall({method:'linkAttemptResult',args:[{attemptId:'attempt_00000000',resultId:'result_00000000',relation:'bogus'}]})`);
+  ok(badRel && badRel.ok === false, 'R1-1 illegal relation rejected');
+
+  // R1-4: worker-internal backup/restore via real IPC (no paths in/out)
+  const bk = await evaluate(ws, `window.jyosDesktop.backup({label:'cdp_r1'})`);
+  ok(bk && bk.ok === true && typeof bk.backupName === 'string' && !bk.backupName.includes('/'), 'R1-4 backup returns name only via real IPC');
+  const restored = await evaluate(ws, `window.jyosDesktop.restore({backupName:'${bk.backupName}'})`);
+  ok(restored && restored.ok === true && restored.restored === true && restored.version === 2, 'R1-4 restore OK + schema v2 via real IPC');
+  const afterRestore = await evaluate(ws, `window.jyosDesktop.repoCall({method:'listTasks',args:[]})`);
+  ok(afterRestore && afterRestore.ok === true && afterRestore.result.some(t => t.taskId === taskId), 'R1-4 data intact after IPC restore');
+  const traversal = await evaluate(ws, `window.jyosDesktop.restore({backupName:'../jyos.sqlite'})`);
+  ok(traversal && traversal.ok === false, 'R1-4 path traversal backup name rejected via real IPC');
 
   // Persistence across app restart is covered by phase1-electron-main test; here verify file exists.
   const fsCheck = await evaluate(ws, `window.jyosDesktop.dbHealth()`);

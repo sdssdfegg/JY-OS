@@ -1,0 +1,57 @@
+=== PHASE-1-R1 targeted tests @ C:\Users\Windows\AppData\Local\Temp\jyos-r1-BBLYct ===
+  [PASS] schema v2 (R1 association triggers + orphan_files)
+
+--- R1-1 IPC args validation ---
+  [PASS] every whitelisted method has an exact args schema
+  [PASS] no business method accepts arbitrary unknown-shaped args
+  [PASS] getTask valid string id
+  [PASS] getTask numeric id REJECTED
+  [PASS] getTask malformed id REJECTED
+  [PASS] getTask extra arg REJECTED
+  [PASS] createTask minimal valid
+  [PASS] createTask missing type REJECTED
+  [PASS] createTask empty type REJECTED
+  [PASS] createTask bad snapshot REJECTED
+  [PASS] updateTaskStatus valid status
+  [PASS] illegal Task status REJECTED
+  [PASS] updateTaskStatus missing arg REJECTED
+  [PASS] illegal relation REJECTED
+  [PASS] legal relation accepted
+  [PASS] illegal asset ref/kind REJECTED
+  [PASS] listTasks requires zero args
+
+--- fixtures ---
+  [PASS] fixtures created
+
+--- R1-3 association consistency (DB triggers) ---
+  [PASS] cross-Task ResultAsset(chainNode from other Task) REJECTED by DB trigger
+  [PASS] same-Task ResultAsset accepted
+  [PASS] RequestAttempt model mismatch with ChannelSelection REJECTED by DB trigger
+  [PASS] RequestAttempt channel mismatch with ChannelSelection REJECTED by DB trigger
+  [PASS] matching RequestAttempt accepted
+  [PASS] cross-Task Attempt/Result link REJECTED by DB trigger
+  [PASS] illegal relation REJECTED by DB trigger
+  [PASS] legal generated link accepted
+
+--- R1-2 asset delete closed loop ---
+  [PASS] real file written to disk
+  [PASS] referenced asset delete REJECTED (worker-queried count)
+  [PASS] referenced asset file still on disk
+  [PASS] unreferenced asset deleted
+  [PASS] asset DB record removed
+  [PASS] asset disk file removed
+  [PASS] asset referenced by ResultAsset cannot be deleted
+  [PASS] orphan_files table clean on normal path
+  [PASS] tracked orphan recovered (file already absent)
+
+--- R1-4 worker backup/restore closed loop ---
+  [PASS] backup returns NAME only (no path)
+  [PASS] restore with traversal name REJECTED
+  [PASS] restore of missing backup REJECTED
+  [PASS] restore OK: integrity + schema version 2
+  [PASS] data still present after restore
+  [PASS] integrity_check ok after restore
+  [PASS] restore of corrupt backup FAILED (not silent)
+  [PASS] valid live DB intact after failed restore (rollback)
+
+=== R1 RESULT: 44 PASS / 0 FAIL ===

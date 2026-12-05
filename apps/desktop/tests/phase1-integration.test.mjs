@@ -25,13 +25,13 @@ function ok(cond, name) {
 console.log('=== PHASE-1 integration tests @ ' + tmp + ' ===');
 const svc = new DatabaseService(tmp);
 svc.open();
-ok(svc.getVersion() === 1, 'DB schema version = 1');
+ok(svc.getVersion() === 2, 'DB schema version = 2');
 ok(svc.integrityCheck(), 'integrity check ok after init');
 
 // Reopen (duplicate startup) — service opens once; simulate by close+open
 svc.close();
 svc.open();
-ok(svc.getVersion() === 1, 'reopen keeps schema version (no double migration)');
+ok(svc.getVersion() === 2, 'reopen keeps schema version v2 (no double migration)');
 
 const repos = new Repositories(svc);
 const assets = new AssetStore(svc);
@@ -127,9 +127,10 @@ ok(rolledBack && repos.listTasks().filter(t => t.type === 'tx-test').length === 
 
 // ---- Backup + restore (WAL-safe) ----
 const backup = await svc.backup('test');
-ok(fs.existsSync(backup), 'WAL-safe backup created');
+const backupPath = path.join(svc.getPaths().backupDir, backup.backupName);
+ok(fs.existsSync(backupPath), 'WAL-safe backup created (name-only API)');
 svc.close();
-await svc.restore(backup);
+await svc.restore(backup.backupName);
 ok(svc.integrityCheck(), 'integrity check ok after restore');
 ok(repos.listTasks().length === 1, 'data intact after restore');
 

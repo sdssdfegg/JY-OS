@@ -39,7 +39,30 @@ port?.on('message', async (event: unknown) => {
       case 'ping': send({ id: msg.id, ok: true, result: { pong: true } }); break;
       case 'open': { const r = ensure(); send({ id: msg.id, ok: true, result: { version: r.svc.getVersion(), paths: r.svc.getPaths() } }); break; }
       case 'integrity': send({ id: msg.id, ok: true, result: { ok: ensure().svc.integrityCheck() } }); break;
-      case 'backup': { const f = await ensure().svc.backup((msg.payload as { label?: string } | undefined)?.label); send({ id: msg.id, ok: true, result: { file: f } }); break; }
+      // R1-4: worker-internal backup; only the backup NAME crosses the boundary.
+      case 'backup': {
+        const r = await ensure().svc.backup((msg.payload as { label?: string } | undefined)?.label);
+        send({ id: msg.id, ok: true, result: r });
+        break;
+      }
+      // R1-4: worker-internal restore; renderer supplies only a validated backup name.
+      case 'restore': {
+        const p = msg.payload as { backupName: string };
+        const r = await ensure().svc.restore(p.backupName);
+        send({ id: msg.id, ok: true, result: r });
+        break;
+      }
+      // R1-2: worker queries the REAL ref count internally; no renderer count accepted.
+      case 'assetDelete': {
+        const a = ensure().assets;
+        const p = msg.payload as { assetId: string };
+        send({ id: msg.id, ok: true, result: a.deleteAsset(p.assetId) });
+        break;
+      }
+      case 'recoverOrphans': {
+        send({ id: msg.id, ok: true, result: ensure().assets.recoverOrphans() });
+        break;
+      }
       case 'repo': {
         const r = ensure().repos;
         const p = msg.payload as { method: string; args: unknown[] };

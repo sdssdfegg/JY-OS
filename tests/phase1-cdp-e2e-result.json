@@ -1,17 +1,24 @@
 {
   "result": "PASS",
-  "pass": 9,
+  "pass": 16,
   "fail": 0,
   "logs": [
     "PASS official launcher started with CDP endpoint",
     "PASS renderer page CDP target found",
     "PASS window.jyosDesktop.dbHealth exposed in real renderer",
-    "PASS dbHealth OK via real IPC (schema v1)",
+    "PASS dbHealth OK via real IPC (schema v2)",
     "PASS createTask via real IPC + worker",
     "PASS getTask readback via real IPC",
     "PASS non-whitelisted SQL method rejected via real IPC",
-    "PASS invalid Zod args rejected via real IPC",
+    "PASS R1-1 getTask numeric id rejected via real IPC",
+    "PASS R1-1 createTask missing required field rejected",
+    "PASS R1-1 illegal Task status rejected",
+    "PASS R1-1 illegal relation rejected",
+    "PASS R1-4 backup returns name only via real IPC",
+    "PASS R1-4 restore OK + schema v2 via real IPC",
+    "PASS R1-4 data intact after IPC restore",
+    "PASS R1-4 path traversal backup name rejected via real IPC",
     "PASS DB still healthy after writes"
   ],
-  "launchLog": "is `import.meta` will be replaced with an empty object (`{}`) automatically. If this is desired, you can suppress this warning by adding `transform.define: { 'import.meta': {} }`. If `import.meta` needs to be kept as-is, you need to set the output format to `esm`.\n \u001b[38;5;240m   │\u001b[0m \n \u001b[38;5;240m   │\u001b[0m \u001b[38;5;115mHelp\u001b[0m: If you want to polyfill `import.meta.url` like Rollup does, check out the Document: https://rolldown.rs/in-depth/non-esm-output-formats#well-known-import-meta-properties\n\u001b[38;5;246m────╯\u001b[0m\n\u001b[39m\n\u001b[32m✓ built in 510ms\u001b[39m\n[JY-OS Launcher] Canvas 技术体验产物已就绪。\n[JY-OS Launcher] 环境检查通过。交由 Electron Forge 管理 Main、Preload、Vite Renderer 与 Electron 的启动/退出生命周期。\n[JY-OS Launcher] 正在启动 JY-OS 开发工作台…\n> Checking your system\r\n> Checking package manager version\r\n√ Found pnpm@12.23.0\r\n√ Checking your system\r\nYou have set packagerConfig.ignore, the Electron Forge Vite plugin normally sets this automatically.\n\nYour packaged app may be larger than expected if you dont ignore everything other than the '.vite' folder\n18:18:50 [@electron-forge/plugin-vite] target built src/main/main.ts\n18:18:50 [@electron-forge/plugin-vite] target built src/main/worker/db-worker.ts\n18:18:50 [@electron-forge/plugin-vite] target built src/preload/preload.ts\n\r\n[APP00] {\"event\":\"CDP_DEV_ENABLED\",\"detail\":{\"port\":\"9344\"}}\n\r\nDevTools listening on ws://127.0.0.1:9344/devtools/browser/89520657-2b81-4c72-a1a9-1be62d727f44\r\n[APP00] {\"event\":\"CSP_INSTALLED\",\"detail\":{\"mode\":\"dev\"}}\n(electron) 'console-message' arguments are deprecated and will be removed. Please use Event<WebContentsConsoleMessageEventParams> object instead.\n[APP00] {\"event\":\"DID_FINISH_LOAD\",\"detail\":{\"elapsed_ms\":1295}}\n[APP00] {\"event\":\"RENDERER\",\"detail\":\" RENDERER_MOUNTED\"}\n[APP00] {\"event\":\"RENDERER\",\"detail\":\" PING_RESULT {\\\"ok\\\":true,\\\"echo\\\":\\\"pong\\\",\\\"platform\\\":\\\"win32\\\"}\"}\n[APP00] {\"event\":\"IPC_INVALID_ARGS\",\"detail\":{\"channel\":\"jyos:db:repo\"}}\n[APP00] {\"event\":\"IPC_INVALID_ARGS\",\"detail\":{\"channel\":\"jyos:db:repo\"}}\n"
+  "launchLog": " Launcher] Canvas 技术体验产物已就绪。\n[JY-OS Launcher] 环境检查通过。交由 Electron Forge 管理 Main、Preload、Vite Renderer 与 Electron 的启动/退出生命周期。\n[JY-OS Launcher] 正在启动 JY-OS 开发工作台…\n> Checking your system\r\n> Checking package manager version\r\n√ Found pnpm@12.23.0\r\n√ Checking your system\r\nYou have set packagerConfig.ignore, the Electron Forge Vite plugin normally sets this automatically.\n\nYour packaged app may be larger than expected if you dont ignore everything other than the '.vite' folder\n22:41:59 [@electron-forge/plugin-vite] target built src/main/main.ts\n22:41:59 [@electron-forge/plugin-vite] target built src/main/worker/db-worker.ts\n22:41:59 [@electron-forge/plugin-vite] target built src/preload/preload.ts\n\r\n[APP00] {\"event\":\"CDP_DEV_ENABLED\",\"detail\":{\"port\":\"9344\"}}\n\r\nDevTools listening on ws://127.0.0.1:9344/devtools/browser/5e1c11e4-d872-45fb-b460-a96ee6c6b800\r\n[APP00] {\"event\":\"CSP_INSTALLED\",\"detail\":{\"mode\":\"dev\"}}\n(electron) 'console-message' arguments are deprecated and will be removed. Please use Event<WebContentsConsoleMessageEventParams> object instead.\n[APP00] {\"event\":\"RENDERER\",\"detail\":\" RENDERER_MOUNTED\"}\n[APP00] {\"event\":\"DID_FINISH_LOAD\",\"detail\":{\"elapsed_ms\":1333}}\n[APP00] {\"event\":\"RENDERER\",\"detail\":\" PING_RESULT {\\\"ok\\\":true,\\\"echo\\\":\\\"pong\\\",\\\"platform\\\":\\\"win32\\\"}\"}\n[APP00] {\"event\":\"RENDERER\",\"detail\":\" RENDERER_MOUNTED\"}\n[APP00] {\"event\":\"RENDERER\",\"detail\":\" PING_RESULT {\\\"ok\\\":true,\\\"echo\\\":\\\"pong\\\",\\\"platform\\\":\\\"win32\\\"}\"}\n[APP00] {\"event\":\"IPC_INVALID_ARGS\",\"detail\":{\"channel\":\"jyos:db:repo\"}}\n[APP00] {\"event\":\"IPC_INVALID_ARGS\",\"detail\":{\"channel\":\"jyos:db:repo\",\"method\":\"getTask\"}}\n[APP00] {\"event\":\"IPC_INVALID_ARGS\",\"detail\":{\"channel\":\"jyos:db:repo\",\"method\":\"createTask\"}}\n[APP00] {\"event\":\"IPC_INVALID_ARGS\",\"detail\":{\"channel\":\"jyos:db:repo\",\"method\":\"updateTaskStatus\"}}\n[APP00] {\"event\":\"IPC_INVALID_ARGS\",\"detail\":{\"channel\":\"jyos:db:repo\",\"method\":\"linkAttemptResult\"}}\n[APP00] {\"event\":\"IPC_INVALID_ARGS\",\"detail\":{\"channel\":\"jyos:db:restore\"}}\n"
 }

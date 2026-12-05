@@ -77,35 +77,82 @@ export class DatabaseService {
   }
 
   /** Safe online backup using better-sqlite3 v13 async backup API (handles WAL). */
-  async backup(label = 'manual'): Promise<string> {
+  /** R1-4: backup returns only a backup NAME; renderer never sees a file path. */
+  async backup(label = 'manual'): Promise<{ backupName: string }> {
     if (!this.db) throw new Error('DB not open');
-    // Checkpoint WAL first so the main file is consistent, then use online backup.
-    this.db.pragma('wal_checkpoint(TRUNCATE)');
+    if (!/^[a-zA-Z0-9_-]{1,32}$/.test(label)) throw new Error('Invalid backup label');
+    this.db.pragma('wal_checkpoint(TRUNCATE)'); // WAL-safe
     const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-    const file = path.join(this.paths.backupDir, `jyos-${label}-${stamp}.sqlite`);
-    await this.db.backup(file);
-    return file;
+    const backupName = `jyos-${label}-${stamp}.sqlite`;
+    await this.db.backup(path.join(this.paths.backupDir, backupName));
+    return { backupName };
   }
 
-  /** Restore: verify backup integrity before replacing, then reopen. */
-  async restore(backupPath: string): Promise<void> {
-    if (!path.resolve(backupPath).startsWith(path.resolve(this.paths.backupDir) + path.sep)) {
-      throw new Error('Restore source outside backup directory');
+  /** R1-4: resolve a backup NAME strictly inside backupDir (no path input). */
+  private resolveBackup(backupName: string): string {
+    if (!/^[a-zA-Z0-9_.-]{1,128}$/.test(backupName) || backupName.includes('..')) {
+      throw new Error('Invalid backup name');
     }
-    if (!fs.existsSync(backupPath)) throw new Error('Backup not found');
-    const probe = new Database(backupPath, { readonly: true });
-    const ok = (probe.pragma('integrity_check') as Array<{ integrity_check: string }>)[0].integrity_check === 'ok';
-    probe.close();
+    const full = path.resolve(this.paths.backupDir, backupName);
+    if (!full.startsWith(path.resolve(this.paths.backupDir) + path.sep)) {
+      throw new Error('Backup path outside backup directory');
+    }
+    if (!fs.existsSync(full)) throw new Error('Backup not found');
+    return full;
+  }
+
+  /**
+   * R1-4: restore with pre-checks and rollback. A failed restore NEVER silently
+   * overwrites a valid database: the original is staged aside and restored on failure.
+   */
+  async restore(backupName: string): Promise<{ restored: boolean; version: number; integrity: boolean }> {
+    const source = this.resolveBackup(backupName);
+    // Pre-check backup integrity + schema version before touching the live DB.
+    const probe = new Database(source, { readonly: true });
+    let ok = false;
+    let version = 0;
+    try {
+      ok = (probe.pragma('integrity_check') as Array<{ integrity_check: string }>)[0].integrity_check === 'ok';
+      version = (probe.prepare('SELECT MAX(version) AS v FROM schema_version').get() as { v: number }).v;
+    } finally { probe.close(); }
     if (!ok) throw new Error('Backup integrity check failed; restore aborted');
-    // Close current DB including -wal/-shm, then replace main file.
-    this.close();
-    for (const suffix of ['', '-wal', '-shm']) {
-      const f = this.paths.dbPath + suffix;
-      if (fs.existsSync(f)) fs.unlinkSync(f);
+    if (version < 1) throw new Error('Backup schema version invalid; restore aborted');
+
+    const dbPath = this.paths.dbPath;
+    const staging = path.join(this.paths.backupDir, `.restore-staging-${Date.now()}.sqlite`);
+    // Stage current DB aside (if it exists) for rollback.
+    let hadOriginal = false;
+    if (fs.existsSync(dbPath)) {
+      fs.copyFileSync(dbPath, staging);
+      hadOriginal = true;
     }
-    fs.copyFileSync(backupPath, this.paths.dbPath);
-    this.open();
-    if (!this.integrityCheck()) throw new Error('Restored DB integrity check failed');
+    try {
+      this.close();
+      for (const suffix of ['', '-wal', '-shm']) {
+        const f = dbPath + suffix;
+        if (fs.existsSync(f)) fs.unlinkSync(f);
+      }
+      fs.copyFileSync(source, dbPath);
+      this.open();
+      const finalVersion = this.getVersion();
+      const integrity = this.integrityCheck();
+      if (!integrity || finalVersion !== version) throw new Error('Restored DB failed version/integrity check');
+      if (fs.existsSync(staging)) fs.unlinkSync(staging);
+      return { restored: true, version: finalVersion, integrity };
+    } catch (e) {
+      // Rollback: restore original DB from staging, reopen, then rethrow.
+      try {
+        this.close();
+        for (const suffix of ['', '-wal', '-shm']) {
+          const f = dbPath + suffix;
+          if (fs.existsSync(f)) fs.unlinkSync(f);
+        }
+        if (hadOriginal) fs.copyFileSync(staging, dbPath);
+        this.open();
+      } catch { /* best-effort rollback */ }
+      if (fs.existsSync(staging)) { try { fs.unlinkSync(staging); } catch { /* ignore */ } }
+      throw e;
+    }
   }
 
   close(): void {

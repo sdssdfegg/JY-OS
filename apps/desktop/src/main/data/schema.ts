@@ -4,7 +4,7 @@
  * Migration is append-only: schema_version table + versioned steps.
  */
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export const SCHEMA_V1 = `
 CREATE TABLE IF NOT EXISTS schema_version (
@@ -144,6 +144,58 @@ CREATE TABLE IF NOT EXISTS asset_refs (
 CREATE INDEX IF NOT EXISTS idx_refs_ref ON asset_refs(refType, refId);
 `;
 
+/**
+ * v2 (PHASE-1-R1): cross-table association invariants enforced in the database,
+ * not only by callers. Triggers only — no table rebuild, no new business states.
+ */
+export const SCHEMA_V2 = `
+-- R1-3.1: ResultAsset.taskId must equal its ChainNode.taskId (1—1 Task/ChainNode).
+CREATE TRIGGER IF NOT EXISTS trg_result_same_task_insert
+BEFORE INSERT ON result_assets FOR EACH ROW
+WHEN NOT EXISTS (SELECT 1 FROM chain_nodes n WHERE n.id = NEW.chainNodeId AND n.taskId = NEW.taskId)
+BEGIN
+  SELECT RAISE(ABORT, 'ResultAsset taskId must match ChainNode taskId');
+END;
+CREATE TRIGGER IF NOT EXISTS trg_result_same_task_update
+BEFORE UPDATE OF taskId, chainNodeId ON result_assets FOR EACH ROW
+WHEN NOT EXISTS (SELECT 1 FROM chain_nodes n WHERE n.id = NEW.chainNodeId AND n.taskId = NEW.taskId)
+BEGIN
+  SELECT RAISE(ABORT, 'ResultAsset taskId must match ChainNode taskId');
+END;
+-- R1-3.2: RequestAttempt.modelId/channelId must match its ChannelSelection snapshot.
+CREATE TRIGGER IF NOT EXISTS trg_attempt_selection_match_insert
+BEFORE INSERT ON request_attempts FOR EACH ROW
+WHEN NOT EXISTS (SELECT 1 FROM channel_selections s
+  WHERE s.selectionId = NEW.selectionId AND s.modelId = NEW.modelId AND s.channelId = NEW.channelId)
+BEGIN
+  SELECT RAISE(ABORT, 'RequestAttempt model/channel must match ChannelSelection');
+END;
+CREATE TRIGGER IF NOT EXISTS trg_attempt_selection_match_update
+BEFORE UPDATE OF selectionId, modelId, channelId ON request_attempts FOR EACH ROW
+WHEN NOT EXISTS (SELECT 1 FROM channel_selections s
+  WHERE s.selectionId = NEW.selectionId AND s.modelId = NEW.modelId AND s.channelId = NEW.channelId)
+BEGIN
+  SELECT RAISE(ABORT, 'RequestAttempt model/channel must match ChannelSelection');
+END;
+-- R1-3.3 & 3.4: RequestAttemptResult links same-task Attempt/Result; relation is from frozen enum.
+CREATE TRIGGER IF NOT EXISTS trg_rar_same_task_relation
+BEFORE INSERT ON request_attempt_results FOR EACH ROW
+WHEN NEW.relation NOT IN ('generated','retry_target','retry_result')
+  OR NOT EXISTS (SELECT 1 FROM request_attempts a, result_assets r
+    WHERE a.attemptId = NEW.attemptId AND r.resultId = NEW.resultId AND a.taskId = r.taskId)
+BEGIN
+  SELECT RAISE(ABORT, 'RequestAttemptResult: invalid relation or cross-task attempt/result');
+END;
+-- R1-2: track files whose DB record was removed but disk delete failed (no untraceable orphans).
+CREATE TABLE IF NOT EXISTS orphan_files (
+  fileRef TEXT PRIMARY KEY,
+  assetId TEXT,
+  reason TEXT NOT NULL,
+  createdAt TEXT NOT NULL
+);
+`;
+
 export const MIGRATIONS: Array<{ version: number; sql: string }> = [
-  { version: 1, sql: SCHEMA_V1 }
+  { version: 1, sql: SCHEMA_V1 },
+  { version: 2, sql: SCHEMA_V2 }
 ];
