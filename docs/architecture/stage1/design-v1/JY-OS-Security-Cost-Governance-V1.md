@@ -160,7 +160,7 @@
 - 请求阶段（提交前/提交中/服务商已接收/结果返回/超时未知）均记入请求日志，含幂等 key（如支持）、channelId、时间戳。
 - **收费状态未知时禁止盲目重新提交**（[负责人] P0-4 硬性要求）；先经 Provider `getTaskStatus` 对账，无查询能力则提示用户确认。
 - 同渠道安全重试仅在"明确未收费/未受理"时允许，**继续使用原 ChannelSelection**；跨渠道切换必须用户授权 + 在原 Task 下新增 ChannelSelection（带 authorizationId/authorizedBy/authorizedAt），新 RequestAttempt 关联该新选择。
-- **V1.1.3 重试身份安全（最终）**：失败历史 ResultAsset 保留不覆盖；重试成功使用新 ResultAsset ID（仍归属原 Task + 原 ChainNode）；**一次 RequestAttempt 可产生 0—N 个 ResultAsset，经 RequestAttemptResult 关联实体（generation/retry_target/retry_result）表达，每个结果可反查产生它的 Attempt**；已成功结果绝不重新生成，避免重复收费。每次 Attempt 保留费用（costStatus/actualCost）、渠道（selectionId）、状态（requestStage）与审计记录。
+- **V1.1.3 重试身份安全（最终）**：失败历史 ResultAsset 保留不覆盖；重试成功使用新 ResultAsset ID（仍归属原 Task + 原 ChainNode）；**一次 RequestAttempt 可产生 0—N 个 ResultAsset，经 RequestAttemptResult 关联实体（generated/retry_target/retry_result）表达，每个结果可反查产生它的 Attempt**；已成功结果绝不重新生成，避免重复收费。每次 Attempt 保留费用（costStatus/actualCost）、渠道（selectionId）、状态（requestStage）与审计记录。
 - 多结果任务部分成功后，仅重试失败/取消的 ResultAsset，且保留原失败记录供审计。
 - [待核实] 真实服务商的幂等支持与任务查询能力——不假定支持。
 

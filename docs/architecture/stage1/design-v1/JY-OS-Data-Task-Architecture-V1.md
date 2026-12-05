@@ -126,7 +126,7 @@ running → unknown → reconcile_required → succeeded/failed/queued
 running → retry_wait → queued（同渠道，指数退避，有上限）
 ```
 
-- 字段：taskId、type、status、inputSnapshot、outputAssetRef、progress、retryCount、costEstimate、actualCost、channelSelection、timestamps、errorCode。
+- 字段：taskId、type、status、inputSnapshot、outputAssetRef、progress、retryCount、costEstimate、actualCost、timestamps、errorCode；如需展示当前选择可加 `currentSelectionSnapshot?`（**仅供展示，不作为历史关系来源或调用决策依据**，可由最新 ChannelSelection 重算）。历史选择通过 Task 关联的 1—N ChannelSelection 查询。
 - **收费安全**（[现有文档] 总设计书 §7.4）：请求可能已到达供应商但无响应 → 标 `unknown/reconcile_required`，**先查任务状态，禁止盲目自动重发收费任务**。
 - 重试 scope：同渠道重试（默认）vs 跨渠道切换（用户明确授权，见 Model-Channel 文档）。
 
