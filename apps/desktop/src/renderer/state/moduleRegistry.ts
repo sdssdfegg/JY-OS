@@ -53,9 +53,8 @@ export const MODULE_DEFINITIONS = [
     label: 'AI 画布',
     icon: PenTool,
     description: '无限画布与节点式创作。',
-    pageKey: 'placeholder',
-    navigation: { kind: 'group', groupId: 'creation' },
-    status: 'planned'
+    pageKey: 'canvas',
+    navigation: { kind: 'group', groupId: 'creation' }
   },
   {
     id: 'canvas-experience',

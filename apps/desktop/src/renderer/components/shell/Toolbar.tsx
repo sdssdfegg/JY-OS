@@ -1,7 +1,11 @@
+import * as React from 'react';
 import { IconButton } from '../ui/primitives';
 import { Moon, Sun, PanelRightClose, PanelRightOpen } from 'lucide-react';
 import type { Theme } from '../../state/preferences';
 import { BREADCRUMB_ROOT } from '../../state/navigation';
+import { CanvasSelectionContext } from '../../canvas/selection-context';
+import { AgentPopover } from '../../canvas/AgentPopover';
+import { MockCommandExecutor } from '../../data/mock/executor';
 
 interface ToolbarProps {
   title: string;
@@ -13,6 +17,9 @@ interface ToolbarProps {
 }
 
 export function Toolbar({ title, groupLabel, theme, onToggleTheme, contextOpen, onToggleContext }: ToolbarProps) {
+  const { context } = React.useContext(CanvasSelectionContext);
+  const [agentOpen, setAgentOpen] = React.useState(false);
+  const agentExecutor = React.useMemo(() => new MockCommandExecutor(), []);
   return (
     <header data-testid="toolbar"
       className="flex h-14 shrink-0 items-center gap-3 border-b border-jy-border bg-jy-surface px-4">
@@ -26,6 +33,8 @@ export function Toolbar({ title, groupLabel, theme, onToggleTheme, contextOpen, 
       </div>
 
       <div className="flex shrink-0 items-center gap-1">
+        <AgentPopover open={agentOpen} onToggle={() => setAgentOpen(v => !v)}
+          onClose={() => setAgentOpen(false)} context={context} executor={agentExecutor} />
         <IconButton
           label={theme === 'light' ? '切换到深色主题' : '切换到浅色主题'}
           icon={theme === 'light' ? Moon : Sun}

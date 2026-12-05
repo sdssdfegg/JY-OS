@@ -1,0 +1,33 @@
+[PASS] official launcher started (real Electron window with CDP)
+[PASS] workbench shell mounted
+[PASS] sidebar AI canvas nav present
+[PASS] AI canvas page resolved (NOT placeholder)
+[PASS] no module fallback on canvas
+[PASS] example canvas nodes rendered (5)
+[PASS] mock banner visible (data explicitly marked)
+  screenshot: D:\源码开发\JY-OS\tests\phase1a-b0\b0-canvas-workbench.png
+[PASS] quick toolbar appears on node selection
+[PASS] quick toolbar has operable commands
+  screenshot: D:\源码开发\JY-OS\tests\phase1a-b0\b0-node-selected.png
+[PASS] quick command gives Mock feedback
+[PASS] top agent toggle present
+[PASS] agent panel opens
+[PASS] agent panel shows selected canvas context (mock)
+  screenshot: D:\源码开发\JY-OS\tests\phase1a-b0\b0-agent-panel.png
+[PASS] agent chat returns scripted mock reply
+[PASS] agent panel closes
+[PASS] creation panel visible
+[PASS] mock model options loaded
+[PASS] channel selection locks a mock snapshot
+[PASS] mock creation submission gives feedback
+  screenshot: D:\源码开发\JY-OS\tests\phase1a-b0\b0-creation-panel.png
+[PASS] tidy canvas actually rearranges example nodes (720px -> 400px)
+[PASS] minimap expands
+[PASS] minimap collapses
+[PASS] cost stats overlay opens
+[PASS] cost data explicitly marked as mock
+  screenshot: D:\源码开发\JY-OS\tests\phase1a-b0\b0-cost-overlay.png
+[PASS] right-click context menu opens
+[PASS] workbench page still works after canvas (regression)
+[PASS] canvas page re-entry works
+=== B0 RESULT: 27 PASS / 0 FAIL ===

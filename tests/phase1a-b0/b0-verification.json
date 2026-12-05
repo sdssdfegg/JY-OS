@@ -1,0 +1,42 @@
+{
+  "result": "PASS",
+  "pass": 27,
+  "fail": 0,
+  "logs": [
+    "PASS official launcher started (real Electron window with CDP)",
+    "PASS workbench shell mounted",
+    "PASS sidebar AI canvas nav present",
+    "PASS AI canvas page resolved (NOT placeholder)",
+    "PASS no module fallback on canvas",
+    "PASS example canvas nodes rendered (5)",
+    "PASS mock banner visible (data explicitly marked)",
+    "PASS quick toolbar appears on node selection",
+    "PASS quick toolbar has operable commands",
+    "PASS quick command gives Mock feedback",
+    "PASS top agent toggle present",
+    "PASS agent panel opens",
+    "PASS agent panel shows selected canvas context (mock)",
+    "PASS agent chat returns scripted mock reply",
+    "PASS agent panel closes",
+    "PASS creation panel visible",
+    "PASS mock model options loaded",
+    "PASS channel selection locks a mock snapshot",
+    "PASS mock creation submission gives feedback",
+    "PASS tidy canvas actually rearranges example nodes (720px -> 400px)",
+    "PASS minimap expands",
+    "PASS minimap collapses",
+    "PASS cost stats overlay opens",
+    "PASS cost data explicitly marked as mock",
+    "PASS right-click context menu opens",
+    "PASS workbench page still works after canvas (regression)",
+    "PASS canvas page re-entry works"
+  ],
+  "screenshots": [
+    "b0-agent-panel.png",
+    "b0-canvas-workbench.png",
+    "b0-cost-overlay.png",
+    "b0-creation-panel.png",
+    "b0-node-selected.png"
+  ],
+  "launchLog": "\u001b[39m\n\u001b[32m✓ built in 505ms\u001b[39m\n[JY-OS Launcher] Canvas 技术体验产物已就绪。\n[JY-OS Launcher] 环境检查通过。交由 Electron Forge 管理 Main、Preload、Vite Renderer 与 Electron 的启动/退出生命周期。\n[JY-OS Launcher] 正在启动 JY-OS 开发工作台…\n> Checking your system\r\n> Checking package manager version\r\n√ Found pnpm@12.23.0\r\n√ Checking your system\r\nYou have set packagerConfig.ignore, the Electron Forge Vite plugin normally sets this automatically.\n\nYour packaged app may be larger than expected if you dont ignore everything other than the '.vite' folder\n23:35:33 [@electron-forge/plugin-vite] target built src/main/main.ts\n23:35:33 [@electron-forge/plugin-vite] target built src/main/worker/db-worker.ts\n23:35:33 [@electron-forge/plugin-vite] target built src/preload/preload.ts\n\r\n[APP00] {\"event\":\"CDP_DEV_ENABLED\",\"detail\":{\"port\":\"9344\"}}\n\r\nDevTools listening on ws://127.0.0.1:9344/devtools/browser/c114e7c1-d404-4455-b9e1-ec8da855e328\r\n[APP00] {\"event\":\"CSP_INSTALLED\",\"detail\":{\"mode\":\"dev\"}}\n(electron) 'console-message' arguments are deprecated and will be removed. Please use Event<WebContentsConsoleMessageEventParams> object instead.\n[APP00] {\"event\":\"RENDERER\",\"detail\":\" RENDERER_MOUNTED\"}\n[APP00] {\"event\":\"DID_FINISH_LOAD\",\"detail\":{\"elapsed_ms\":1213}}\n[APP00] {\"event\":\"RENDERER\",\"detail\":\" PING_RESULT {\\\"ok\\\":true,\\\"echo\\\":\\\"pong\\\",\\\"platform\\\":\\\"win32\\\"}\"}\n[APP00] {\"event\":\"RENDERER\",\"detail\":\" RENDERER_MOUNTED\"}\n[APP00] {\"event\":\"RENDERER\",\"detail\":\" PING_RESULT {\\\"ok\\\":true,\\\"echo\\\":\\\"pong\\\",\\\"platform\\\":\\\"win32\\\"}\"}\n"
+}
