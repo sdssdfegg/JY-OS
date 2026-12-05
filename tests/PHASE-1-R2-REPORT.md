@@ -1,5 +1,7 @@
 # JY-OS · STAGE1 · PHASE-1-R2 最终定向修复交付报告
 
+> **审核补正（本次提交）**：负责人审核确认 R2-1、R2-3 通过；R2-2 唯一问题是测试顺序——原测试先写 marker 再 `backup()`，而 `backup()` 内部执行 `wal_checkpoint(TRUNCATE)`，导致进入 `restore()` 时 WAL 已 checkpoint，无法证明未 checkpoint WAL 下的回滚安全。本次**仅调整测试顺序**（先建旧备份 → 再写 marker → 不 checkpoint/close → 确认 WAL 非空 → 注入恢复失败 → 验证回滚），**未修改任何生产源码**，未新增功能/审计/R3。修正后 R2 测试 **25 PASS / 0 FAIL**（新增 2 项 WAL 顺序证明）。
+
 - 分支：`feat/phase-1-persistence-foundation`
 - 修复基线：`918f4903d35eace25a63b12e1e65c646c16b8112`（本地/远端 HEAD 一致，工作区干净）
 - 日期：2026-12-05
@@ -15,7 +17,7 @@
 | R2-2 WAL 安全恢复回滚 | **PASS** | staging 用 SQLite backup API（含 WAL 已提交数据）；注入恢复失败后最新数据仍在、integrity ok |
 | R2-3 关联更新保护 | **PASS** | request_attempt_results UPDATE 触发器 + 父 taskId 更新守卫；合法更新仍可用 |
 
-结果：**R2 故障注入 23 PASS / 原 R1 44 PASS / 集成 41 PASS / Electron worker 6 PASS / CDP 端到端 16 PASS = 130 PASS / 0 FAIL**。Typecheck 0、Lint 0。
+结果：**R2 故障注入 25 PASS（审核补正后） / 原 R1 44 PASS / 集成 41 PASS / Electron worker 6 PASS / CDP 端到端 16 PASS = 132 PASS / 0 FAIL**。Typecheck 0、Lint 0。
 
 ## 1. 修复文件清单
 
@@ -59,9 +61,9 @@
 | WAL 未 checkpoint + 恢复失败 | 写入 committed 数据后不 checkpoint；注入 getVersion 抛错 | PASS：回滚后最新数据仍在、integrity ok |
 | staging 追踪表 | 检查 restore_staging 存在 | PASS |
 
-## 4. WAL 回滚前后数据对比
+## 4. WAL 回滚前后数据对比（审核补正后顺序）
 
-- 回滚前：写入 marker task（`{committed:'in-wal'}`），`jyos.sqlite-wal` 存在且 size>0（未 checkpoint）。
+- **顺序已修正**：先创建旧备份 `svc.backup('r2wal')`（其内部 `wal_checkpoint(TRUNCATE)` 使 WAL 归零，备份不含 marker）→ 再写入 marker task（`{committed:'in-wal'}`，数据只在 WAL）→ **不 checkpoint、不 close** → 确认 `jyos.sqlite-wal` 存在且由 0 字节增长为非空 → 注入 `getVersion` 抛错使 restore 在 post-swap 阶段失败 → 验证回滚。
 - 注入恢复失败（post-swap 校验阶段抛错）→ 自动回滚。
 - 回滚后：
   - `integrity_check = ok`
@@ -80,7 +82,7 @@
 
 | 测试 | 结果 |
 |---|---|
-| R2 故障注入（新增） | 23 PASS / 0 FAIL |
+| R2 故障注入（新增，审核补正后） | 25 PASS / 0 FAIL |
 | R1 定向（原有） | 44 PASS / 0 FAIL |
 | PHASE-1 集成（原有） | 41 PASS / 0 FAIL |
 | Electron 主进程+生产 worker（原有） | 6 PASS / 0 FAIL |

@@ -1,4 +1,4 @@
-=== PHASE-1-R2 fault-injection tests @ C:\Users\Windows\AppData\Local\Temp\jyos-r2-bbbGjz ===
+=== PHASE-1-R2 fault-injection tests @ C:\Users\Windows\AppData\Local\Temp\jyos-r2-6sgY30 ===
   [PASS] schema v3 (staging tracking + UPDATE guards)
 
 --- R2-1 orphan file real recovery ---
@@ -22,13 +22,15 @@
   [PASS] RequestAttempt taskId update that breaks association REJECTED
   [PASS] ResultAsset taskId update that breaks association REJECTED
 
---- R2-2 WAL-safe restore rollback ---
-  [PASS] uncheckpointed WAL exists with committed data
-  [PASS] backup created for rollback test
-  [PASS] restore failure injected during post-swap verification
-  [PASS] integrity_check OK after WAL-safe rollback
-  [PASS] latest committed WAL data SURVIVES rollback (no data loss)
-  [PASS] schema version 3 after rollback
+--- R2-2 WAL-safe restore rollback (order fixed per audit) ---
+  [PASS] step1: old backup created BEFORE marker
+  [PASS] step1: backup() checkpointed WAL to 0 bytes before marker
+  [PASS] step4: WAL exists and is NON-EMPTY with uncheckpointed marker
+  [PASS] step4: WAL grew after marker write (committed data only in WAL)
+  [PASS] step5: restore failure injected during post-swap verification
+  [PASS] step6: integrity_check OK after WAL-safe rollback
+  [PASS] step6: marker (written only to WAL after backup) SURVIVES rollback -> WAL committed data NOT lost
+  [PASS] step6: schema version 3 after rollback
   [PASS] restore_staging tracking table present (cleanup failures are trackable)
 
-=== R2 RESULT: 23 PASS / 0 FAIL ===
+=== R2 RESULT: 25 PASS / 0 FAIL ===

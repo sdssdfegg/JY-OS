@@ -117,16 +117,23 @@ try { svc.raw.prepare('UPDATE result_assets SET taskId=? WHERE resultId=?').run(
 ok(guardResult, 'ResultAsset taskId update that breaks association REJECTED');
 
 // ================= R2-2: WAL-safe rollback =================
-section('R2-2 WAL-safe restore rollback');
-// Write committed data and LEAVE WAL uncheckpointed (do not call close/checkpoint).
-const marker = repos.createTask({ type: 'wal.marker', requestSnapshot: { committed: 'in-wal' }, expectedCount: 1 });
+section('R2-2 WAL-safe restore rollback (order fixed per audit)');
 const walPath = path.join(tmp, 'jyos-data', 'jyos.sqlite-wal');
-ok(fs.existsSync(walPath) && fs.statSync(walPath).size > 0, 'uncheckpointed WAL exists with committed data');
-const committedTaskId = marker.taskId;
 
-// Create a backup (itself WAL-safe), then inject a failure during restore.
+// (1) Create the OLD backup FIRST. backup() checkpoints WAL internally (TRUNCATE),
+//     so this backup does NOT contain the marker we write afterwards.
 const bk = await svc.backup('r2wal');
-ok(bk.backupName.startsWith('jyos-r2wal-'), 'backup created for rollback test');
+ok(bk.backupName.startsWith('jyos-r2wal-'), 'step1: old backup created BEFORE marker');
+const walSizeAfterBackup = fs.existsSync(walPath) ? fs.statSync(walPath).size : 0;
+ok(walSizeAfterBackup === 0, 'step1: backup() checkpointed WAL to 0 bytes before marker');
+
+// (2) Write the NEW committed marker AFTER the backup — its data lives only in WAL.
+// (3) No checkpoint() and no close() from here until restore() is injected.
+const marker = repos.createTask({ type: 'wal.marker', requestSnapshot: { committed: 'in-wal' }, expectedCount: 1 });
+const committedTaskId = marker.taskId;
+const walSizeWithMarker = fs.existsSync(walPath) ? fs.statSync(walPath).size : 0;
+ok(fs.existsSync(walPath) && walSizeWithMarker > 0, 'step4: WAL exists and is NON-EMPTY with uncheckpointed marker');
+ok(walSizeWithMarker > walSizeAfterBackup, 'step4: WAL grew after marker write (committed data only in WAL)');
 
 // Fault injection: make getVersion throw exactly once inside restore, after the swap.
 const originalGetVersion = svc.getVersion.bind(svc);
@@ -138,11 +145,15 @@ svc.getVersion = () => {
 let restoreFailed = false;
 try { await svc.restore(bk.backupName); } catch { restoreFailed = true; }
 svc.getVersion = originalGetVersion;
-ok(restoreFailed && injected, 'restore failure injected during post-swap verification');
-ok(svc.integrityCheck(), 'integrity_check OK after WAL-safe rollback');
+ok(restoreFailed && injected, 'step5: restore failure injected during post-swap verification');
+ok(svc.integrityCheck(), 'step6: integrity_check OK after WAL-safe rollback');
 const tasksAfter = repos.listTasks();
-ok(tasksAfter.some(t => t.taskId === committedTaskId), 'latest committed WAL data SURVIVES rollback (no data loss)');
-ok(svc.getVersion() === 3, 'schema version 3 after rollback');
+// The restore target was the OLD backup (before marker). If rollback had used a raw
+// main-file copy instead of the SQLite backup API, the uncheckpointed marker would
+// be lost. Its survival proves the staging snapshot included committed WAL pages.
+ok(tasksAfter.some(t => t.taskId === committedTaskId),
+  'step6: marker (written only to WAL after backup) SURVIVES rollback -> WAL committed data NOT lost');
+ok(svc.getVersion() === 3, 'step6: schema version 3 after rollback');
 
 // staging cleanup tracking table exists (may be empty when cleanup succeeded).
 const stagingRows = svc.raw.prepare('SELECT COUNT(*) AS n FROM restore_staging').get();
